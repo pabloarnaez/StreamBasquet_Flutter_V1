@@ -1,41 +1,63 @@
+import 'environment.dart';
 
-/// Entornos soportados por la aplicación.
-enum Environment { development, staging, production }
-
+/// Representa la configuración centralizada de la app para un entorno.
 class AppConfig {
-  AppConfig._(this.environment, this.baseUrl, {this.enableLogging = true});
+  /// Crea una configuración de la app.
+  const AppConfig({
+    required this.appName,
+    required this.environment,
+    required this.apiBaseUrl,
+    this.enableLogs = true,
+    this.enableCrashlytics = false,
+  });
 
+  /// Nombre visible de la aplicación.
+  final String appName;
+
+  /// Entorno activo.
   final Environment environment;
-  final String baseUrl;
-  final bool enableLogging;
 
-  static late final AppConfig current = _loadFromEnv();
+  /// URL base de la API.
+  final String apiBaseUrl;
 
-  static AppConfig _loadFromEnv() {
-    const envString = String.fromEnvironment('ENV', defaultValue: 'development');
-    final env = _parseEnv(envString);
+  /// Activa logs de depuración.
+  final bool enableLogs;
 
-    switch (env) {
+  /// Activa el reporte de crashlytics.
+  final bool enableCrashlytics;
+
+  /// Devuelve la instancia actual cargada desde el entorno de compilación.
+  static AppConfig get current => _fromEnvironment(const String.fromEnvironment('ENV', defaultValue: 'development'));
+
+  /// Construye una configuración a partir del valor del entorno.
+  static AppConfig _fromEnvironment(String value) {
+    final environment = EnvironmentX.fromValue(value);
+
+    switch (environment) {
       case Environment.production:
-        return AppConfig._(env, 'https://api.streambasquet.com', enableLogging: false);
+        return const AppConfig(
+          appName: 'Stream Básquet',
+          environment: Environment.production,
+          apiBaseUrl: 'https://api.streambasquet.com',
+          enableLogs: false,
+          enableCrashlytics: true,
+        );
       case Environment.staging:
-        return AppConfig._(env, 'https://staging.api.streambasquet.com');
+        return const AppConfig(
+          appName: 'Stream Básquet',
+          environment: Environment.staging,
+          apiBaseUrl: 'https://staging.api.streambasquet.com',
+          enableLogs: true,
+          enableCrashlytics: false,
+        );
       case Environment.development:
-      default:
-        return AppConfig._(env, 'https://dev.api.streambasquet.com');
-    }
-  }
-
-  static Environment _parseEnv(String value) {
-    switch (value.toLowerCase()) {
-      case 'production':
-      case 'prod':
-        return Environment.production;
-      case 'staging':
-      case 'stage':
-        return Environment.staging;
-      default:
-        return Environment.development;
+        return const AppConfig(
+          appName: 'Stream Básquet',
+          environment: Environment.development,
+          apiBaseUrl: 'https://dev.api.streambasquet.com',
+          enableLogs: true,
+          enableCrashlytics: false,
+        );
     }
   }
 }

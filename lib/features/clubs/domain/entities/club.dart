@@ -1,0 +1,59 @@
+import 'package:equatable/equatable.dart';
+
+/// Entidad de club del dominio.
+class Club extends Equatable {
+  /// Crea una entidad de club inmutable.
+  const Club({
+    required this.id,
+    required this.name,
+    this.shortName,
+    this.logoUrl,
+    this.city,
+    this.country,
+  });
+
+  /// Identificador único del club.
+  final String id;
+
+  /// Nombre del club.
+  final String name;
+
+  /// Nombre corto del club.
+  final String? shortName;
+
+  /// URL del logo del club.
+  final String? logoUrl;
+
+  /// Ciudad del club.
+  final String? city;
+
+  /// País del club.
+  final String? country;
+
+  /// Convierte un mapa JSON a una entidad [Club].
+  factory Club.fromJson(Map<String, dynamic> json) {
+    return Club(
+      id: json['id']?.toString() ?? '',
+      name: json['name']?.toString() ?? '',
+      shortName: json['shortName']?.toString(),
+      logoUrl: json['logoUrl']?.toString(),
+      city: json['city']?.toString(),
+      country: json['country']?.toString(),
+    );
+  }
+
+  /// Convierte la entidad a un mapa JSON.
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'shortName': shortName,
+      'logoUrl': logoUrl,
+      'city': city,
+      'country': country,
+    };
+  }
+
+  @override
+  List<Object?> get props => [id, name, shortName, logoUrl, city, country];
+}
