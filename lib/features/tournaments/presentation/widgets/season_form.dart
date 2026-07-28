@@ -54,7 +54,13 @@ class _SeasonFormState extends State<SeasonForm> {
     if (!_formKey.currentState!.validate()) return;
     final startDate = DateTime.tryParse(_startDateController.text);
     final endDate = DateTime.tryParse(_endDateController.text);
-    if (startDate != null && endDate != null && !startDate.isBefore(endDate)) {
+    if (startDate == null || endDate == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Ingresá fechas válidas en formato AAAA-MM-DD')),
+      );
+      return;
+    }
+    if (!startDate.isBefore(endDate)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('La fecha de inicio debe ser anterior a la fecha de finalización')),
       );
@@ -63,8 +69,8 @@ class _SeasonFormState extends State<SeasonForm> {
     final season = Season(
       id: widget.season?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
       name: _nameController.text.trim(),
-      startDate: startDate ?? DateTime.now(),
-      endDate: endDate ?? DateTime.now().add(const Duration(days: 365)),
+      startDate: startDate,
+      endDate: endDate,
       status: _status,
       isActive: _isActive,
       createdAt: widget.season?.createdAt ?? DateTime.now(),

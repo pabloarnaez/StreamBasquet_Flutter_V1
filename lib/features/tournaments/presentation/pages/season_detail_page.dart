@@ -106,16 +106,27 @@ class SeasonDetailPage extends ConsumerWidget {
                       ),
                     );
                   }
-                  return ...rosters.map((r) => Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                    child: SBCard(
-                      child: ListTile(
-                        title: Text(r.name),
-                        subtitle: Text(r.status.displayName),
-                        trailing: Chip(label: Text(r.status.displayName, style: const TextStyle(fontSize: 12))),
+                  return Column(
+                    children: [
+                      ...rosters.map((roster) => Padding(
+                        padding: const EdgeInsets.only(
+                          bottom: AppSpacing.sm,
+                        ),
+                        child: SBCard(
+                          child: ListTile(
+                            title: Text(roster.name),
+                            subtitle: Text(roster.status.displayName),
+                            trailing: Chip(
+                              label: Text(
+                                roster.status.displayName,
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                  ));
+                    ],
+                  );
                 },
               ),
               const SizedBox(height: AppSpacing.lg),
@@ -125,18 +136,20 @@ class SeasonDetailPage extends ConsumerWidget {
                   onPressed: () {
                     SBConfirmDialog.show(
                       context,
-                      title: 'Eliminar Temporada',
+                      title: 'Archivar Temporada',
                       message: '¿Estás seguro de eliminar "${season.name}"?',
-                      confirmLabel: 'Eliminar',
+                      confirmLabel: 'Archivar',
                       confirmColor: Colors.red,
                       onConfirm: () async {
-                        await ref.read(seasonListProvider.notifier).deleteSeason(seasonId);
+                        await ref
+                            .read(seasonListProvider.notifier)
+                            .archiveSeason(seasonId);
                         if (context.mounted) context.pop();
                       },
                     );
                   },
-                  icon: const Icon(Icons.delete_outline, color: Colors.red),
-                  label: const Text('Eliminar Temporada', style: TextStyle(color: Colors.red)),
+                  icon: const Icon(Icons.archive_outlined, color: Colors.red),
+                  label: const Text('Archivar Temporada', style: TextStyle(color: Colors.red)),
                   style: OutlinedButton.styleFrom(side: const BorderSide(color: Colors.red)),
                 ),
               ),

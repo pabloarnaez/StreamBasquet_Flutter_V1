@@ -21,6 +21,7 @@ import '../../features/streaming/presentation/pages/streaming_page.dart';
 import '../../features/splash/presentation/pages/splash_page.dart';
 import '../../features/tournaments/presentation/pages/roster_detail_page.dart';
 import '../../features/tournaments/presentation/pages/roster_form_page.dart';
+import '../../features/tournaments/presentation/pages/roster_list_page.dart';
 import '../../features/tournaments/presentation/pages/season_detail_page.dart';
 import '../../features/tournaments/presentation/pages/season_form_page.dart';
 import '../../features/tournaments/presentation/pages/season_list_page.dart';
@@ -120,30 +121,53 @@ final GoRouter appRouter = GoRouter(
                               ),
                             ),
                             GoRoute(
-                              path: 'planteles/nuevo',
-                              builder: (context, state) => RosterFormPage(
+                              path: 'planteles',
+                              builder: (context, state) => RosterListPage(
                                 clubId: state.pathParameters['id']!,
-                                categoryId: state.pathParameters['categoryId']!,
+                                categoryId:
+                                    state.pathParameters['categoryId']!,
                                 teamId: state.pathParameters['teamId']!,
-                              ),
-                            ),
-                            GoRoute(
-                              path: 'planteles/:rosterId',
-                              builder: (context, state) => RosterDetailPage(
-                                clubId: state.pathParameters['id']!,
-                                categoryId: state.pathParameters['categoryId']!,
-                                teamId: state.pathParameters['teamId']!,
-                                rosterId: state.pathParameters['rosterId']!,
                               ),
                               routes: [
                                 GoRoute(
-                                  path: 'editar',
-                                  builder: (context, state) => RosterFormPage(
-                                    rosterId: state.pathParameters['rosterId'],
+                                  path: 'nuevo',
+                                  builder: (context, state) =>
+                                      RosterFormPage(
                                     clubId: state.pathParameters['id']!,
-                                    categoryId: state.pathParameters['categoryId']!,
-                                    teamId: state.pathParameters['teamId']!,
+                                    categoryId:
+                                        state.pathParameters['categoryId']!,
+                                    teamId:
+                                        state.pathParameters['teamId']!,
                                   ),
+                                ),
+                                GoRoute(
+                                  path: ':rosterId',
+                                  builder: (context, state) =>
+                                      RosterDetailPage(
+                                    clubId: state.pathParameters['id']!,
+                                    categoryId:
+                                        state.pathParameters['categoryId']!,
+                                    teamId:
+                                        state.pathParameters['teamId']!,
+                                    rosterId:
+                                        state.pathParameters['rosterId']!,
+                                  ),
+                                  routes: [
+                                    GoRoute(
+                                      path: 'editar',
+                                      builder: (context, state) =>
+                                          RosterFormPage(
+                                        rosterId: state
+                                            .pathParameters['rosterId'],
+                                        clubId:
+                                            state.pathParameters['id']!,
+                                        categoryId: state.pathParameters[
+                                            'categoryId']!,
+                                        teamId: state
+                                            .pathParameters['teamId']!,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ],
                             ),

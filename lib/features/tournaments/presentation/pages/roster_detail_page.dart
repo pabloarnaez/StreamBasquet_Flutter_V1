@@ -9,8 +9,10 @@ import '../../../../shared/widgets/dialog/sb_confirm_dialog.dart';
 import '../../../../shared/widgets/scaffold/sb_scaffold.dart';
 import '../../../players/domain/entities/player.dart';
 import '../../../players/presentation/providers/player_providers.dart';
+import '../../domain/entities/roster.dart';
 import '../../domain/entities/roster_membership.dart';
 import '../../domain/enums/roster_membership_status.dart';
+import '../../domain/enums/roster_status.dart';
 import '../providers/tournament_providers.dart';
 import '../widgets/roster_member_form.dart';
 
@@ -33,6 +35,8 @@ class RosterDetailPage extends ConsumerWidget {
     final rostersAsync = ref.watch(rosterListProvider);
     final seasonsAsync = ref.watch(seasonListProvider);
     final membersAsync = ref.watch(rosterMembersProvider(rosterId));
+    final availablePlayersAsync =
+        ref.watch(availablePlayersForRosterProvider(rosterId));
     final playersAsync = ref.watch(playerListProvider);
 
     return rostersAsync.when(
@@ -56,6 +60,37 @@ class RosterDetailPage extends ConsumerWidget {
                   onPressed: () => context.push(
                     '/clubes/$clubId/categorias/$categoryId/equipos/$teamId/planteles/$rosterId/editar',
                   ),
+                ),
+              if (!roster.isLocked)
+                PopupMenuButton<RosterStatus>(
+                  tooltip: 'Cambiar estado',
+                  onSelected: (status) async {
+                    try {
+                      await ref.read(rosterListProvider.notifier).updateRoster(
+                            roster.copyWith(
+                              status: status,
+                              isActive: false,
+                              updatedAt: DateTime.now(),
+                            ),
+                          );
+                    } catch (error) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Error: $error')),
+                        );
+                      }
+                    }
+                  },
+                  itemBuilder: (_) => const [
+                    PopupMenuItem(
+                      value: RosterStatus.closed,
+                      child: Text('Cerrar plantel'),
+                    ),
+                    PopupMenuItem(
+                      value: RosterStatus.archived,
+                      child: Text('Archivar plantel'),
+                    ),
+                  ],
                 ),
             ],
           ),
@@ -89,7 +124,13 @@ class RosterDetailPage extends ConsumerWidget {
                   Text('Jugadores', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
                   if (roster.status.name == 'draft' || roster.status.name == 'active')
                     TextButton.icon(
-                      onPressed: () => _showAddMemberSheet(context, ref, roster.id, playersAsync, membersAsync),
+                      onPressed: () => _showAddMemberSheet(
+                        context,
+                        ref,
+                        roster.id,
+                        availablePlayersAsync,
+                        membersAsync,
+                      ),
                       icon: const Icon(Icons.person_add, size: 18),
                       label: const Text('Agregar'),
                     ),
@@ -139,9 +180,9 @@ class RosterDetailPage extends ConsumerWidget {
     );
   }
 
-  Widget _memberCard(BuildContext context, WidgetRef ref, RosterMembership member, AsyncValue<List<Player>> playersAsync, dynamic roster) {
+  Widget _memberCard(BuildContext context, WidgetRef ref, RosterMembership member, AsyncValue<List<Player>> playersAsync, Roster roster) {
     final player = playersAsync.valueOrNull?.where((p) => p.id == member.playerId).firstOrNull;
-    final canEdit = roster.status.name == 'draft' || roster.status.name == 'active';
+    final canEdit = !roster.isLocked && member.isCurrent;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -180,15 +221,13 @@ class RosterDetailPage extends ConsumerWidget {
   }
 
   void _showAddMemberSheet(BuildContext context, WidgetRef ref, String rosterId,
-      AsyncValue<List<Player>> playersAsync, AsyncValue<List<RosterMembership>> membersAsync) {
-    final allPlayers = playersAsync.valueOrNull ?? [];
+      AsyncValue<List<Player>> availablePlayersAsync, AsyncValue<List<RosterMembership>> membersAsync) {
     final existingMembers = membersAsync.valueOrNull ?? [];
-    final existingPlayerIds = existingMembers.map((m) => m.playerId).toSet();
     final existingShirtNumbers = existingMembers
         .where((m) => m.shirtNumber != null)
         .map((m) => m.shirtNumber!)
         .toList();
-    final availablePlayers = allPlayers.where((p) => !existingPlayerIds.contains(p.id)).toList();
+    final availablePlayers = availablePlayersAsync.valueOrNull ?? [];
 
     showModalBottomSheet(
       context: context,
@@ -200,12 +239,22 @@ class RosterDetailPage extends ConsumerWidget {
           existingShirtNumbers: existingShirtNumbers,
           onSaved: (membership) async {
             final toCreate = membership.copyWith(rosterId: rosterId);
-            await ref.read(rosterMembershipListProvider.notifier).createMembership(toCreate);
-            if (context.mounted) {
-              Navigator.of(context).pop();
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Jugador agregado al plantel')),
-              );
+            try {
+              await ref
+                  .read(rosterMembershipListProvider.notifier)
+                  .createMembership(toCreate);
+              if (context.mounted) {
+                Navigator.of(context).pop();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Jugador agregado al plantel')),
+                );
+              }
+            } catch (error) {
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Error: $error')),
+                );
+              }
             }
           },
         ),
@@ -229,10 +278,18 @@ class RosterDetailPage extends ConsumerWidget {
           FilledButton(
             onPressed: () async {
               final number = int.tryParse(controller.text);
-              await ref.read(rosterMembershipListProvider.notifier).updateMembership(
-                    member.copyWith(shirtNumber: number),
+              try {
+                await ref
+                    .read(rosterMembershipListProvider.notifier)
+                    .updateMembership(member.copyWith(shirtNumber: number));
+                if (context.mounted) Navigator.of(context).pop();
+              } catch (error) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Error: $error')),
                   );
-              if (context.mounted) Navigator.of(context).pop();
+                }
+              }
             },
             child: const Text('Guardar'),
           ),
@@ -249,14 +306,9 @@ class RosterDetailPage extends ConsumerWidget {
       confirmLabel: 'Quitar',
       confirmColor: Colors.red,
       onConfirm: () async {
-        await ref.read(rosterMembershipListProvider.notifier).updateMembership(
-              member.copyWith(
-                status: RosterMembershipStatus.released,
-                isActive: false,
-                leftAt: DateTime.now(),
-                updatedAt: DateTime.now(),
-              ),
-            );
+        await ref
+            .read(rosterMembershipListProvider.notifier)
+            .releaseMembership(member.id);
       },
     );
   }

@@ -10,6 +10,7 @@ import '../../../../shared/widgets/empty_state/sb_empty_state.dart';
 import '../../../../shared/widgets/loading/sb_loading.dart';
 import '../../../../shared/widgets/scaffold/sb_scaffold.dart';
 import '../../../clubs/presentation/providers/club_providers.dart';
+import '../../../tournaments/presentation/providers/tournament_providers.dart';
 import '../providers/player_providers.dart';
 
 class PlayersPage extends ConsumerStatefulWidget {
@@ -90,7 +91,10 @@ class _PlayersPageState extends ConsumerState<PlayersPage> {
                     itemCount: filtered.length,
                     itemBuilder: (context, index) {
                       final player = filtered[index];
-                      final team = teamById(teams, player.teamId);
+                      final activeTeamId = ref
+                          .watch(activeTeamIdForPlayerProvider(player.id))
+                          .valueOrNull;
+                      final team = teamById(teams, activeTeamId);
                       return Padding(
                         padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                         child: SBCard(

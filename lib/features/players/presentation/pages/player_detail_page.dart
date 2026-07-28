@@ -10,6 +10,7 @@ import '../../../../shared/widgets/empty_state/sb_empty_state.dart';
 import '../../../../shared/widgets/loading/sb_loading.dart';
 import '../../../../shared/widgets/scaffold/sb_scaffold.dart';
 import '../../../clubs/presentation/providers/club_providers.dart';
+import '../../../tournaments/presentation/providers/tournament_providers.dart';
 import '../providers/player_providers.dart';
 
 class PlayerDetailPage extends ConsumerWidget {
@@ -21,6 +22,8 @@ class PlayerDetailPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final playersAsync = ref.watch(playerListProvider);
     final teamsAsync = ref.watch(teamListProvider);
+    final activeTeamIdAsync =
+        ref.watch(activeTeamIdForPlayerProvider(playerId));
 
     return playersAsync.when(
       loading: () => const SBScaffold(
@@ -61,7 +64,9 @@ class PlayerDetailPage extends ConsumerWidget {
         }
 
         final teams = teamsAsync.valueOrNull ?? [];
-        final team = teams.where((t) => t.id == player.teamId).firstOrNull;
+        final activeTeamId = activeTeamIdAsync.valueOrNull;
+        final team =
+            teams.where((item) => item.id == activeTeamId).firstOrNull;
 
         return SBScaffold(
           appBar: SBAppBar(
