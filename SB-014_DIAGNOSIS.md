@@ -1,7 +1,7 @@
 # SB-014 — Diagnóstico previo: Temporadas y Planteles
 
-**Fecha:** 2026-07-28  
-**Estado:** Aprobado para implementación  
+**Fecha:** 2026-07-28
+**Estado:** Aprobado para implementación
 **Rama:** `feature/sb-006-seasons-rosters`
 
 ## Identificación y trazabilidad

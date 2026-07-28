@@ -1,7 +1,7 @@
 # SB-014 — Temporadas y Planteles
 
-**Fecha:** 2026-07-28  
-**Estado:** Implementación local completada; validación Flutter pendiente  
+**Fecha:** 2026-07-28
+**Estado:** Implementación local completada; validación Flutter pendiente
 **Rama:** `feature/sb-006-seasons-rosters`
 
 ## 1. Resumen ejecutivo
