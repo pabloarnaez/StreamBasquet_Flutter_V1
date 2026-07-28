@@ -319,7 +319,7 @@ Registro de auditoría. AuditLog es el nombre canónico. AuditRecord es alias.
 | Campo | Tipo | Obligatorio | Descripción |
 |-------|------|-------------|-------------|
 | `id` | String | ✅ | UUID (mismo ID que Person asociada) |
-| `teamId` | String? | ❌ | Equipo actual (FK → Team.id) |
+| `teamId` | String? | ❌ | Compatibilidad transitoria; no es fuente de verdad de pertenencia |
 | `position` | PlayerPosition? | ❌ | Posición en la cancha (PG, SG, SF, PF, C) |
 | `number` | int? | ❌ | Número de camiseta |
 | `status` | PlayerStatus | ✅ | Estado: activo, inactivo, suspendido, lesionado |
@@ -363,7 +363,7 @@ Registro de auditoría. AuditLog es el nombre canónico. AuditRecord es alias.
 - `PlayerListNotifier` (AsyncNotifier) con CRUD completo
 - Baja lógica: `delete()` establece `status = PlayerStatus.inactivo`
 
-## 5.6 Roster — 📝 Pendiente
+## 5.6 Roster — ✅ Implementado (SB-014)
 
 Plantilla de un equipo para una temporada específica. Resuelve la membresía temporal del `teamId` directo en Player.
 
@@ -375,12 +375,13 @@ Plantilla de un equipo para una temporada específica. Resuelve la membresía te
 | `players` | List<RosterMembership> | ✅ | Jugadores en la plantilla |
 
 **Reglas:**
-- Un equipo tiene exactamente un Roster por temporada
+- No puede existir más de un Roster activo para el mismo equipo y temporada
+- Un Roster cerrado o archivado no acepta modificaciones
 - `teamId` en Player pasa a ser un vínculo directo de conveniencia; la fuente de verdad para pertenencia temporal es RosterMembership
 
 **Fase:** Alpha
 
-## 5.7 RosterMembership — 📝 Pendiente
+## 5.7 RosterMembership — ✅ Implementado (SB-014)
 
 Pertenencia temporal de un jugador a un equipo durante una temporada.
 
@@ -393,6 +394,13 @@ Pertenencia temporal de un jugador a un equipo durante una temporada.
 | `position` | PlayerPosition? | ❌ | Posición en esa temporada |
 | `startDate` | DateTime | ✅ | Inicio de la pertenencia |
 | `endDate` | DateTime? | ❌ | Fin (null = activo) |
+
+**Reglas implementadas:**
+- Un jugador no puede repetirse dentro del mismo Roster
+- El dorsal es único dentro del Roster
+- La fecha de baja no puede ser anterior a la fecha de alta
+- La baja es lógica y conserva el historial
+- Una temporada completada o archivada no acepta nuevas altas
 
 **Fase:** Alpha
 
@@ -998,12 +1006,12 @@ entidadListProvider (AsyncNotifierProvider)
 | GameEvent | 📝 | 📝 | 📝 | 📝 | 📝 |
 | Convocation | 📝 | 📝 | 📝 | 📝 | 📝 |
 | ConvocationMember | 📝 | 📝 | 📝 | 📝 | 📝 |
-| Roster | 📝 | 📝 | 📝 | 📝 | 📝 |
-| RosterMembership | 📝 | 📝 | 📝 | 📝 | 📝 |
+| Roster | ✅ Domain | ✅ Data | ✅ Pages | ✅ | 5 planteles |
+| RosterMembership | ✅ Domain | ✅ Data | ✅ Pages | ✅ | 9 membresías |
 | GoodFaithList | 📝 | 📝 | 📝 | 📝 | 📝 |
 | Lineup | 📝 | 📝 | 📝 | 📝 | 📝 |
 | Competition | 📝 | 📝 | 📝 | 📝 | 📝 |
-| Season | 📝 | 📝 | 📝 | 📝 | 📝 |
+| Season | ✅ Domain | ✅ Data | ✅ Pages | ✅ | 2 temporadas |
 | Ruleset | 📝 | 📝 | 📝 | 📝 | 📝 |
 | Federation | 📝 | 📝 | 📝 | 📝 | 📝 |
 | Association | 📝 | 📝 | 📝 | 📝 | 📝 |

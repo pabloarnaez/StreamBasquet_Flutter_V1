@@ -417,11 +417,19 @@ El sprint SB-DOCS-002 corrigió 9 de las 10 inconsistencias y contradicciones de
 | SB-011 | Teams | Teams | Sin cambios |
 | SB-012 | Players | Players | Sin cambios |
 | SB-013 | Matches | Matches | Sin cambios |
-| SB-014 | Live Center | Live Center | Sin cambios |
+| SB-014 | Live Center | Temporadas y Planteles | Reasignado por decisión del PO; `specs/SB-014_LIVE_CENTER.md` queda histórico y requiere renumeración futura |
 | SB-015 | Streaming | Streaming | Sin cambios |
 | SB-016+ | — | Competitions, Convocations, etc. (ver DOMAIN_MODEL.md §13.1) | Nuevos sprints Alpha+ |
 
 **Documentos con numeración corregida:** DOMAIN_MODEL.md §13.1, MVP_SUCCESS_CRITERIA.md §22 (Matriz de Trazabilidad).
+
+**Trazabilidad SB-014 (2026-07-28):** el sprint fue autorizado inicialmente
+como SB-006 y por eso conserva la rama
+`feature/sb-006-seasons-rosters`. El identificador oficial entregable es
+SB-014 — Temporadas y Planteles. `specs/SB-006_APP_SHELL.md` y
+`specs/SB-014_LIVE_CENTER.md` no se renombran porque son documentos
+históricos; la colisión restante de Live Center se registra para una futura
+normalización documental.
 
 ## 11.5 Pendiente (fuera de alcance)
 

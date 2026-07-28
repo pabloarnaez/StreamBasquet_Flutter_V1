@@ -486,6 +486,32 @@ Cada decisión registra:
 
 ---
 
+### DL-036: RosterMembership como fuente de verdad de pertenencia
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-28 |
+| **Contexto** | `Player.teamId` representa una pertenencia permanente y no permite conservar temporadas ni historial. |
+| **Decisión** | Usar Roster → RosterMembership como fuente de verdad de la pertenencia actual e histórica. Mantener `Player.teamId` únicamente por compatibilidad transitoria, sin usarlo en las nuevas consultas de planteles. |
+| **Consecuencias** | (+) Historial temporal y una única fuente de verdad. (-) El campo legado requiere una migración y eliminación futura coordinada. |
+| **Estado** | ✅ Aceptada (transición) |
+| **Sprint** | SB-014 |
+
+---
+
+### DL-037: Trazabilidad de numeración de Temporadas y Planteles
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-28 |
+| **Contexto** | El alcance fue autorizado inicialmente como SB-006, que ya identifica históricamente App Shell. El PO reasignó el entregable a SB-014. |
+| **Decisión** | El identificador oficial del entregable es SB-014 — Temporadas y Planteles. La rama conserva `feature/sb-006-seasons-rosters`. No se renombran specs ni archivos históricos. |
+| **Consecuencias** | (+) Trazabilidad de la autorización y de la rama. (-) `specs/SB-014_LIVE_CENTER.md` mantiene una colisión histórica que debe normalizarse en un sprint documental futuro. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-014 |
+
+---
+
 ## Resumen de Decisiones
 
 | DL | Título | Sprint | Estado |
@@ -525,6 +551,8 @@ Cada decisión registra:
 | 033 | Navegación con push para Subrutas | SB-004.5 | ✅ |
 | 034 | EquiposPage como Deuda Técnica | SB-004.5 | ✅ |
 | 035 | AsyncNotifier con invalidateSelf | SB-003 | ✅ |
+| 036 | RosterMembership como fuente de verdad | SB-014 | ✅ |
+| 037 | Trazabilidad de numeración de Temporadas y Planteles | SB-014 | ✅ |
 
 ---
 

@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-07-28  
 **Versión del documento:** 1.1  
-**Propósito:** Diagnóstico completo del proyecto. Actualizado al finalizar SB-005 (Players CRUD).
+**Propósito:** Diagnóstico completo del proyecto. Actualizado durante SB-014 (Temporadas y Planteles).
 
 ---
 
@@ -10,7 +10,7 @@
 
 Stream Básquet es una plataforma Flutter para gestión integral del básquet (clubes, equipos, jugadores, partidos, estadísticas en vivo, streaming). Se encuentra en **Fase Alpha** (Q3 2026) con 8 sprints planificados (SB-001 a SB-008), de los cuales **7 están completados** (SB-001 a SB-006 + SB-004.5 + SB-005).
 
-**Estado general:** ✅ El proyecto compila, `flutter analyze` pasa con 0 errores y 0 warnings (29 infos de estilo pre-existentes). El core arquitectónico está sólido. CRUD completo implementado para clubs, categorías, equipos y jugadores.
+**Estado general:** El core arquitectónico está sólido. CRUD completo implementado para clubs, categorías, equipos y jugadores; SB-014 agrega temporadas, planteles y membresías temporales. La validación de SB-014 está pendiente porque Flutter no está disponible en el entorno de implementación; se conservan como antecedente, no como resultado actual, los últimos resultados documentados de análisis.
 
 ---
 
@@ -29,7 +29,7 @@ Stream Básquet es una plataforma Flutter para gestión integral del básquet (c
 | **Shared Widgets** | ✅ 12 widgets | SBAppBar, SBAvatar, SBButton, SBCard, SBChip, SBDivider, SBInput, SBLoading, SBLogo, SBScaffold, SBConfirmDialog, SBFormSection, SBEmptyState, AppShell. |
 | **Local Database (Drift)** | ❌ Pendiente | SB-007. Actualmente todo en memoria. |
 | **Auth** | ⚠️ Parcial | LoginPage con botón mock. Sin guard de rutas, sin token persistente. |
-| **Tests** | ❌ 0% cobertura | Sin tests unitarios, de widgets ni de integración. |
+| **Tests** | ⚠️ Parcial | SB-014 agrega tests unitarios de reglas de temporadas y planteles; pendientes de ejecución en un entorno con Flutter. |
 
 ---
 
@@ -47,7 +47,7 @@ Stream Básquet es una plataforma Flutter para gestión integral del básquet (c
 | **Matches** | ✅ Match, Event, Statistic, Lineup, Coach, Referee, Venue | ✅ MatchMemoryDataSource, MockMatches, MatchRepositoryImpl | ⚠️ PartidosPage (solo lectura) | ❌ Solo lectura | Pendiente CRUD (SB-013) |
 | **Live** | — | — | ⚠️ EnVivoPage (placeholder "Próximamente") | — | Placeholder |
 | **Streaming** | — | — | ⚠️ StreamingPage (placeholder en inglés) | — | Placeholder |
-| **Tournaments** | ✅ Competition, Season, Tournament | — | — | — | Domain only |
+| **Tournaments** | ✅ Season, Roster, RosterMembership, Competition, Tournament | ✅ Memory data sources, mocks y repositories | ✅ Listado/detalle/formularios de temporadas y planteles | ✅ CRUD con bajas lógicas | Implementado (SB-014) |
 | **Profile** | — | — | ⚠️ PerfilPage (placeholder "Próximamente") | — | Placeholder |
 | **Settings** | — | — | ⚠️ SettingsPage (placeholder en inglés) | — | Placeholder |
 
