@@ -1,8 +1,14 @@
 import 'package:go_router/go_router.dart';
 
 import '../../features/authentication/presentation/pages/login_page.dart';
-import '../../features/home/presentation/pages/home_page.dart';
+import '../../features/clubs/presentation/pages/clubes_page.dart';
+import '../../features/equipos/presentation/pages/equipos_page.dart';
+import '../../features/home/presentation/pages/inicio_page.dart';
+import '../../features/live/presentation/pages/en_vivo_page.dart';
+import '../../features/matches/presentation/pages/partidos_page.dart';
+import '../../features/profile/presentation/pages/perfil_page.dart';
 import '../../features/splash/presentation/pages/splash_page.dart';
+import '../../shared/widgets/navigation/app_shell.dart';
 import 'app_routes.dart';
 
 final GoRouter appRouter = GoRouter(
@@ -18,7 +24,61 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: AppRoutes.home,
-      builder: (context, state) => const HomePage(),
+      redirect: (context, state) => AppRoutes.inicio,
+    ),
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, navigationShell) =>
+          AppShell(navigationShell: navigationShell),
+      branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoutes.inicio,
+              builder: (context, state) => const InicioPage(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoutes.clubes,
+              builder: (context, state) => const ClubesPage(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoutes.equipos,
+              builder: (context, state) => const EquiposPage(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoutes.partidos,
+              builder: (context, state) => const PartidosPage(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoutes.enVivo,
+              builder: (context, state) => const EnVivoPage(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoutes.perfil,
+              builder: (context, state) => const PerfilPage(),
+            ),
+          ],
+        ),
+      ],
     ),
   ],
 );

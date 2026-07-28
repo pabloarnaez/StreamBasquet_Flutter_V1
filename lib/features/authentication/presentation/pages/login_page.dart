@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../core/router/app_routes.dart';
 import '../../../../shared/widgets/buttons/sb_button.dart';
 
 class LoginPage extends StatelessWidget {
@@ -20,7 +22,7 @@ class LoginPage extends StatelessWidget {
               label: "Ingresar",
               icon: Icons.login,
               onPressed: () {
-                // Más adelante aquí irá la autenticación
+                context.go(AppRoutes.inicio);
               },
             ),
             const SizedBox(height: 16),
