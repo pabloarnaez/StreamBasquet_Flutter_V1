@@ -1,47 +1,77 @@
 import 'package:equatable/equatable.dart';
 
-/// Entidad de temporada del dominio.
+import '../enums/season_status.dart';
+
 class Season extends Equatable {
-  /// Crea una entidad de temporada inmutable.
   const Season({
     required this.id,
     required this.name,
-    this.startDate,
-    this.endDate,
-  });
+    required this.startDate,
+    required this.endDate,
+    this.status = SeasonStatus.draft,
+    this.isActive = true,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  })  : createdAt = createdAt ?? DateTime.now(),
+        updatedAt = updatedAt ?? DateTime.now();
 
-  /// Identificador único de la temporada.
   final String id;
-
-  /// Nombre de la temporada.
   final String name;
+  final DateTime startDate;
+  final DateTime endDate;
+  final SeasonStatus status;
+  final bool isActive;
+  final DateTime createdAt;
+  final DateTime updatedAt;
 
-  /// Fecha de inicio.
-  final DateTime? startDate;
-
-  /// Fecha de fin.
-  final DateTime? endDate;
-
-  /// Convierte un mapa JSON a una entidad [Season].
   factory Season.fromJson(Map<String, dynamic> json) {
     return Season(
       id: json['id']?.toString() ?? '',
       name: json['name']?.toString() ?? '',
-      startDate: json['startDate'] != null ? DateTime.tryParse(json['startDate'].toString()) : null,
-      endDate: json['endDate'] != null ? DateTime.tryParse(json['endDate'].toString()) : null,
+      startDate: DateTime.tryParse(json['startDate']?.toString() ?? '') ?? DateTime.now(),
+      endDate: DateTime.tryParse(json['endDate']?.toString() ?? '') ?? DateTime.now(),
+      status: SeasonStatus.fromString(json['status']?.toString()),
+      isActive: json['isActive'] as bool? ?? true,
+      createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '') ?? DateTime.now(),
+      updatedAt: DateTime.tryParse(json['updatedAt']?.toString() ?? '') ?? DateTime.now(),
     );
   }
 
-  /// Convierte la entidad a un mapa JSON.
   Map<String, dynamic> toJson() {
     return {
       'id': id,
       'name': name,
-      'startDate': startDate?.toIso8601String(),
-      'endDate': endDate?.toIso8601String(),
+      'startDate': startDate.toIso8601String(),
+      'endDate': endDate.toIso8601String(),
+      'status': status.name,
+      'isActive': isActive,
+      'createdAt': createdAt.toIso8601String(),
+      'updatedAt': updatedAt.toIso8601String(),
     };
   }
 
+  Season copyWith({
+    String? id,
+    String? name,
+    DateTime? startDate,
+    DateTime? endDate,
+    SeasonStatus? status,
+    bool? isActive,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) {
+    return Season(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      startDate: startDate ?? this.startDate,
+      endDate: endDate ?? this.endDate,
+      status: status ?? this.status,
+      isActive: isActive ?? this.isActive,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
   @override
-  List<Object?> get props => [id, name, startDate, endDate];
+  List<Object?> get props => [id, name, startDate, endDate, status, isActive, createdAt, updatedAt];
 }

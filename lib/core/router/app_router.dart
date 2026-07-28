@@ -1,24 +1,32 @@
 import 'package:go_router/go_router.dart';
 
 import '../../features/authentication/presentation/pages/login_page.dart';
+import '../../features/clubs/presentation/pages/category_detail_page.dart';
+import '../../features/clubs/presentation/pages/category_form_page.dart';
+import '../../features/clubs/presentation/pages/club_detail_page.dart';
+import '../../features/clubs/presentation/pages/club_form_page.dart';
 import '../../features/clubs/presentation/pages/clubes_page.dart';
+import '../../features/clubs/presentation/pages/team_detail_page.dart';
+import '../../features/clubs/presentation/pages/team_form_page.dart';
 import '../../features/equipos/presentation/pages/equipos_page.dart';
 import '../../features/home/presentation/pages/inicio_page.dart';
 import '../../features/live/presentation/pages/en_vivo_page.dart';
 import '../../features/matches/presentation/pages/partidos_page.dart';
+import '../../features/players/presentation/pages/player_detail_page.dart';
+import '../../features/players/presentation/pages/player_form_page.dart';
 import '../../features/players/presentation/pages/players_page.dart';
 import '../../features/profile/presentation/pages/perfil_page.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
 import '../../features/streaming/presentation/pages/streaming_page.dart';
 import '../../features/splash/presentation/pages/splash_page.dart';
+import '../../features/tournaments/presentation/pages/roster_detail_page.dart';
+import '../../features/tournaments/presentation/pages/roster_form_page.dart';
+import '../../features/tournaments/presentation/pages/season_detail_page.dart';
+import '../../features/tournaments/presentation/pages/season_form_page.dart';
+import '../../features/tournaments/presentation/pages/season_list_page.dart';
 import '../../shared/widgets/navigation/app_shell.dart';
 import 'app_routes.dart';
 
-/// Application router configuration.
-///
-/// Configures [GoRouter] with Spanish route naming, a
-/// [StatefulShellRoute.indexedStack] for the main navigation shell,
-/// and standalone routes for secondary sections.
 final GoRouter appRouter = GoRouter(
   initialLocation: AppRoutes.splash,
   routes: [
@@ -51,6 +59,101 @@ final GoRouter appRouter = GoRouter(
             GoRoute(
               path: AppRoutes.clubes,
               builder: (context, state) => const ClubesPage(),
+              routes: [
+                GoRoute(
+                  path: 'new',
+                  builder: (context, state) => const ClubFormPage(),
+                ),
+                GoRoute(
+                  path: ':id',
+                  builder: (context, state) => ClubDetailPage(
+                    clubId: state.pathParameters['id']!,
+                  ),
+                  routes: [
+                    GoRoute(
+                      path: 'edit',
+                      builder: (context, state) => ClubFormPage(
+                        clubId: state.pathParameters['id'],
+                      ),
+                    ),
+                    GoRoute(
+                      path: 'categorias/new',
+                      builder: (context, state) => CategoryFormPage(
+                        clubId: state.pathParameters['id']!,
+                      ),
+                    ),
+                    GoRoute(
+                      path: 'categorias/:categoryId',
+                      builder: (context, state) => CategoryDetailPage(
+                        clubId: state.pathParameters['id']!,
+                        categoryId: state.pathParameters['categoryId']!,
+                      ),
+                      routes: [
+                        GoRoute(
+                          path: 'edit',
+                          builder: (context, state) => CategoryFormPage(
+                            clubId: state.pathParameters['id']!,
+                            categoryId: state.pathParameters['categoryId'],
+                          ),
+                        ),
+                        GoRoute(
+                          path: 'equipos/new',
+                          builder: (context, state) => TeamFormPage(
+                            clubId: state.pathParameters['id']!,
+                            categoryId: state.pathParameters['categoryId'],
+                          ),
+                        ),
+                        GoRoute(
+                          path: 'equipos/:teamId',
+                          builder: (context, state) => TeamDetailPage(
+                            clubId: state.pathParameters['id']!,
+                            categoryId: state.pathParameters['categoryId']!,
+                            teamId: state.pathParameters['teamId']!,
+                          ),
+                          routes: [
+                            GoRoute(
+                              path: 'edit',
+                              builder: (context, state) => TeamFormPage(
+                                clubId: state.pathParameters['id']!,
+                                categoryId: state.pathParameters['categoryId'],
+                                teamId: state.pathParameters['teamId'],
+                              ),
+                            ),
+                            GoRoute(
+                              path: 'planteles/nuevo',
+                              builder: (context, state) => RosterFormPage(
+                                clubId: state.pathParameters['id']!,
+                                categoryId: state.pathParameters['categoryId']!,
+                                teamId: state.pathParameters['teamId']!,
+                              ),
+                            ),
+                            GoRoute(
+                              path: 'planteles/:rosterId',
+                              builder: (context, state) => RosterDetailPage(
+                                clubId: state.pathParameters['id']!,
+                                categoryId: state.pathParameters['categoryId']!,
+                                teamId: state.pathParameters['teamId']!,
+                                rosterId: state.pathParameters['rosterId']!,
+                              ),
+                              routes: [
+                                GoRoute(
+                                  path: 'editar',
+                                  builder: (context, state) => RosterFormPage(
+                                    rosterId: state.pathParameters['rosterId'],
+                                    clubId: state.pathParameters['id']!,
+                                    categoryId: state.pathParameters['categoryId']!,
+                                    teamId: state.pathParameters['teamId']!,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
             ),
           ],
         ),
@@ -67,6 +170,26 @@ final GoRouter appRouter = GoRouter(
             GoRoute(
               path: AppRoutes.players,
               builder: (context, state) => const PlayersPage(),
+              routes: [
+                GoRoute(
+                  path: 'nuevo',
+                  builder: (context, state) => const PlayerFormPage(),
+                ),
+                GoRoute(
+                  path: ':id',
+                  builder: (context, state) => PlayerDetailPage(
+                    playerId: state.pathParameters['id']!,
+                  ),
+                  routes: [
+                    GoRoute(
+                      path: 'editar',
+                      builder: (context, state) => PlayerFormPage(
+                        playerId: state.pathParameters['id'],
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ],
         ),
@@ -75,6 +198,34 @@ final GoRouter appRouter = GoRouter(
             GoRoute(
               path: AppRoutes.partidos,
               builder: (context, state) => const PartidosPage(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoutes.seasons,
+              builder: (context, state) => const SeasonListPage(),
+              routes: [
+                GoRoute(
+                  path: 'nueva',
+                  builder: (context, state) => const SeasonFormPage(),
+                ),
+                GoRoute(
+                  path: ':seasonId',
+                  builder: (context, state) => SeasonDetailPage(
+                    seasonId: state.pathParameters['seasonId']!,
+                  ),
+                  routes: [
+                    GoRoute(
+                      path: 'editar',
+                      builder: (context, state) => SeasonFormPage(
+                        seasonId: state.pathParameters['seasonId'],
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ],
         ),

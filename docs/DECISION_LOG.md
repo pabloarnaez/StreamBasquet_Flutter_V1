@@ -1,0 +1,533 @@
+# Stream Básquet — Decision Log
+
+**Versión:** 1.0  
+**Fecha:** 2026-07-28  
+
+---
+
+## Propósito
+
+Este documento registra todas las decisiones importantes de arquitectura, producto y dominio tomadas durante el desarrollo de Stream Básquet. Cada entrada sigue el formato de Architecture Decision Record (ADR) simplificado.
+
+---
+
+## Formato
+
+Cada decisión registra:
+
+| Campo | Descripción |
+|-------|-------------|
+| **DL-NNN** | Identificador único |
+| **Fecha** | Cuándo se tomó la decisión |
+| **Contexto** | Situación que motivó la decisión |
+| **Decisión** | Qué se decidió |
+| **Consecuencias** | Impactos positivos y negativos |
+| **Estado** | ✅ Aceptada, 🔄 En revisión, ❌ Rechazada |
+| **Sprint** | Sprint en que se implementó |
+
+---
+
+## Decisiones de Arquitectura
+
+### DL-001: Clean Architecture por Feature
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-01 |
+| **Contexto** | Necesitamos una arquitectura escalable para un producto que crecerá durante años con múltiples módulos y equipos. |
+| **Decisión** | Adoptar Clean Architecture con 3 capas por feature: Domain (Dart puro), Data (implementaciones), Presentation (Flutter + Riverpod). |
+| **Consecuencias** | (+) Separación clara, testeabilidad, independencia del framework. (-) Mayor cantidad de archivos, curva de aprendizaje. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-001 |
+
+---
+
+### DL-002: Riverpod para Manejo de Estado
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-01 |
+| **Contexto** | Necesitamos manejo de estado tipado, reactivo, testeable e independiente del widget tree. |
+| **Decisión** | Usar Riverpod 2.x con flutter_riverpod. Providers tipados, auto-dispose, family. |
+| **Consecuencias** | (+) Compile-time safety, testing con ProviderContainer, sin BuildContext. (-) Sintaxis verbosa en algunos casos. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-001 |
+
+---
+
+### DL-003: GoRouter para Navegación
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-01 |
+| **Contexto** | Necesitamos navegación declarativa con rutas anidadas, protección por autenticación y deep linking. |
+| **Decisión** | Usar GoRouter 16.x con StatefulShellRoute.indexedStack para mantener el estado de cada branch. |
+| **Consecuencias** | (+) API declarativa, estado preservado, redirect para auth, deep linking nativo. (-) Dependencia externa. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-001 |
+
+---
+
+### DL-004: Material 3 con colorSchemeSeed
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-01 |
+| **Contexto** | Necesitamos un sistema de diseño consistente, cross-platform, con tema claro/oscuro. |
+| **Decisión** | Usar Material Design 3 con colorSchemeSeed: AppColors.primary para generar paletas armónicas automáticamente. |
+| **Consecuencias** | (+) Consistencia visual, temas claro/oscuro automáticos, accesibilidad por defecto. (-) Personalización limitada vs diseño custom. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-002 |
+
+---
+
+### DL-005: Event-Driven para Partidos en Vivo
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-01 |
+| **Contexto** | Los partidos de básquet generan eventos en tiempo real. Necesitamos trazabilidad y capacidad de replay. |
+| **Decisión** | Modelar partidos como secuencias de eventos inmutables (event sourcing). El estado del partido es una proyección de la secuencia de eventos. |
+| **Consecuencias** | (+) Trazabilidad completa, replay de partidos, desacoplamiento, escalabilidad. (-) Mayor complejidad inicial. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-005 (diseño) |
+
+---
+
+### DL-006: HLS como Protocolo Principal de Streaming
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-01 |
+| **Contexto** | Necesitamos transmitir video en vivo a múltiples plataformas (Android, iOS, Web, Windows, macOS). |
+| **Decisión** | Usar HLS como protocolo principal (soportado nativamente en iOS, ExoPlayer, HLS.js en web). WebRTC como complemento para baja latencia (< 1s). |
+| **Consecuencias** | (+) Adaptive bitrate, bajo costo de CDN, madurez. (-) Latencia de 5-10s. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-015 (futuro) |
+
+---
+
+### DL-007: Offline First con Sincronización Diferida
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-01 |
+| **Contexto** | Los partidos se juegan en canchas con conectividad limitada. Necesitamos funcionalidad completa sin conexión. |
+| **Decisión** | Escribir datos primero en almacenamiento local (Drift/SQLite). Cola de sincronización envía cambios al servidor cuando hay conexión. |
+| **Consecuencias** | (+) Funcionalidad completa offline, mejor UX, resiliencia. (-) Mayor complejidad, posibles conflictos. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-007 (futuro) |
+
+---
+
+### DL-008: Feature First como Estrategia de Organización
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-01 |
+| **Contexto** | Necesitamos una organización que facilite encontrar código, escalar con múltiples features y permitir trabajo en paralelo. |
+| **Decisión** | Organizar el código por funcionalidad (Feature First). Cada feature contiene sus capas domain, data, presentation. |
+| **Consecuencias** | (+) Alta cohesión, bajo acoplamiento, escalabilidad, paralelismo. (-) Comunicación entre features requiere providers globales o eventos. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-001 |
+
+---
+
+## Decisiones de Dominio
+
+### DL-009: Categoría como Entidad Propia entre Club y Equipo
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-28 |
+| **Contexto** | Originalmente Team tenía un campo `category` (String). Necesitamos una jerarquía formal Club → Categoría → Equipo con reglas de negocio (edad, género, orden). |
+| **Decisión** | Crear `Category` como entidad independiente con `id`, `clubId`, `name`, `gender`, `ageMin`, `ageMax`, `displayOrder`, `isActive`. Team reemplaza `category` (String) por `categoryId` (FK a Category). |
+| **Consecuencias** | (+) Jerarquía formal, reglas de elegibilidad por edad/género, orden configurable. (-) Migración de datos existentes (mock teams). |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-004.5 |
+
+---
+
+### DL-010: Convocatoria como Entidad Independiente
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-28 |
+| **Contexto** | La convocatoria de jugadores para un partido tiene su propio ciclo de vida (creación, notificación, confirmación, registro de asistencia). No es simplemente una lista incrustada en el partido. |
+| **Decisión** | Modelar `CallUp` como entidad independiente con estado por jugador (pendiente, confirmado, rechazado, ausente), fecha límite, y notificaciones. |
+| **Consecuencias** | (+) Ciclo de vida completo, trazabilidad de asistencia, historial por jugador. (-) Una entidad adicional que gestionar. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | (futuro) |
+
+---
+
+### DL-011: Reglamentos Configurables (No Hardcodeados)
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-28 |
+| **Contexto** | Las reglas de juego varían entre FIBA, NBA, NCAA, competencias locales y formativas. Hardcodear reglas FIBA limitaría el producto. |
+| **Decisión** | Modelar `Regulation` como entidad configurable por competencia. Cada regla (duración de partido, cantidad de faltas, etc.) es un parámetro. Por defecto se usan reglas FIBA. |
+| **Consecuencias** | (+) Adaptable a cualquier competencia, expansión a otros países y reglamentos. (-) Complejidad de implementación, necesidad de UI de configuración. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | (futuro) |
+
+---
+
+### DL-012: Partido Inmutable Post-Finalización
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-28 |
+| **Contexto** | Los resultados de partidos no deben modificarse después de finalizados para garantizar integridad de la competencia. |
+| **Decisión** | Una vez que un partido pasa a estado "finalizado", todos sus datos son inmutables. Las correcciones solo se permiten como nuevos eventos de corrección (no edición directa). |
+| **Consecuencias** | (+) Integridad de datos, auditabilidad, cumplimiento reglamentario. (-) No se puede corregir un error directamente (hay que agregar corrección). |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | (futuro) |
+
+---
+
+### DL-013: Lista de Buena Fe como Requisito Previo a la Convocatoria
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-28 |
+| **Contexto** | Para garantizar que solo jugadores habilitados participen en partidos, debe existir un registro oficial de jugadores por equipo/temporada. |
+| **Decisión** | La Lista de Buena Fe (LBF) es un requisito previo a cualquier convocatoria. Solo jugadores en la LBF pueden ser convocados a un partido. |
+| **Consecuencias** | (+) Control de elegibilidad, cumplimiento reglamentario, claridad jurídica. (-) Proceso administrativo adicional al inicio de temporada. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | (futuro) |
+
+---
+
+### DL-014: Firma Electrónica con Validez Legal
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-28 |
+| **Contexto** | Las planillas de partido y listas de buena fe tienen valor oficial. Necesitan ser firmadas por los responsables. |
+| **Decisión** | Implementar firma electrónica asociada a usuario autenticado con registro de fecha, hora e IP. Los documentos firmados son inmutables y exportables a PDF. |
+| **Consecuencias** | (+) Validez legal, eliminación de papel, trazabilidad. (-) Requiere autenticación robusta, cumplimiento de leyes de firma digital. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | (futuro) |
+
+---
+
+### DL-015: Rol Driven Interface (La UI se Adapta al Rol)
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-28 |
+| **Contexto** | La plataforma sirve a múltiples tipos de usuarios (coach, jugador, fanático, directivo, árbitro) con necesidades muy diferentes. |
+| **Decisión** | La interfaz se adapta según el rol del usuario. Un coach ve herramientas de gestión; un fanático ve estadísticas y streaming; un directivo ve reportes. |
+| **Consecuencias** | (+) UX personalizada, reduce ruido visual, cada usuario ve lo que necesita. (-) Mayor complejidad de implementación, pruebas multidimensionales. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-001 (diseño) |
+
+---
+
+### DL-016: Mobile First como Prioridad de Desarrollo
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-01 |
+| **Contexto** | La mayoría de los usuarios accederán desde dispositivos móviles, especialmente en contexto de cancha. |
+| **Decisión** | Diseñar y desarrollar primero para móvil, luego expandir a tablet y desktop. El layout base es single-column. |
+| **Consecuencias** | (+) Mejor UX en el contexto de uso primario, código base optimizado. (-) El diseño desktop requiere adaptación posterior. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-001 |
+
+---
+
+### DL-017: Repository Pattern para Abstracción de Datos
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-01 |
+| **Contexto** | Necesitamos poder cambiar la fuente de datos (mock → API → DB local) sin afectar la capa de presentación. |
+| **Decisión** | Usar Repository Pattern: cada entidad tiene un repositorio abstracto en Domain y una implementación concreta en Data. Los providers consumen repositorios, nunca data sources directamente. |
+| **Consecuencias** | (+) Desacoplamiento total, facilidad de testing (mock repositories), cambio de data source sin afectar UI. (-) Mayor cantidad de archivos (interfaz + implementación). |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-003 |
+
+---
+
+### DL-018: AsyncNotifier para CRUD Operations
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-28 |
+| **Contexto** | Necesitamos un patrón consistente para operaciones CRUD que permita crear, actualizar, eliminar y auto-refrescar la lista. |
+| **Decisión** | Usar `AsyncNotifier` en lugar de `FutureProvider` para listas con CRUD. Cada operación muta el data source e invalida el provider (`ref.invalidateSelf()`), lo que dispara una recarga automática. |
+| **Consecuencias** | (+) Patrón consistente (Club, Team, Category usan el mismo patrón), auto-refresh, feedback de estados (loading/error/data). (-) Mayor boilerplate que FutureProvider simple. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-003 |
+
+---
+
+### DL-019: IDs Basados en Timestamp para Datos Mock
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-28 |
+| **Contexto** | Durante la fase de desarrollo con datos en memoria, necesitamos generar IDs únicos para nuevas entidades. |
+| **Decisión** | Usar `DateTime.now().millisecondsSinceEpoch.toString()` como ID temporal para entidades creadas en memoria. |
+| **Consecuencias** | (+) Simple, único en el contexto de una sesión, no requiere UUID generator. (-) No es un ID universalmente único, será reemplazado por UUID cuando se implemente persistencia real. |
+| **Estado** | ✅ Aceptada (temporal) |
+| **Sprint** | SB-003 |
+
+---
+
+### DL-020: Una Pantalla, un Propósito
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-28 |
+| **Contexto** | Las pantallas de detalle tienden a acumular demasiada información, volviéndose difíciles de usar. |
+| **Decisión** | Cada pantalla resuelve exactamente una tarea. Si una pantalla necesita hacer más de tres cosas, se divide en pantallas más pequeñas. El ClubDetailPage muestra info del club + categorías; CategoryDetailPage muestra info de categoría + equipos; TeamDetailPage muestra info de equipo + jugadores. |
+| **Consecuencias** | (+) UX enfocada, navegación clara, código más mantenible. (-) Mayor cantidad de pantallas, más navegación entre pantallas. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-003 |
+
+---
+
+### DL-021: Navegación Refleja la Jerarquía del Dominio
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-28 |
+| **Contexto** | Las rutas de navegación deben ser intuitivas y reflejar la organización real del básquet. |
+| **Decisión** | Las rutas siguen la jerarquía: `/clubes/:id/categorias/:categoryId/equipos/:teamId`. No hay rutas planas que oculten la jerarquía. |
+| **Consecuencias** | (+) Navegación intuitiva, breadcrumb automático, URL semántica. (-) Rutas más largas, parámetros anidados. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-004.5 |
+
+---
+
+### DL-022: Género y Rama como Campos Separados
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-28 |
+| **Contexto** | La categoría tiene un género (Masculino, Femenino, Mixto) y el equipo tiene una rama (Masculino, Femenino, Mixto). Pueden diferir (ej: categoría mixta con equipo femenino). |
+| **Decisión** | Mantener `gender` en Category y `branch` en Team como campos separados. `branch` en Team es opcional; si no se define, hereda de la categoría. |
+| **Consecuencias** | (+) Flexibilidad para casos reales donde categoría y equipo tienen géneros diferentes. (-) DUDA: ¿el branch del equipo debería validarse contra el gender de la categoría? Se decide que no, por ahora. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-004.5 |
+
+---
+
+### DL-023: Error Humano en Planilla se Corrige con Evento, No con Edición
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-28 |
+| **Contexto** | Los operadores de mesa pueden registrar eventos incorrectos. La corrección directa rompe la trazabilidad. |
+| **Decisión** | No permitir edición ni eliminación de eventos. Los errores se corrigen agregando un evento de tipo `correction` que referencia al evento original y especifica el valor corregido. El sistema calcula el estado final aplicando todas las correcciones. |
+| **Consecuencias** | (+) Trazabilidad completa, auditoría, posibilidad de replay. (-) Mayor complejidad en el cálculo del estado actual. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | (futuro) |
+
+---
+
+### DL-024: Temporadas con Fechas, No con Nombres Anuales
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-28 |
+| **Contexto** | Las temporadas pueden tener formatos de nombre diferentes según el país (ej: "2026", "2025-2026", "2025/26"). |
+| **Decisión** | Modelar temporada con `startDate` y `endDate`. El nombre es un campo de texto libre para mostrar. El sistema deriva la temporada activa comparando la fecha actual con las fechas de inicio y fin. |
+| **Consecuencias** | (+) Flexible para cualquier formato de temporada, soporta hemisferio norte y sur. (-) Validación cruzada entre fechas. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | (futuro) |
+
+---
+
+### DL-025: El Club es Dueño de sus Datos, No la Plataforma
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-28 |
+| **Contexto** | Los clubes deben poder exportar sus datos en cualquier momento sin depender de la plataforma. |
+| **Decisión** | Todos los datos son exportables en formatos estándar (CSV, JSON, PDF). No hay vendor lock-in. Los clubes son dueños de sus datos, la plataforma los custodia. |
+| **Consecuencias** | (+) Confianza del cliente, cumplimiento legal, libertad de migración. (-) Esfuerzo de desarrollo de exportación, posible menor retención. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | (futuro) |
+
+---
+
+### DL-026: Código en Español (Navegación) e Inglés (Código)
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-01 |
+| **Contexto** | El público objetivo es LATAM, pero el equipo de desarrollo puede ser internacional y las convenciones de Flutter/Dart son en inglés. |
+| **Decisión** | Las rutas de navegación y la UI van en español (`/clubes`, `/partidos`, `/en-vivo`). El código (clases, variables, métodos) va en inglés siguiendo convenciones Dart. Los alias en inglés redirigen a rutas en español (`/dashboard` → `/inicio`). |
+| **Consecuencias** | (+) Consistente con el mercado objetivo, código estándar internacional. (-) Duality de idiomas que requiere disciplina. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-001 |
+
+---
+
+### DL-027: Design Tokens como Clases Dart, No como Archivos de Configuración
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-01 |
+| **Contexto** | Necesitamos acceso a los tokens de diseño desde cualquier parte del código con type safety y autocompletado. |
+| **Decisión** | Definir todos los design tokens como clases Dart con constantes estáticas (AppColors, AppTypography, AppSpacing, etc.). No usar archivos JSON, YAML ni XML. |
+| **Consecuencias** | (+) Type safety, autocompletado en IDE, facilidad de refactor, sin dependencias externas de parsing. (-) Los cambios de diseño requieren recompilación. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-002 |
+
+---
+
+### DL-028: Múltiples Roles por Usuario
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-28 |
+| **Contexto** | Un usuario puede ser coach de un equipo y fanático de otro. No debe tener que crear dos cuentas. |
+| **Decisión** | Un usuario puede tener múltiples roles, cada uno asociado a un contexto (club, equipo). La interfaz permite alternar entre roles. |
+| **Consecuencias** | (+) Flexibilidad, una sola cuenta para todas las actividades. (-) Complejidad en la gestión de permisos y en la UI de selección de rol activo. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-001 (diseño) |
+
+---
+
+### DL-029: Barrel Files por Feature
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-01 |
+| **Contexto** | Las importaciones entre archivos del mismo módulo se vuelven complejas a medida que crece el número de archivos. |
+| **Decisión** | Cada feature y cada capa dentro de una feature tiene un barrel file (`domain.dart`, `data.dart`, `{feature}.dart`) que exporta todas las entidades, repositorios y widgets públicos. |
+| **Consecuencias** | (+) Importaciones más limpias, oculta la estructura interna. (-) Posibles circular dependencies si no se maneja con cuidado. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-001 |
+
+---
+
+### DL-030: Interceptors para Cross-Cutting Concerns en HTTP
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-01 |
+| **Contexto** | Autenticación, logging, retry y manejo de errores son concerns transversales a todas las llamadas HTTP. |
+| **Decisión** | Implementar 4 interceptors en Dio: AuthInterceptor (token), ErrorInterceptor (mapeo de errores), LoggerInterceptor (debug logging), RetryInterceptor (retry con backoff exponencial). |
+| **Consecuencias** | (+) Separación de concerns, reutilización, facilidad de testing. (-) Complejidad de debugging si múltiples interceptors interactúan. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-003 |
+
+---
+
+### DL-031: Prioridad de Sincronización Offline
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-28 |
+| **Contexto** | Cuando un dispositivo recupera conectividad después de estar offline, pueden acumularse múltiples operaciones pendientes de sincronización. |
+| **Decisión** | La prioridad de sincronización es: (1) eventos de partido en vivo (deben enviarse primero para mantener la integridad del marcador), (2) convocatorias y confirmaciones, (3) datos maestros (clubs, categorías, equipos, jugadores). |
+| **Consecuencias** | (+) Los datos críticos (marcador) se sincronizan primero, la experiencia de partido en vivo no se pierde. (-) Los datos maestros pueden tener mayor latencia de sincronización. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | (futuro) |
+
+---
+
+### DL-032: Sin Dropdowns en SB-004.5 (Campos de Texto Libre)
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-28 |
+| **Contexto** | El formulario de categoría necesita campos como género y rango etario. No existe aún un widget SBSelect ni un sistema de opciones configurables. |
+| **Decisión** | Usar SBInput de texto libre para género, edad mínima, edad máxima y orden. Los dropdowns tipados se implementarán en un sprint futuro cuando se diseñe el componente SBSelect y se definan los catálogos de opciones. |
+| **Consecuencias** | (-) Menos validación, riesgo de datos inconsistentes (ej: "Masculino" vs "MASCULINO" vs "MASC"). (+) Avance rápido sin esperar componentes. |
+| **Estado** | ✅ Aceptada (temporal) |
+| **Sprint** | SB-004.5 |
+
+---
+
+### DL-033: Navegación con context.go para Subrutas de Equipos
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-28 |
+| **Contexto** | Las rutas de equipos están anidadas bajo categorías, que están bajo clubes. La navegación necesita respetar la jerarquía. |
+| **Decisión** | Usar `context.push('/clubes/$clubId/categorias/$categoryId/equipos/${team.id}')` para navegar a detalle de equipo. No usar rutas planas. |
+| **Consecuencias** | (+) Jerarquía respetada, breadcrumb automático, URL semántica. (-) Rutas más largas, más parámetros. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-004.5 |
+
+---
+
+### DL-034: EquiposPage Standalone Queda como Deuda Técnica
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-28 |
+| **Contexto** | Existe una página `/equipos` (EquiposPage) que lista todos los equipos de forma plana sin contexto de categoría. Al introducir la jerarquía Club → Categoría → Equipo, esta página pierde sentido. |
+| **Decisión** | Mantener EquiposPage como lista plana temporal. No eliminarla ni modificarla en SB-004.5. Se unificará o deprecará en un sprint futuro cuando se implemente la navegación completa con filtros por club/categoría. |
+| **Consecuencias** | (+) No retrasar SB-004.5 con cambios no críticos. (-) Deuda técnica: página que no refleja la jerarquía actual del dominio. |
+| **Estado** | ✅ Aceptada (temporal) |
+| **Sprint** | SB-004.5 |
+
+---
+
+### DL-035: AsyncNotifier con invalidateSelf en Lugar de StateNotifier con Mutación Directa
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-28 |
+| **Contexto** | Necesitamos un patrón consistente para CRUD que permita recargar la lista automáticamente después de crear, actualizar o eliminar. |
+| **Decisión** | Usar `AsyncNotifier` con `ref.invalidateSelf()` después de cada operación. Esto descarta el estado cacheado y fuerza una recarga desde el data source. No mutar el estado directamente con `state = ...`. |
+| **Consecuencias** | (+) Siempre datos frescos del data source, código simple y predecible. (-) Pérdida del estado actual durante la recarga (flash de loading si la operación es lenta). |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-003 |
+
+---
+
+## Resumen de Decisiones
+
+| DL | Título | Sprint | Estado |
+|----|--------|--------|--------|
+| 001 | Clean Architecture por Feature | SB-001 | ✅ |
+| 002 | Riverpod para Manejo de Estado | SB-001 | ✅ |
+| 003 | GoRouter para Navegación | SB-001 | ✅ |
+| 004 | Material 3 con colorSchemeSeed | SB-002 | ✅ |
+| 005 | Event-Driven para Partidos en Vivo | SB-005 | ✅ |
+| 006 | HLS como Protocolo Principal de Streaming | SB-015 | ✅ |
+| 007 | Offline First con Sincronización Diferida | SB-007 | ✅ |
+| 008 | Feature First como Estrategia | SB-001 | ✅ |
+| 009 | Categoría como Entidad Propia | SB-004.5 | ✅ |
+| 010 | Convocatoria como Entidad Independiente | futuro | ✅ |
+| 011 | Reglamentos Configurables | futuro | ✅ |
+| 012 | Partido Inmutable Post-Finalización | futuro | ✅ |
+| 013 | Lista de Buena Fe como Requisito Previo | futuro | ✅ |
+| 014 | Firma Electrónica con Validez Legal | futuro | ✅ |
+| 015 | Rol Driven Interface | SB-001 | ✅ |
+| 016 | Mobile First como Prioridad | SB-001 | ✅ |
+| 017 | Repository Pattern | SB-003 | ✅ |
+| 018 | AsyncNotifier para CRUD | SB-003 | ✅ |
+| 019 | IDs Basados en Timestamp (temporal) | SB-003 | ✅ |
+| 020 | Una Pantalla, un Propósito | SB-003 | ✅ |
+| 021 | Navegación Refleja Jerarquía del Dominio | SB-004.5 | ✅ |
+| 022 | Género y Rama como Campos Separados | SB-004.5 | ✅ |
+| 023 | Error Humano se Corrige con Evento | futuro | ✅ |
+| 024 | Temporadas con Fechas | futuro | ✅ |
+| 025 | Club es Dueño de sus Datos | futuro | ✅ |
+| 026 | Código en Español e Inglés | SB-001 | ✅ |
+| 027 | Design Tokens como Clases Dart | SB-002 | ✅ |
+| 028 | Múltiples Roles por Usuario | SB-001 | ✅ |
+| 029 | Barrel Files por Feature | SB-001 | ✅ |
+| 030 | Interceptors para HTTP Cross-Cutting | SB-003 | ✅ |
+| 031 | Prioridad de Sincronización Offline | futuro | ✅ |
+| 032 | Sin Dropdowns en SB-004.5 (temporal) | SB-004.5 | ✅ |
+| 033 | Navegación con push para Subrutas | SB-004.5 | ✅ |
+| 034 | EquiposPage como Deuda Técnica | SB-004.5 | ✅ |
+| 035 | AsyncNotifier con invalidateSelf | SB-003 | ✅ |
+
+---
+
+*Este documento es un documento vivo. Nuevas decisiones se agregan a medida que surgen. Las decisiones pueden ser revisitadas y modificadas si el contexto cambia.*
+
+*Stream Básquet — 2026*

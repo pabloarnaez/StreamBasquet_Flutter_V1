@@ -7,3 +7,4 @@ export 'entities/player.dart';
 export 'entities/referee.dart';
 export 'entities/statistic.dart';
 export 'entities/venue.dart';
+export 'repositories/match_repository.dart';

@@ -1,0 +1,39 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../data/datasources/person_memory_data_source.dart';
+import '../../data/repositories/person_repository_impl.dart';
+import '../../domain/entities/person.dart';
+import '../../domain/repositories/person_repository.dart';
+
+final personRepositoryProvider = Provider<PersonRepository>((ref) {
+  return PersonRepositoryImpl(dataSource: PersonMemoryDataSource());
+});
+
+class PersonListNotifier extends AsyncNotifier<List<Person>> {
+  @override
+  Future<List<Person>> build() async {
+    return ref.watch(personRepositoryProvider).getAll();
+  }
+
+  Future<Person> createPerson(Person person) async {
+    final repo = ref.read(personRepositoryProvider);
+    final created = await repo.create(person);
+    ref.invalidateSelf();
+    return created;
+  }
+
+  Future<void> updatePerson(Person person) async {
+    final repo = ref.read(personRepositoryProvider);
+    await repo.update(person);
+    ref.invalidateSelf();
+  }
+
+  Future<void> deletePerson(String id) async {
+    final repo = ref.read(personRepositoryProvider);
+    await repo.delete(id);
+    ref.invalidateSelf();
+  }
+}
+
+final personListProvider =
+    AsyncNotifierProvider<PersonListNotifier, List<Person>>(PersonListNotifier.new);

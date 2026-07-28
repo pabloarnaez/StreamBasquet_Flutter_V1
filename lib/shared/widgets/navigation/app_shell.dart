@@ -41,6 +41,12 @@ class AppShell extends StatelessWidget {
       route: AppRoutes.partidos,
     ),
     _ShellDestination(
+      label: 'Temporadas',
+      icon: Icons.calendar_month_outlined,
+      activeIcon: Icons.calendar_month,
+      route: AppRoutes.seasons,
+    ),
+    _ShellDestination(
       label: 'En Vivo',
       icon: Icons.live_tv_outlined,
       activeIcon: Icons.live_tv,

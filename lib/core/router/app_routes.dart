@@ -1,7 +1,3 @@
-/// Route path constants for the application.
-///
-/// All route paths should be defined here to avoid string duplication
-/// and to provide a single source of truth for navigation.
 class AppRoutes {
   AppRoutes._();
 
@@ -17,7 +13,30 @@ class AppRoutes {
   static const String enVivo = '/en-vivo';
   static const String perfil = '/perfil';
 
+  static const String clubNew = '/clubes/new';
+  static const String clubDetail = '/clubes/:id';
+  static const String clubEdit = '/clubes/:id/edit';
+
+  static const String categoryNew = '/clubes/:clubId/categorias/new';
+  static const String categoryDetail = '/clubes/:clubId/categorias/:categoryId';
+  static const String categoryEdit = '/clubes/:clubId/categorias/:categoryId/edit';
+
   static const String players = '/jugadores';
+  static const String playerNew = '/jugadores/nuevo';
+  static const String playerDetail = '/jugadores/:id';
+  static const String playerEdit = '/jugadores/:id/editar';
   static const String streaming = '/streaming';
   static const String settings = '/configuracion';
+
+  // ── Temporadas ──
+  static const String seasons = '/temporadas';
+  static const String seasonNew = '/temporadas/nueva';
+  static const String seasonDetail = '/temporadas/:seasonId';
+  static const String seasonEdit = '/temporadas/:seasonId/editar';
+
+  // ── Planteles (Rosters) ──
+  static const String rosters = '/clubes/:clubId/categorias/:categoryId/equipos/:teamId/planteles';
+  static const String rosterNew = '/clubes/:clubId/categorias/:categoryId/equipos/:teamId/planteles/nuevo';
+  static const String rosterDetail = '/clubes/:clubId/categorias/:categoryId/equipos/:teamId/planteles/:rosterId';
+  static const String rosterEdit = '/clubes/:clubId/categorias/:categoryId/equipos/:teamId/planteles/:rosterId/editar';
 }

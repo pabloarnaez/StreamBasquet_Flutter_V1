@@ -1,0 +1,58 @@
+import '../../domain/entities/team.dart';
+
+final List<Team> mockTeams = [
+  const Team(
+    id: '1',
+    name: 'SBC Primera',
+    clubId: '1',
+    categoryId: 'cat-1',
+    shortName: 'SBC 1ra',
+    logoUrl: null,
+    branch: 'Masculino',
+  ),
+  const Team(
+    id: '2',
+    name: 'SBC U21',
+    clubId: '1',
+    categoryId: 'cat-2',
+    shortName: 'SBC U21',
+    logoUrl: null,
+    branch: 'Masculino',
+  ),
+  const Team(
+    id: '3',
+    name: 'CABA Primera',
+    clubId: '2',
+    categoryId: 'cat-4',
+    shortName: 'CABA 1ra',
+    logoUrl: null,
+    branch: 'Masculino',
+  ),
+  const Team(
+    id: '4',
+    name: 'ADC Primera',
+    clubId: '3',
+    categoryId: 'cat-5',
+    shortName: 'ADC 1ra',
+    logoUrl: null,
+    branch: 'Femenino',
+  ),
+  const Team(
+    id: '5',
+    name: 'CSDR Primera',
+    clubId: '4',
+    categoryId: 'cat-6',
+    shortName: 'CSDR 1ra',
+    logoUrl: null,
+    branch: 'Masculino',
+  ),
+  const Team(
+    id: '6',
+    name: 'SMB Primera',
+    clubId: '5',
+    categoryId: 'cat-7',
+    shortName: 'SMB 1ra',
+    logoUrl: null,
+    branch: 'Masculino',
+  ),
+];

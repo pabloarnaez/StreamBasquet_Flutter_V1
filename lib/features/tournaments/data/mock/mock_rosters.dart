@@ -1,0 +1,55 @@
+import '../../domain/enums/roster_status.dart';
+import '../../domain/entities/roster.dart';
+
+final List<Roster> mockRosters = [
+  Roster(
+    id: 'roster-1',
+    teamId: '1',
+    seasonId: 'season-1',
+    name: 'Plantel SBC Primera 2026',
+    status: RosterStatus.active,
+    isActive: true,
+    createdAt: DateTime(2026, 3, 1),
+    updatedAt: DateTime(2026, 3, 1),
+  ),
+  Roster(
+    id: 'roster-2',
+    teamId: '2',
+    seasonId: 'season-1',
+    name: 'Plantel SBC U21 2026',
+    status: RosterStatus.active,
+    isActive: true,
+    createdAt: DateTime(2026, 3, 1),
+    updatedAt: DateTime(2026, 3, 1),
+  ),
+  Roster(
+    id: 'roster-3',
+    teamId: '1',
+    seasonId: 'season-2',
+    name: 'Plantel SBC Primera 2025',
+    status: RosterStatus.closed,
+    isActive: false,
+    createdAt: DateTime(2025, 3, 1),
+    updatedAt: DateTime(2025, 12, 31),
+  ),
+  Roster(
+    id: 'roster-4',
+    teamId: '3',
+    seasonId: 'season-1',
+    name: 'Plantel CABA Primera 2026',
+    status: RosterStatus.active,
+    isActive: true,
+    createdAt: DateTime(2026, 3, 1),
+    updatedAt: DateTime(2026, 3, 1),
+  ),
+  Roster(
+    id: 'roster-5',
+    teamId: '4',
+    seasonId: 'season-1',
+    name: 'Plantel ADC Primera 2026',
+    status: RosterStatus.active,
+    isActive: true,
+    createdAt: DateTime(2026, 3, 15),
+    updatedAt: DateTime(2026, 3, 15),
+  ),
+];
