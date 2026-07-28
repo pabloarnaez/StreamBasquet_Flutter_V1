@@ -31,6 +31,31 @@ class RosterMembership extends Equatable {
   final DateTime createdAt;
   final DateTime updatedAt;
 
+  bool get hasValidDateRange =>
+      leftAt == null || !leftAt!.isBefore(joinedAt);
+
+  bool get isCurrent =>
+      isActive && status == RosterMembershipStatus.active && leftAt == null;
+
+  void validate() {
+    if (!hasValidDateRange) {
+      throw ArgumentError('La fecha de baja no puede ser anterior a la fecha de alta.');
+    }
+  }
+
+  RosterMembership release({DateTime? at}) {
+    final releaseDate = at ?? DateTime.now();
+    if (releaseDate.isBefore(joinedAt)) {
+      throw ArgumentError('La fecha de baja no puede ser anterior a la fecha de alta.');
+    }
+    return copyWith(
+      leftAt: releaseDate,
+      status: RosterMembershipStatus.released,
+      isActive: false,
+      updatedAt: releaseDate,
+    );
+  }
+
   factory RosterMembership.fromJson(Map<String, dynamic> json) {
     return RosterMembership(
       id: json['id']?.toString() ?? '',

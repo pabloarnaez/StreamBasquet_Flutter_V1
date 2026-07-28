@@ -24,6 +24,17 @@ class Season extends Equatable {
   final DateTime createdAt;
   final DateTime updatedAt;
 
+  bool get hasValidDateRange => startDate.isBefore(endDate);
+
+  bool get acceptsNewMemberships =>
+      isActive && status != SeasonStatus.completed && status != SeasonStatus.archived;
+
+  void validate() {
+    if (!hasValidDateRange) {
+      throw ArgumentError('La fecha de inicio debe ser anterior a la fecha de fin.');
+    }
+  }
+
   factory Season.fromJson(Map<String, dynamic> json) {
     return Season(
       id: json['id']?.toString() ?? '',

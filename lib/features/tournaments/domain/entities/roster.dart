@@ -24,6 +24,11 @@ class Roster extends Equatable {
   final DateTime createdAt;
   final DateTime updatedAt;
 
+  bool get isLocked =>
+      status == RosterStatus.closed || status == RosterStatus.archived;
+
+  bool get isCurrent => isActive && status == RosterStatus.active;
+
   factory Roster.fromJson(Map<String, dynamic> json) {
     return Roster(
       id: json['id']?.toString() ?? '',

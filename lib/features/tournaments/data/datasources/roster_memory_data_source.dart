@@ -1,4 +1,6 @@
 import '../../domain/entities/roster.dart';
+import '../../domain/enums/roster_status.dart';
+import '../../domain/services/roster_rules.dart';
 import '../mock/mock_rosters.dart';
 
 class RosterMemoryDataSource {
@@ -26,28 +28,46 @@ class RosterMemoryDataSource {
   }
 
   Future<Roster?> getActiveRoster(String teamId, String seasonId) async {
-    for (final roster in _rosters) {
-      if (roster.teamId == teamId && roster.seasonId == seasonId && roster.status.name == 'active') {
-        return roster;
-      }
-    }
-    return null;
+    return RosterRules.activeRosterFor(
+      rosters: _rosters,
+      teamId: teamId,
+      seasonId: seasonId,
+    );
   }
 
   Future<Roster> create(Roster roster) async {
+    RosterRules.validateRosterMutation(candidate: roster, rosters: _rosters);
     _rosters.add(roster);
     return roster;
   }
 
   Future<Roster> update(Roster roster) async {
     final index = _rosters.indexWhere((r) => r.id == roster.id);
-    if (index != -1) {
-      _rosters[index] = roster;
+    if (index == -1) {
+      throw StateError('Plantel no encontrado.');
     }
+    RosterRules.validateRosterMutation(
+      candidate: roster,
+      rosters: _rosters,
+      existing: _rosters[index],
+    );
+    _rosters[index] = roster;
     return roster;
   }
 
   Future<void> delete(String id) async {
-    _rosters.removeWhere((r) => r.id == id);
+    final index = _rosters.indexWhere((roster) => roster.id == id);
+    if (index == -1) {
+      throw StateError('Plantel no encontrado.');
+    }
+    final roster = _rosters[index];
+    if (roster.isLocked) {
+      throw StateError('Un plantel cerrado o archivado no acepta modificaciones.');
+    }
+    _rosters[index] = roster.copyWith(
+      status: RosterStatus.archived,
+      isActive: false,
+      updatedAt: DateTime.now(),
+    );
   }
 }
