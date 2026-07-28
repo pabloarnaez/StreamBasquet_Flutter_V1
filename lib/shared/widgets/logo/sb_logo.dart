@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../core/theme/app_spacing.dart';
 
 /// SBLogo: icono de la marca reutilizable.
 class SBLogo extends StatelessWidget {

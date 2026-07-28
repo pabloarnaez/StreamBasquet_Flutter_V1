@@ -52,3 +52,4 @@ class SBButton extends StatelessWidget {
       ),
     );
   }
+}

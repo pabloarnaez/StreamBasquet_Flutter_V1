@@ -1,0 +1,27 @@
+# Flutter/Dart
+.dart_tool/
+.packages
+.pub/
+build/
+*.iml
+*.ipr
+*.iws
+.idea/
+.DS_Store
+.pub-cache/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.lock
+
+# IDE
+.vscode/
+*.log
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+Desktop.ini
+
+# Test
+coverage/

@@ -31,4 +31,3 @@ class AppTypography {
     color: Colors.grey,
   );
 }
-}

@@ -21,8 +21,8 @@ final dioProvider = Provider<Dio>((ref) {
   String? tokenGetter() => ref.read(authProvider.notifier).state;
 
   return createDio(
-    baseUrl: config.baseUrl,
+    baseUrl: config.apiBaseUrl,
     tokenGetter: tokenGetter,
-    enableLogging: config.enableLogging,
+    enableLogging: config.enableLogs,
   );
 });

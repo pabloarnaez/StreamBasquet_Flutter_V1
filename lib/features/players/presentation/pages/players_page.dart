@@ -1,17 +1,29 @@
 import 'package:flutter/material.dart';
 
-/// Players listing and management screen.
-///
-/// Placeholder for browsing, searching, and managing player profiles.
+import '../../../../shared/widgets/appbar/sb_app_bar.dart';
+import '../../../../shared/widgets/scaffold/sb_scaffold.dart';
+
 class PlayersPage extends StatelessWidget {
   const PlayersPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Players')),
-      body: const Center(
-        child: Text('Players - Placeholder'),
+    return SBScaffold(
+      appBar: const SBAppBar(
+        title: Text('Jugadores'),
+      ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.people, size: 64, color: Theme.of(context).colorScheme.primary),
+            const SizedBox(height: 16),
+            Text(
+              'Próximamente',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -1,4 +1,5 @@
 import 'app_config.dart';
+import 'environment.dart';
 
 class AppEnvironment {
   const AppEnvironment._();
@@ -11,5 +12,5 @@ class AppEnvironment {
   bool get isStaging => currentEnvironment == Environment.staging;
   bool get isProduction => currentEnvironment == Environment.production;
 
-  String get currentBaseUrl => AppConfig.current.baseUrl;
+  String get currentBaseUrl => AppConfig.current.apiBaseUrl;
 }

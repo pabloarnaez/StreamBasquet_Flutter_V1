@@ -4,7 +4,6 @@ import '../../features/authentication/presentation/pages/login_page.dart';
 import '../../features/clubs/presentation/pages/clubes_page.dart';
 import '../../features/equipos/presentation/pages/equipos_page.dart';
 import '../../features/home/presentation/pages/inicio_page.dart';
-import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/live/presentation/pages/en_vivo_page.dart';
 import '../../features/matches/presentation/pages/partidos_page.dart';
 import '../../features/players/presentation/pages/players_page.dart';
@@ -66,6 +65,14 @@ final GoRouter appRouter = GoRouter(
         StatefulShellBranch(
           routes: [
             GoRoute(
+              path: AppRoutes.players,
+              builder: (context, state) => const PlayersPage(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
               path: AppRoutes.partidos,
               builder: (context, state) => const PartidosPage(),
             ),
@@ -90,10 +97,6 @@ final GoRouter appRouter = GoRouter(
       ],
     ),
     GoRoute(
-      path: AppRoutes.players,
-      builder: (context, state) => const PlayersPage(),
-    ),
-    GoRoute(
       path: AppRoutes.streaming,
       builder: (context, state) => const StreamingPage(),
     ),
@@ -103,4 +106,3 @@ final GoRouter appRouter = GoRouter(
     ),
   ],
 );
-

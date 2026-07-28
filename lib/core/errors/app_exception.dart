@@ -94,7 +94,7 @@ class ErrorHandler {
 /// Excepciones de red específicas para el cliente HTTP.
 class NetworkException extends AppException {
   /// Crea una excepción de red.
-  NetworkException(String message, {super.statusCode, super.code}) : super(message, statusCode: statusCode);
+  NetworkException(String message, {super.statusCode, super.code}) : super(message);
 }
 
 /// Excepción cuando la solicitud no está autorizada.
@@ -112,7 +112,7 @@ class TimeoutException extends AppException {
 /// Excepción cuando el servidor responde con error.
 class ServerException extends AppException {
   /// Crea una excepción de servidor.
-  ServerException(String message, {super.statusCode}) : super(message, statusCode: statusCode, code: 'server_error');
+  ServerException(String message, {super.statusCode}) : super(message, code: 'server_error');
 }
 
 /// Extensión para convertir errores de Dio a excepciones de la app.

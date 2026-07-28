@@ -29,6 +29,12 @@ class AppShell extends StatelessWidget {
       route: AppRoutes.equipos,
     ),
     _ShellDestination(
+      label: 'Jugadores',
+      icon: Icons.people_outlined,
+      activeIcon: Icons.people,
+      route: AppRoutes.players,
+    ),
+    _ShellDestination(
       label: 'Partidos',
       icon: Icons.event_outlined,
       activeIcon: Icons.event,

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../widgets/appbar/sb_app_bar.dart';
+import '../appbar/sb_app_bar.dart';
 import '../../../core/theme/app_spacing.dart';
 
 /// SBScaffold: envoltura de scaffold con paddings y appbar estandarizados.
