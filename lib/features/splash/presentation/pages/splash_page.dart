@@ -5,6 +5,9 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../shared/widgets/logo/sb_logo.dart';
 import '../../../../shared/widgets/loading/sb_loading.dart';
 
+/// Splash screen displayed on application launch.
+///
+/// Shows branding and automatically navigates to the login screen.
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
 
@@ -13,11 +16,9 @@ class SplashPage extends StatefulWidget {
 }
 
 class _SplashPageState extends State<SplashPage> {
-
   @override
   void initState() {
     super.initState();
-
     Future.delayed(
       const Duration(seconds: 2),
       () {
@@ -36,7 +37,7 @@ class _SplashPageState extends State<SplashPage> {
             SBLogo(size: 110),
             SizedBox(height: 24),
             Text(
-              "Stream Básquet",
+              'Stream Básquet',
               style: TextStyle(
                 fontSize: 28,
                 fontWeight: FontWeight.bold,

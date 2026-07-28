@@ -35,7 +35,3 @@ class AppTheme {
     ),
   );
 }
-
-/// Aliases solicitados por el Design System
-final ThemeData LightTheme = AppTheme.light;
-final ThemeData DarkTheme = AppTheme.dark;
