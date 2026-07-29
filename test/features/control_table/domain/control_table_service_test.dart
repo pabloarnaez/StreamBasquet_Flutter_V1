@@ -253,6 +253,40 @@ void main() {
         throwsA(isA<ControlTableException>()),
       );
     });
+
+    test(
+      'tick no puede mutar una sesión finished aunque el reloj esté running',
+      () {
+        final finished = service
+            .finishMatch(session)
+            .copyWith(
+              clock: GameClock(
+                initialDuration: const Duration(minutes: 10),
+                remainingDuration: const Duration(minutes: 9),
+                status: GameClockStatus.running,
+                lastStartedAt: clock.now(),
+              ),
+            );
+        clock.advance(const Duration(seconds: 5));
+
+        expect(
+          () => service.tick(finished),
+          throwsA(isA<ControlTableException>()),
+        );
+      },
+    );
+
+    test('undo no atraviesa una corrección posterior no reversible', () {
+      var result = service.addScore(session, 'home', 3);
+      result = service.correctScore(result, 'home', 10);
+
+      expect(
+        () => service.undoLastEvent(result),
+        throwsA(isA<ControlTableException>()),
+      );
+      expect(result.score.home, 10);
+      expect(result.events.last.type, MatchEventType.scoreCorrected);
+    });
   });
 }
 

@@ -51,6 +51,83 @@ void main() {
     );
     expect((await repository.getByMatchId('match'))!.score.home, 0);
   });
+
+  test('repository usa copias defensivas de listas y metadata', () async {
+    final repository = ControlTableRepositoryImpl(
+      ControlTableMemoryDataSource(),
+    );
+    final sourcePlayers = <ControlTablePlayer>[
+      const ControlTablePlayer(
+        playerId: 'player-1',
+        displayNameSnapshot: 'Jugador uno',
+        jerseyNumberSnapshot: 7,
+        isCaptain: false,
+      ),
+    ];
+    final sourceMetadata = <String, Object?>{'source': 'original'};
+    final sourceEvents = <MatchEvent>[
+      MatchEvent(
+        id: 'event-1',
+        matchId: 'alias-match',
+        sequence: 1,
+        type: MatchEventType.sessionCreated,
+        period: 1,
+        gameClockRemaining: const Duration(minutes: 10),
+        occurredAt: DateTime.utc(2026, 7, 29),
+        metadata: sourceMetadata,
+        reversible: false,
+      ),
+    ];
+    final source = _session('alias').copyWith(
+      homeTeam: ControlTableTeam(
+        teamId: 'home',
+        rosterId: 'roster-home',
+        convocationId: 'call-home',
+        teamNameSnapshot: 'Local',
+        players: sourcePlayers,
+      ),
+      events: sourceEvents,
+    );
+    final aliasSession = ControlTableSession(
+      id: source.id,
+      matchId: 'alias-match',
+      status: source.status,
+      homeTeam: source.homeTeam,
+      awayTeam: source.awayTeam,
+      score: source.score,
+      clock: source.clock,
+      period: source.period,
+      possession: source.possession,
+      events: sourceEvents,
+      createdAt: source.createdAt,
+      updatedAt: source.updatedAt,
+    );
+
+    await repository.createOrGet(aliasSession);
+    sourcePlayers.clear();
+    sourceMetadata['source'] = 'mutated';
+    sourceEvents.clear();
+
+    final stored = await repository.getByMatchId('alias-match');
+    expect(stored!.homeTeam.players, hasLength(1));
+    expect(stored.events, hasLength(1));
+    expect(stored.events.single.metadata['source'], 'original');
+    expect(
+      () => stored.homeTeam.players.add(
+        const ControlTablePlayer(
+          playerId: 'other',
+          displayNameSnapshot: 'Otro',
+          jerseyNumberSnapshot: 8,
+          isCaptain: false,
+        ),
+      ),
+      throwsUnsupportedError,
+    );
+    expect(
+      () => stored.events.single.metadata['source'] = 'external',
+      throwsUnsupportedError,
+    );
+  });
 }
 
 ControlTableSession _session(String id) {
