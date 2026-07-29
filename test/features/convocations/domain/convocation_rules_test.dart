@@ -31,6 +31,18 @@ void main() {
       }
     });
 
+    test('rejects a team that does not belong to the match', () {
+      expect(
+        () => ConvocationRules.validateCreate(
+          candidate: _call(),
+          matchStatus: MatchStatus.scheduled,
+          existing: const [],
+          matchTeamIds: const ['home', 'away'],
+        ),
+        throwsStateError,
+      );
+    });
+
     test('selects only active memberships and keeps shirt number', () {
       final players = ConvocationRules.selectPlayers(
         convocation: _call(),
@@ -104,6 +116,51 @@ void main() {
         throwsStateError,
       );
     });
+
+    test('setting a captain leaves exactly one captain', () {
+      final selected = _call().copyWith(
+        players: ConvocationRules.selectPlayers(
+          convocation: _call(),
+          memberships: [
+            _membership(),
+            _membership(
+              id: 'membership-2',
+              playerId: 'player-2',
+              shirtNumber: 8,
+            ),
+          ],
+          membershipIds: const ['membership-1', 'membership-2'],
+        ),
+      );
+
+      final first = ConvocationRules.setCaptain(selected, 'player-1');
+      final second = ConvocationRules.setCaptain(first, 'player-2');
+
+      expect(second.players.where((player) => player.isCaptain), hasLength(1));
+      expect(second.captainPlayerId, 'player-2');
+    });
+
+    test('confirmation and locking preserve transition timestamps', () {
+      final selected = _call().copyWith(
+        players: ConvocationRules.selectPlayers(
+          convocation: _call(),
+          memberships: [_membership()],
+          membershipIds: const ['membership-1'],
+        ),
+      );
+      final confirmed = ConvocationRules.transition(
+        selected,
+        ConvocationStatus.confirmed,
+      );
+      final locked = ConvocationRules.transition(
+        confirmed,
+        ConvocationStatus.locked,
+      );
+
+      expect(confirmed.confirmedAt, isNotNull);
+      expect(locked.confirmedAt, confirmed.confirmedAt);
+      expect(locked.lockedAt, isNotNull);
+    });
   });
 }
 
@@ -118,11 +175,16 @@ Convocation _call({
   status: status,
 );
 
-RosterMembership _membership({bool isActive = true}) => RosterMembership(
-  id: 'membership-1',
+RosterMembership _membership({
+  String id = 'membership-1',
+  String playerId = 'player-1',
+  int shirtNumber = 7,
+  bool isActive = true,
+}) => RosterMembership(
+  id: id,
   rosterId: 'roster-1',
-  playerId: 'player-1',
-  shirtNumber: 7,
+  playerId: playerId,
+  shirtNumber: shirtNumber,
   joinedAt: DateTime(2026),
   isActive: isActive,
 );

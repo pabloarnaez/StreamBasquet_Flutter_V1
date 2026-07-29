@@ -9,12 +9,16 @@ abstract final class ConvocationRules {
     required Convocation candidate,
     required MatchStatus matchStatus,
     required Iterable<Convocation> existing,
+    Iterable<String>? matchTeamIds,
   }) {
     if (matchStatus == MatchStatus.cancelled ||
         matchStatus == MatchStatus.completed) {
       throw StateError(
         'Un partido cancelado o finalizado no admite convocatorias.',
       );
+    }
+    if (matchTeamIds != null && !matchTeamIds.contains(candidate.teamId)) {
+      throw StateError('El equipo no pertenece al partido.');
     }
     if (existing.any(
       (item) =>
@@ -92,7 +96,13 @@ abstract final class ConvocationRules {
     if (target == ConvocationStatus.confirmed && convocation.players.isEmpty) {
       throw StateError('No se puede confirmar una convocatoria vacía.');
     }
-    return convocation.copyWith(status: target, updatedAt: DateTime.now());
+    final now = DateTime.now();
+    return convocation.copyWith(
+      status: target,
+      updatedAt: now,
+      confirmedAt: target == ConvocationStatus.confirmed ? now : null,
+      lockedAt: target == ConvocationStatus.locked ? now : null,
+    );
   }
 
   static void _ensureEditable(Convocation convocation) {

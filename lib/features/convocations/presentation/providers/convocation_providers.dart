@@ -44,6 +44,7 @@ class ConvocationController extends AsyncNotifier<List<Convocation>> {
       candidate: candidate,
       matchStatus: match.status,
       existing: await repository.getAll(),
+      matchTeamIds: [match.homeTeamId, match.awayTeamId],
     );
     final created = await repository.create(candidate);
     ref.invalidateSelf();
