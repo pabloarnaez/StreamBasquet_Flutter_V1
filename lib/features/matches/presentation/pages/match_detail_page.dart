@@ -204,11 +204,17 @@ class MatchDetailPage extends ConsumerWidget {
                             ?.copyWith(fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(height: AppSpacing.sm),
-                      _comingSoonItem(
-                        context,
-                        Icons.assignment_ind,
-                        'Convocatoria',
-                        'Selección de jugadores convocados',
+                      ListTile(
+                        leading: const Icon(Icons.assignment_ind),
+                        title: const Text('Convocatorias'),
+                        subtitle: const Text(
+                          'Seleccionar jugadores por plantel',
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap:
+                            () => context.push(
+                              '/partidos/$matchId/convocatorias',
+                            ),
                       ),
                       const Divider(),
                       _comingSoonItem(

@@ -9,6 +9,8 @@ import '../../features/clubs/presentation/pages/club_form_page.dart';
 import '../../features/clubs/presentation/pages/clubes_page.dart';
 import '../../features/clubs/presentation/pages/team_detail_page.dart';
 import '../../features/clubs/presentation/pages/team_form_page.dart';
+import '../../features/convocations/presentation/pages/convocation_editor_page.dart';
+import '../../features/convocations/presentation/pages/convocation_page.dart';
 import '../../features/equipos/presentation/pages/equipos_page.dart';
 import '../../features/home/presentation/pages/inicio_page.dart';
 import '../../features/live/presentation/pages/en_vivo_page.dart';
@@ -257,6 +259,23 @@ final GoRouter appRouter = GoRouter(
                           (context, state) => MatchFormPage(
                             matchId: state.pathParameters['matchId'],
                           ),
+                    ),
+                    GoRoute(
+                      path: 'convocatorias',
+                      builder:
+                          (context, state) => ConvocationPage(
+                            matchId: state.pathParameters['matchId']!,
+                          ),
+                      routes: [
+                        GoRoute(
+                          path: ':convocationId',
+                          builder:
+                              (context, state) => ConvocationEditorPage(
+                                convocationId:
+                                    state.pathParameters['convocationId']!,
+                              ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

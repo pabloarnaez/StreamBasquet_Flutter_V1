@@ -41,6 +41,8 @@ Completado:
 - SB-014 (Seasons & Rosters).
 - SB-015 (Hardening: deprecated fixes, dead code removal, governance pack).
 - SB-016 (Match CRUD: entidad Match, MatchStatus enum, MatchRules, MatchRepository, 23 tests).
+- SB-017 (Convocatorias por partido y plantel, selección desde
+  RosterMembership, confirmación y bloqueo).
 
 Estado de verificación al cierre de SB-016:
 
@@ -55,7 +57,6 @@ Fuente de verdad de pertenencia:
 
 Pendiente para MVP:
 
-- Convocation (SB-017).
 - Control Table.
 - GameEvent.
 - Scoreboard.

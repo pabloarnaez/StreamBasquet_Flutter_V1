@@ -30,6 +30,9 @@ class AppRoutes {
   static const String matchNew = '/partidos/nuevo';
   static const String matchDetail = '/partidos/:matchId';
   static const String matchEdit = '/partidos/:matchId/editar';
+  static const String convocations = '/partidos/:matchId/convocatorias';
+  static const String convocationDetail =
+      '/partidos/:matchId/convocatorias/:convocationId';
   static const String streaming = '/streaming/:id';
   static const String settings = '/configuracion';
 

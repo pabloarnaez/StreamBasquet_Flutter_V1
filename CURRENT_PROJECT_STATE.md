@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-07-29  
 **Versión del documento:** 3.0  
-**Propósito:** Diagnóstico completo del proyecto. Actualizado durante SB-016 (Partidos y Programación Básica).
+**Propósito:** Diagnóstico completo del proyecto. Actualizado durante SB-017 (Convocatorias).
 
 ---
 
@@ -305,6 +305,9 @@ Ver `docs/SB-016_REPORT.md` para detalles.
 - Reglas de negocio: no duplicados, no sin membresía, no locked, cupo máximo
 - UI en MatchDetailPage (reemplazar placeholder)
 - Tests unitarios para reglas de convocatoria
+
+**Estado:** Implementado en `feature/sb-017-convocations`. La validación
+Flutter queda pendiente de ejecución en un entorno con el SDK disponible.
 
 ---
 

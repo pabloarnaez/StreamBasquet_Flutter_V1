@@ -1,0 +1,26 @@
+import '../../domain/entities/convocation.dart';
+import '../mock/mock_convocations.dart';
+
+class ConvocationMemoryDataSource {
+  final List<Convocation> _items = List.of(mockConvocations);
+
+  Future<List<Convocation>> getAll() async => List.unmodifiable(_items);
+
+  Future<Convocation?> getById(String id) async =>
+      _items.where((item) => item.id == id).firstOrNull;
+
+  Future<Convocation> create(Convocation convocation) async {
+    if (_items.any((item) => item.id == convocation.id)) {
+      throw StateError('Ya existe una convocatoria con ese ID.');
+    }
+    _items.add(convocation);
+    return convocation;
+  }
+
+  Future<Convocation> update(Convocation convocation) async {
+    final index = _items.indexWhere((item) => item.id == convocation.id);
+    if (index == -1) throw StateError('Convocatoria no encontrada.');
+    _items[index] = convocation;
+    return convocation;
+  }
+}

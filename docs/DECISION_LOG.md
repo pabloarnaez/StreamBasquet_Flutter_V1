@@ -685,3 +685,14 @@ Cada decisión registra:
 *Este documento es un documento vivo. Nuevas decisiones se agregan a medida que surgen. Las decisiones pueden ser revisitadas y modificadas si el contexto cambia.*
 
 *Stream Básquet — 2026*
+
+### DL-047: Convocatoria referencia RosterMembership
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-29 |
+| **Contexto** | La convocatoria necesita preservar pertenencia y dorsal de la temporada sin depender de Player.teamId. |
+| **Decisión** | ConvocationPlayer referencia una RosterMembership activa y copia su dorsal. La convocatoria es única por partido y roster, con estados draft, confirmed y locked. |
+| **Consecuencias** | (+) Fuente de verdad temporal consistente. (+) Snapshot listo para Mesa. (-) El cupo máximo sigue siendo configuración futura. |
+| **Estado** | Aceptada |
+| **Sprint** | SB-017 |
