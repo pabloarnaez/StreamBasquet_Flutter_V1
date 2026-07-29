@@ -538,6 +538,97 @@ Cada decisión registra:
 
 ---
 
+### DL-040: Corrección de deprecated withOpacity → withValues
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-29 |
+| **Contexto** | Flutter 3.x deprecó `withOpacity` en favor de `withValues(alpha:)`. El código usaba `withOpacity` en season_list_page y season_detail_page. |
+| **Decisión** | Reemplazar `withOpacity` por `withValues(alpha:)` en todos los archivos. No se introduce una función helper porque el cambio es directo y las ocurrencias son pocas. |
+| **Consecuencias** | (+) Código compatible con Flutter 3.x sin deprecation warnings. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-015 |
+
+---
+
+### DL-041: AI Governance Pack como normativa obligatoria
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-29 |
+| **Contexto** | El proyecto es asistido por agentes de IA. Sin reglas formales, cada agente opera con criterio propio, generando inconsistencias. |
+| **Decisión** | Incorporar 12 archivos normativos en la raíz del proyecto (`AGENTS.md`, `AI_MEMORY.md`, `CONTEXT.md`, `SCOPE.md`, `RULES.md`, `SPRINT_TEMPLATE.md`, `SPRINT_AUDIT.md`, `DECISIONS_TEMPLATE.md`, `CHANGE_LOG.md`, `INCIDENT_LOG.md`, `QUALITY_GATE.md`, `RELEASE_CHECKLIST.md`). Todo agente debe leer `AGENTS.md` antes de modificar cualquier archivo. |
+| **Consecuencias** | (+) Comportamiento predecible de agentes IA, calidad mínima garantizada, trazabilidad de decisiones. (-) 12 archivos nuevos que requieren mantenimiento. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-015 |
+
+---
+
+### DL-042: Eliminación de dead code (home_page.dart)
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-29 |
+| **Contexto** | `home_page.dart` era una página no utilizada (sin imports activos desde ningún otro archivo). La página real de inicio es `inicio_page.dart`. |
+| **Decisión** | Eliminar `home_page.dart` y su import en `app_router.dart`. No se requiere migración porque ningún flujo dependía de ella. |
+| **Consecuencias** | (-) Código muerto eliminado. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-015 |
+
+---
+
+### DL-043: Competition y Tournament como entidades placeholder sin implementación
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-29 |
+| **Contexto** | Las entidades `Competition` y `Tournament` existen en `domain/entities/` pero no tienen DataSources, repositorios, mocks, providers ni UI. Son código esqueleto sin funcionalidad. |
+| **Decisión** | Mantener las entidades como placeholder para diseño futuro. Documentar explícitamente que son dead code hasta que se implemente Competition/Tournament CRUD. No eliminar porque el modelo conceptual las requiere. |
+| **Consecuencias** | (+) Sirven como referencia del modelo deseado. (-) Peso muerto hasta su implementación. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-015 |
+
+---
+
+### DL-044: Match como entidad central con estado tipado y reglas centralizadas
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-29 |
+| **Contexto** | La entidad Match legacy usaba `status` como String libre, sin `seasonId`, sin reglas de transición. No permitía validaciones de dominio. |
+| **Decisión** | Reemplazar Match por entidad completa con `MatchStatus` enum (6 estados), `MatchRules` centralizado con 14 reglas, transiciones validadas y datasource en memoria. Mantener el nombre `Match` (colisión con `dart:core` es irrelevante porque el import local prevalece). |
+| **Consecuencias** | (+) Reglas de negocio testeables (23 tests), estados sin strings mágicos, código preparado para convocatorias. (-) 5 nuevas infos de estilo. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-016 |
+
+---
+
+### DL-045: Reprogramación cambia Postponed → Scheduled automáticamente
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-29 |
+| **Contexto** | Un partido pospuesto que se reprograma debe volver al estado "Programado" para poder iniciarse. La transición postponed → scheduled es válida en las reglas. |
+| **Decisión** | `MatchRules.rescheduleMatch()` cambia automáticamente postponed → scheduled, evitando que el usuario tenga que hacer dos transiciones. |
+| **Consecuencias** | (+) UX simplificada, flujo lógico. (-) Comportamiento implícito (documentado en regla). |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-016 |
+
+---
+
+### DL-046: Validación de temporada completada difiere a provider layer
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-29 |
+| **Contexto** | `MatchRules` no tiene acceso a `Season` ni `SeasonRepository`. Validar que la temporada no esté completada/archivada requiere inyectar la temporada en cada regla. |
+| **Decisión** | La validación se realiza en el provider (`MatchListNotifier`) antes de crear/editar. Se difiere a SB-017 la decisión de inyectar Season en MatchRules o mantener la validación en el provider. |
+| **Consecuencias** | (-) Validación parcialmente distribuida. (-) Posible bypass si alguien usa el repository directamente sin provider. |
+| **Estado** | ✅ Aceptada (temporal) |
+| **Sprint** | SB-016 |
+
+---
+
 ## Resumen de Decisiones
 
 | DL | Título | Sprint | Estado |
@@ -551,9 +642,9 @@ Cada decisión registra:
 | 007 | Offline First con Sincronización Diferida | SB-007 | ✅ |
 | 008 | Feature First como Estrategia | SB-001 | ✅ |
 | 009 | Categoría como Entidad Propia | SB-004.5 | ✅ |
-| 010 | Convocatoria como Entidad Independiente | futuro | ✅ |
+| 010 | Convocatoria como Entidad Independiente | SB-017 | ✅ |
 | 011 | Reglamentos Configurables | futuro | ✅ |
-| 012 | Partido Inmutable Post-Finalización | futuro | ✅ |
+| 012 | Partido Inmutable Post-Finalización | SB-016 | ✅ |
 | 013 | Lista de Buena Fe como Requisito Previo | futuro | ✅ |
 | 014 | Firma Electrónica con Validez Legal | futuro | ✅ |
 | 015 | Rol Driven Interface | SB-001 | ✅ |
@@ -565,7 +656,7 @@ Cada decisión registra:
 | 021 | Navegación Refleja Jerarquía del Dominio | SB-004.5 | ✅ |
 | 022 | Género y Rama como Campos Separados | SB-004.5 | ✅ |
 | 023 | Error Humano se Corrige con Evento | futuro | ✅ |
-| 024 | Temporadas con Fechas | futuro | ✅ |
+| 024 | Temporadas con Fechas | SB-014 | ✅ |
 | 025 | Club es Dueño de sus Datos | futuro | ✅ |
 | 026 | Código en Español e Inglés | SB-001 | ✅ |
 | 027 | Design Tokens como Clases Dart | SB-002 | ✅ |
@@ -581,6 +672,13 @@ Cada decisión registra:
 | 037 | Trazabilidad de numeración de Temporadas y Planteles | SB-014 | ✅ |
 | 038 | RosterRules como Domain Service | SB-014 | ✅ |
 | 039 | Temporada autónoma sin Competition | SB-014 | ✅ |
+| 040 | Corrección withOpacity → withValues | SB-015 | ✅ |
+| 041 | AI Governance Pack como normativa | SB-015 | ✅ |
+| 042 | Eliminación de dead code (home_page) | SB-015 | ✅ |
+| 043 | Competition/Tournament placeholder | SB-015 | ✅ |
+| 044 | Match con estado tipado y reglas centralizadas | SB-016 | ✅ |
+| 045 | Reprogramación postponed → scheduled | SB-016 | ✅ |
+| 046 | Validación temporada completada en provider | SB-016 | ✅ |
 
 ---
 

@@ -51,7 +51,7 @@ Alpha debe completarse antes de que Beta pueda comenzar, porque Beta depende de 
 # 2. Fase Alpha: Fundación
 
 **Período:** Q3 2026  
-**Estado:** En curso (7 de 8 sprints completados)  
+**Estado:** En curso (9 sprints completados, 2 pendientes)  
 **Objetivo:** Establecer la base técnica y los módulos fundamentales de gestión.
 
 ## 2.1 Objetivos
@@ -79,6 +79,8 @@ Alpha debe completarse antes de que Beta pueda comenzar, porque Beta depende de 
 | SB-006 | App Shell | Completado | SB-001, SB-002 | StatefulShellRoute, bottom navigation, 6 branches |
 | SB-004.5 | Domain Refactor | Completado | SB-005 | Category entity, new hierarchy Club→Category→Team |
 | SB-014 | Seasons & Rosters | Completado | SB-005, SB-004.5, SB-006 | Season/Temporada, Roster/Plantilla, RosterMembership |
+| SB-015 | Documentación y Correcciones | Completado | SB-014 | Hardening: deprecated APIs, dead code, doc governance |
+| SB-016 | Partidos y Programación | Completado | SB-014, SB-015 | Match CRUD, estados, reglas, filtros, programación |
 | SB-007 | Local Database | Pendiente | SB-005 | Drift, SQLite schema, offline repositories |
 | SB-008 | Auth | Pendiente | SB-003, SB-006 | Login/logout, auth provider, route guards |
 
@@ -119,7 +121,7 @@ SB-007 (Local Database) ──── depende de SB-005 (entities)
 **Depende de:** Alpha completada  
 **Objetivo:** Implementar los módulos de gestión deportiva: jugadores, partidos, estadísticas, streaming.
 
-> **⚠ Nota sobre numeración:** El SB-014 real (Seasons & Rosters) se completó durante Alpha por la cercanía con las entidades de dominio. Esto desplazó la numeración de Beta: el roadmap original SB-014 (Live Center) pasó a ser SB-015, y SB-015 (Streaming) pasó a ser SB-016. Los sprints v1 se desplazaron igualmente (SB-016→SB-017, etc.). En el Apéndice A figuran ambas numeraciones.
+> **⚠ Nota sobre numeración:** El SB-014 real (Seasons & Rosters) se completó durante Alpha por la cercanía con las entidades de dominio. El SB-015 se ejecutó como sprint de hardening (Documentación y Correcciones). Esto desplazó la numeración de Beta: el roadmap original SB-015 (Live Center) pasó a ser SB-016, y SB-016 (Streaming) pasó a ser SB-017. Los sprints v1 se desplazaron igualmente (SB-017→SB-018, etc.). En el Apéndice A figuran ambas numeraciones.
 
 ## 3.1 Objetivos
 
@@ -142,8 +144,8 @@ SB-007 (Local Database) ──── depende de SB-005 (entities)
 | SB-011 | Teams | SB-005, SB-008 | CRUD completo, roster (futuro), estadísticas |
 | SB-012 | Players | SB-005, SB-008 | CRUD completo, perfil, historial, estadísticas de carrera |
 | SB-013 | Matches | SB-011, SB-012 | CRUD, calendario, planilla electrónica, eventos |
-| SB-015 | Live Center | SB-013 | Partidos en vivo, WebSocket, estadísticas en tiempo real |
-| SB-016 | Streaming | SB-015 | HLS player, WebRTC, overlay de estadísticas |
+| SB-016 | Live Center | SB-013 | Partidos en vivo, WebSocket, estadísticas en tiempo real |
+| SB-017 | Streaming | SB-016 | HLS player, WebRTC, overlay de estadísticas |
 
 ## 3.3 Dependencias Internas
 

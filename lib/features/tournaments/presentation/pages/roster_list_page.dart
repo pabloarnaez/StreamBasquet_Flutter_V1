@@ -52,7 +52,7 @@ class RosterListPage extends ConsumerWidget {
             return SBEmptyState(
               icon: Icons.groups_outlined,
               message:
-                  'No hay planteles. Creá el primer plantel temporal de este equipo.',
+                  'No hay planteles. Creá el primer plantel de este equipo.',
               actionLabel: 'Crear plantel',
               onAction: () => context.push('$_basePath/nuevo'),
             );

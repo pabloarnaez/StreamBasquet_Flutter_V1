@@ -11,7 +11,9 @@ import '../../features/clubs/presentation/pages/team_form_page.dart';
 import '../../features/equipos/presentation/pages/equipos_page.dart';
 import '../../features/home/presentation/pages/inicio_page.dart';
 import '../../features/live/presentation/pages/en_vivo_page.dart';
-import '../../features/matches/presentation/pages/partidos_page.dart';
+import '../../features/matches/presentation/pages/match_detail_page.dart';
+import '../../features/matches/presentation/pages/match_form_page.dart';
+import '../../features/matches/presentation/pages/match_list_page.dart';
 import '../../features/players/presentation/pages/player_detail_page.dart';
 import '../../features/players/presentation/pages/player_form_page.dart';
 import '../../features/players/presentation/pages/players_page.dart';
@@ -231,7 +233,29 @@ final GoRouter appRouter = GoRouter(
           routes: [
             GoRoute(
               path: AppRoutes.partidos,
-              builder: (context, state) => const PartidosPage(),
+              builder: (context, state) => const MatchListPage(),
+              routes: [
+                GoRoute(
+                  path: 'nuevo',
+                  builder: (context, state) => const MatchFormPage(),
+                ),
+                GoRoute(
+                  path: ':matchId',
+                  builder:
+                      (context, state) => MatchDetailPage(
+                        matchId: state.pathParameters['matchId']!,
+                      ),
+                  routes: [
+                    GoRoute(
+                      path: 'editar',
+                      builder:
+                          (context, state) => MatchFormPage(
+                            matchId: state.pathParameters['matchId'],
+                          ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ],
         ),
@@ -285,7 +309,9 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: AppRoutes.streaming,
-      builder: (context, state) => const StreamingPage(),
+      builder:
+          (context, state) =>
+              StreamingPage(streamId: state.pathParameters['id']),
     ),
     GoRoute(
       path: AppRoutes.settings,

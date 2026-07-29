@@ -17,6 +17,15 @@ void main() {
 
       expect(() => RosterRules.validateSeason(season), throwsArgumentError);
     });
+
+    test('acepta una temporada con rango de fechas válido', () {
+      final season = _season(
+        startDate: DateTime(2026, 1, 1),
+        endDate: DateTime(2026, 12, 31),
+      );
+
+      expect(() => RosterRules.validateSeason(season), returnsNormally);
+    });
   });
 
   group('RosterMembership', () {
@@ -96,9 +105,33 @@ void main() {
         throwsStateError,
       );
     });
+
+    test('permite membresía sin dorsal (shirtNumber null)', () {
+      expect(
+        () => RosterRules.validateMembershipMutation(
+          candidate: _membership(shirtNumber: null),
+          roster: _roster(),
+          season: _season(),
+          memberships: const [],
+        ),
+        returnsNormally,
+      );
+    });
   });
 
   group('Roster', () {
+    test('permite crear un roster en draft sin duplicados activos', () {
+      final candidate = _roster(id: 'roster-new', status: RosterStatus.draft);
+
+      expect(
+        () => RosterRules.validateRosterMutation(
+          candidate: candidate,
+          rosters: const [],
+        ),
+        returnsNormally,
+      );
+    });
+
     test('bloquea modificaciones cuando el plantel está cerrado', () {
       final closed = _roster(status: RosterStatus.closed, isActive: false);
 

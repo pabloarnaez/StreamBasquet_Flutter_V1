@@ -37,7 +37,6 @@ class RosterMembershipMemoryDataSource {
 
   Future<RosterMembership> create(RosterMembership membership) async {
     membership.validate();
-    _validateUniqueness(membership);
     _memberships.add(membership);
     return membership;
   }
@@ -48,7 +47,6 @@ class RosterMembershipMemoryDataSource {
     if (index == -1) {
       throw StateError('Membresía no encontrada.');
     }
-    _validateUniqueness(membership);
     _memberships[index] = membership;
     return membership;
   }
@@ -60,27 +58,5 @@ class RosterMembershipMemoryDataSource {
     }
     final membership = _memberships[index];
     _memberships[index] = membership.release();
-  }
-
-  void _validateUniqueness(RosterMembership candidate) {
-    final duplicatedPlayer = _memberships.any(
-      (membership) =>
-          membership.id != candidate.id &&
-          membership.rosterId == candidate.rosterId &&
-          membership.playerId == candidate.playerId,
-    );
-    if (duplicatedPlayer) {
-      throw StateError('El jugador ya pertenece a este plantel.');
-    }
-    if (candidate.shirtNumber == null) return;
-    final duplicatedShirt = _memberships.any(
-      (membership) =>
-          membership.id != candidate.id &&
-          membership.rosterId == candidate.rosterId &&
-          membership.shirtNumber == candidate.shirtNumber,
-    );
-    if (duplicatedShirt) {
-      throw StateError('El dorsal ya está asignado en este plantel.');
-    }
   }
 }

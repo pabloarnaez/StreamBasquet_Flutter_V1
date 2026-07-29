@@ -19,7 +19,7 @@ class InicioPage extends ConsumerWidget {
     final clubsAsync = ref.watch(clubListProvider);
     final teamsAsync = ref.watch(teamListProvider);
     final playersAsync = ref.watch(playersProvider);
-    final matchesAsync = ref.watch(matchesProvider);
+    final matchesAsync = ref.watch(matchListProvider);
 
     final isLoading =
         clubsAsync.isLoading ||

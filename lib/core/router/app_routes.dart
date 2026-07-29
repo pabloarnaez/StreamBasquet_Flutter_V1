@@ -26,7 +26,10 @@ class AppRoutes {
   static const String playerNew = '/jugadores/nuevo';
   static const String playerDetail = '/jugadores/:id';
   static const String playerEdit = '/jugadores/:id/editar';
-  static const String streaming = '/streaming';
+  static const String matchNew = '/partidos/nuevo';
+  static const String matchDetail = '/partidos/:matchId';
+  static const String matchEdit = '/partidos/:matchId/editar';
+  static const String streaming = '/streaming/:id';
   static const String settings = '/configuracion';
 
   // ── Temporadas ──

@@ -1,76 +1,160 @@
 import 'package:equatable/equatable.dart';
 
-/// Entidad de partido del dominio.
+import '../enums/match_status.dart';
+
 class Match extends Equatable {
-  /// Crea una entidad de partido inmutable.
-  const Match({
+  Match({
     required this.id,
+    required this.seasonId,
     required this.homeTeamId,
     required this.awayTeamId,
-    this.startTime,
-    this.status,
-    this.venueId,
-    this.tournamentId,
-  });
+    required this.scheduledAt,
+    this.venue,
+    this.status = MatchStatus.draft,
+    this.round,
+    this.matchNumber,
+    this.notes,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    this.cancelledAt,
+    this.cancellationReason,
+  }) : createdAt = createdAt ?? DateTime.now(),
+       updatedAt = updatedAt ?? DateTime.now();
 
-  /// Identificador único del partido.
   final String id;
-
-  /// Identificador del equipo local.
+  final String seasonId;
   final String homeTeamId;
-
-  /// Identificador del equipo visitante.
   final String awayTeamId;
+  final DateTime scheduledAt;
+  final String? venue;
+  final MatchStatus status;
+  final int? round;
+  final int? matchNumber;
+  final String? notes;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? cancelledAt;
+  final String? cancellationReason;
 
-  /// Fecha y hora de inicio.
-  final DateTime? startTime;
+  bool get isCancellable =>
+      status == MatchStatus.draft ||
+      status == MatchStatus.scheduled ||
+      status == MatchStatus.postponed;
 
-  /// Estado del partido.
-  final String? status;
+  bool get isEditable =>
+      status == MatchStatus.draft ||
+      status == MatchStatus.scheduled ||
+      status == MatchStatus.postponed;
 
-  /// Identificador del venue.
-  final String? venueId;
+  bool get isRescheduleable =>
+      status == MatchStatus.scheduled || status == MatchStatus.postponed;
 
-  /// Identificador del torneo.
-  final String? tournamentId;
+  bool get isCompleted => status == MatchStatus.completed;
 
-  /// Convierte un mapa JSON a una entidad [Match].
+  bool get sameOpponent => homeTeamId == awayTeamId;
+
+  bool get hasValidTeams => homeTeamId.isNotEmpty && awayTeamId.isNotEmpty;
+
   factory Match.fromJson(Map<String, dynamic> json) {
     return Match(
       id: json['id']?.toString() ?? '',
+      seasonId: json['seasonId']?.toString() ?? '',
       homeTeamId: json['homeTeamId']?.toString() ?? '',
       awayTeamId: json['awayTeamId']?.toString() ?? '',
-      startTime:
-          json['startTime'] != null
-              ? DateTime.tryParse(json['startTime'].toString())
+      scheduledAt:
+          DateTime.tryParse(json['scheduledAt']?.toString() ?? '') ??
+          DateTime.now(),
+      venue: json['venue']?.toString(),
+      status: MatchStatus.fromString(json['status']?.toString()),
+      round:
+          json['round'] != null ? int.tryParse(json['round'].toString()) : null,
+      matchNumber:
+          json['matchNumber'] != null
+              ? int.tryParse(json['matchNumber'].toString())
               : null,
-      status: json['status']?.toString(),
-      venueId: json['venueId']?.toString(),
-      tournamentId: json['tournamentId']?.toString(),
+      notes: json['notes']?.toString(),
+      createdAt:
+          DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
+          DateTime.now(),
+      updatedAt:
+          DateTime.tryParse(json['updatedAt']?.toString() ?? '') ??
+          DateTime.now(),
+      cancelledAt:
+          json['cancelledAt'] != null
+              ? DateTime.tryParse(json['cancelledAt'].toString())
+              : null,
+      cancellationReason: json['cancellationReason']?.toString(),
     );
   }
 
-  /// Convierte la entidad a un mapa JSON.
   Map<String, dynamic> toJson() {
     return {
       'id': id,
+      'seasonId': seasonId,
       'homeTeamId': homeTeamId,
       'awayTeamId': awayTeamId,
-      'startTime': startTime?.toIso8601String(),
-      'status': status,
-      'venueId': venueId,
-      'tournamentId': tournamentId,
+      'scheduledAt': scheduledAt.toIso8601String(),
+      'venue': venue,
+      'status': status.name,
+      'round': round,
+      'matchNumber': matchNumber,
+      'notes': notes,
+      'createdAt': createdAt.toIso8601String(),
+      'updatedAt': updatedAt.toIso8601String(),
+      'cancelledAt': cancelledAt?.toIso8601String(),
+      'cancellationReason': cancellationReason,
     };
+  }
+
+  Match copyWith({
+    String? id,
+    String? seasonId,
+    String? homeTeamId,
+    String? awayTeamId,
+    DateTime? scheduledAt,
+    String? venue,
+    MatchStatus? status,
+    int? round,
+    int? matchNumber,
+    String? notes,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    DateTime? cancelledAt,
+    String? cancellationReason,
+  }) {
+    return Match(
+      id: id ?? this.id,
+      seasonId: seasonId ?? this.seasonId,
+      homeTeamId: homeTeamId ?? this.homeTeamId,
+      awayTeamId: awayTeamId ?? this.awayTeamId,
+      scheduledAt: scheduledAt ?? this.scheduledAt,
+      venue: venue ?? this.venue,
+      status: status ?? this.status,
+      round: round ?? this.round,
+      matchNumber: matchNumber ?? this.matchNumber,
+      notes: notes ?? this.notes,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      cancelledAt: cancelledAt ?? this.cancelledAt,
+      cancellationReason: cancellationReason ?? this.cancellationReason,
+    );
   }
 
   @override
   List<Object?> get props => [
     id,
+    seasonId,
     homeTeamId,
     awayTeamId,
-    startTime,
+    scheduledAt,
+    venue,
     status,
-    venueId,
-    tournamentId,
+    round,
+    matchNumber,
+    notes,
+    createdAt,
+    updatedAt,
+    cancelledAt,
+    cancellationReason,
   ];
 }

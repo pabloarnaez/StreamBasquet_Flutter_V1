@@ -164,23 +164,19 @@ flutter test:    9/9 All tests passed!
 CURRENT_PROJECT_STATE.md: v1.2 (actualizado)
 ```
 
-## 14. Instrucciones para Continuar
+## 14. Sprint Siguiente Completado: SB-015 (Documentación y Correcciones)
 
-### Pre-commit
-```bash
-git diff --stat                   # revisar alcance
-git add -A
-git commit -m "SB-014: Seasons, Rosters, RosterMembership"
-```
+El sprint SB-015 ejecutó:
+- Corrección de deprecated APIs (`withOpacity` → `withValues`)
+- Eliminación de dead code (`home_page.dart`)
+- Formateo de 16 archivos
+- Actualización de ROADMAP.md, DECISION_LOG.md, DOMAIN_MODEL.md, MVP_SUCCESS_CRITERIA.md
+- Incorporación del AI Governance Pack (12 archivos normativos)
+- Esta normalización del documento presente
 
-### Próximo sprint (elegir uno)
-| Sprint | Descripción | Dependencias | Esfuerzo |
-|--------|------------|-------------|----------|
-| **SB-007** | Migrar datasources a Drift (SQLite local) | Domain entities estables | 2 sprints |
-| **SB-013** | Matches CRUD completo + alineaciones con RosterMembership | RosterMembership (listo) | 2 sprints |
-| **SB-008** | Auth real con login, guards de ruta, token persistente | Ninguna | 2 sprints |
+Ver `docs/SB-015_REPORT.md` para el reporte completo del sprint de hardening.
 
-### Archivos clave
+## 15. Archivos clave
 - `lib/features/tournaments/domain/entities/` — Season, Roster, RosterMembership (entities estables)
 - `lib/features/tournaments/domain/services/roster_rules.dart` — reglas de negocio centralizadas
 - `lib/features/tournaments/data/datasources/` — datasources memory (a migrar a Drift)

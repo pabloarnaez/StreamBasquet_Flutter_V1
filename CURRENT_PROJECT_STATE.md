@@ -1,16 +1,16 @@
 # Stream Básquet — Estado Actual del Proyecto
 
-**Fecha:** 2026-07-28  
-**Versión del documento:** 2.0  
-**Propósito:** Diagnóstico completo del proyecto. Actualizado durante SB-014 (Temporadas y Planteles).
+**Fecha:** 2026-07-29  
+**Versión del documento:** 3.0  
+**Propósito:** Diagnóstico completo del proyecto. Actualizado durante SB-016 (Partidos y Programación Básica).
 
 ---
 
 ## 1. Resumen Ejecutivo
 
-Stream Básquet es una plataforma Flutter para gestión integral del básquet (clubes, equipos, jugadores, partidos, estadísticas en vivo, streaming). Se encuentra en **Fase Alpha** (Q3 2026) con 8 sprints planificados (SB-001 a SB-008), de los cuales **8 están completados** (SB-001 a SB-005 + SB-004.5 + SB-014).
+Stream Básquet es una plataforma Flutter para gestión integral del básquet (clubes, equipos, jugadores, partidos, estadísticas en vivo, streaming). Se encuentra en **Fase Alpha** (Q3 2026) con 10 sprints completados (SB-001 a SB-006 + SB-004.5 + SB-014 + SB-015 + SB-016), 2 pendientes (SB-007, SB-008).
 
-**Estado general:** El core arquitectónico está sólido. CRUD completo implementado para clubs, categorías, equipos, jugadores, temporadas y planteles. SB-015 consolidó con correcciones de deprecated APIs, eliminación de dead code y actualización documental. AI Governance Pack incorporado con 12 archivos normativos en raíz. 0 errores, 0 warnings, 9/9 tests pasando.
+**Estado general:** El core arquitectónico está sólido. CRUD completo implementado para clubs, categorías, equipos, jugadores, temporadas, planteles y partidos. SB-016 implementó el módulo Match con 14 reglas de negocio, 6 estados con transiciones centralizadas, datasource en memoria, providers Riverpod y 35 tests unitarios (23 nuevos). 0 errores, 0 warnings, 35/35 tests pasando.
 
 ---
 
@@ -21,7 +21,7 @@ Stream Básquet es una plataforma Flutter para gestión integral del básquet (c
 | **Clean Architecture** | ✅ Implementada | 3 capas por feature: domain (Dart puro), data (implementaciones), presentation (Flutter + Riverpod). Domain nunca importa Flutter. |
 | **Feature First** | ✅ Implementado | 12 features organizadas por funcionalidad, cada una con barrel files propios. |
 | **Riverpod 2.x** | ✅ Implementado | Providers tipados. AsyncNotifier para CRUD con `ref.invalidateSelf()`. Providers globales en `core/providers/`. |
-| **GoRouter 16.x** | ✅ Implementado | `StatefulShellRoute.indexedStack` con 9 branches. 20+ rutas. Sub-rutas anidadas para jerarquía Club→Categoría→Equipo y Temporadas→Planteles. |
+| **GoRouter 16.x** | ✅ Implementado | `StatefulShellRoute.indexedStack` con 9 branches. 25+ rutas. Sub-rutas anidadas para jerarquía Club→Categoría→Equipo, Temporadas→Planteles y Partidos→Detalle/Formulario. |
 | **Material 3** | ✅ Implementado | `colorSchemeSeed` con paleta personalizada. Tema claro/oscuro automático. |
 | **Design Tokens** | ✅ Completos | AppColors, AppTypography (Inter), AppSpacing (8 tokens 4px-64px), AppRadius (6 tokens), AppShadows (3 niveles), AppDuration (6 tokens). |
 | **Dio + Interceptors** | ✅ Implementado | 4 interceptores: Auth, Error, Logger, Retry. |
@@ -29,8 +29,8 @@ Stream Básquet es una plataforma Flutter para gestión integral del básquet (c
 | **Shared Widgets** | ✅ 12 widgets | SBAppBar, SBAvatar, SBButton, SBCard, SBChip, SBDivider, SBInput, SBLoading, SBLogo, SBScaffold, SBConfirmDialog, SBFormSection, SBEmptyState, AppShell. |
 | **Local Database (Drift)** | ❌ Pendiente | SB-007. Actualmente todo en memoria. |
 | **Auth** | ⚠️ Parcial | LoginPage con botón mock. Sin guard de rutas, sin token persistente. |
-| **Tests** | ✅ Implementados | 9 tests unitarios de reglas de temporadas, planteles y membresías. Todos pasando. |
-| **AI Governance** | ✅ Incorporado | 12 archivos normativos en raíz. Ver `docs/AI_GOVERNANCE_INDEX.md`. |
+| **Tests** | ✅ Implementados | 35 tests unitarios (12 tournaments + 23 matches). Todos pasando. |
+| **AI Governance** | ✅ Incorporado | 12 archivos normativos en raíz (`AGENTS.md`, `AI_MEMORY.md`, `CONTEXT.md`, `SPRINT_TEMPLATE.md`, `SCOPE.md`, `RULES.md`, etc.). Ver `docs/AI_GOVERNANCE_INDEX.md`. |
 
 ---
 
@@ -45,7 +45,7 @@ Stream Básquet es una plataforma Flutter para gestión integral del básquet (c
 | **Categories** | ✅ Category | ✅ CategoryMemoryDataSource, MockCategories, CategoryRepositoryImpl | ✅ CategoryDetailPage, CategoryFormPage, CategoryForm | ✅ CRUD | Completo (SB-004.5) |
 | **Equipos/Teams** | ✅ Team (con categoryId) | ✅ TeamMemoryDataSource, MockTeams, TeamRepositoryImpl | ✅ EquiposPage (standalone), TeamDetailPage, TeamFormPage, TeamForm | ✅ CRUD | Completo |
 | **Players** | ✅ Person, Player, PlayerPosition, PlayerStatus, DominantHand | ✅ PersonMemoryDataSource, PlayerMemoryDataSource, MockPersons, MockPlayers, PersonRepositoryImpl, PlayerRepositoryImpl | ✅ PlayersPage (búsqueda, FAB), PlayerDetailPage (perfil completo), PlayerFormPage (crear/editar), PlayerForm | ✅ CRUD completo con composición Person+Player | Completo (SB-005) |
-| **Matches** | ✅ Match, Event, Statistic, Lineup, Coach, Referee, Venue | ✅ MatchMemoryDataSource, MockMatches, MatchRepositoryImpl | ⚠️ PartidosPage (solo lectura) | ❌ Solo lectura | Pendiente CRUD (SB-013) |
+| **Matches** | ✅ Match, MatchStatus, MatchRules, MatchRepository | ✅ MatchMemoryDataSource, MockMatches (8), MatchRepositoryImpl | ✅ MatchListPage, MatchFormPage, MatchDetailPage, CancelMatchDialog, RescheduleMatchDialog | ✅ CRUD completo con reglas, transiciones, filtros | Completo (SB-016) |
 | **Live** | — | — | ⚠️ EnVivoPage (placeholder "Próximamente") | — | Placeholder |
 | **Streaming** | — | — | ⚠️ StreamingPage (placeholder en inglés) | — | Placeholder |
 | **Tournaments** | ✅ Season, Roster, RosterMembership, Competition, Tournament | ✅ Memory data sources, mocks y repositories | ✅ Listado/detalle/formularios de temporadas y planteles + sección en TeamDetailPage | ✅ CRUD con bajas lógicas y validaciones | Completo (SB-006) |
@@ -77,7 +77,7 @@ lib/
 │   ├── equipos/                       # EquiposPage standalone
 │   ├── home/                          # InicioPage (dashboard)
 │   ├── live/                          # EnVivoPage (placeholder)
-│   ├── matches/                       # Domain+Data+UI (solo lectura)
+│   ├── matches/                       # Domain+Data+UI (CRUD completo)
 │   ├── players/                       # Domain+Data+UI (solo lectura)
 │   ├── profile/                       # PerfilPage (placeholder)
 │   ├── settings/                      # SettingsPage (placeholder inglés)
@@ -109,6 +109,9 @@ lib/
 │               └── (futuro /jugadores/:playerId)
 ├── /equipos (Lista plana standalone)
 ├── /partidos (Lista)
+│   ├── /partidos/nuevo (Crear)
+│   └── /partidos/:matchId (Detalle)
+│       └── /editar
 ├── /temporadas (Lista)
 │   ├── /temporadas/nueva
 │   └── /temporadas/:seasonId
@@ -129,7 +132,7 @@ Rutas standalone: /streaming/:id, /configuracion
 | Categories | 7 | Distribuidas en los 5 clubs |
 | Teams | 6 | Con categoryId vinculado |
 | Players | 8 | Con Person, posiciones, dorsal, altura, peso, mano dominante, estado |
-| Matches | 3 | Partidos programados entre equipos mock |
+| Matches | 8 | Partidos en 2 temporadas, 6 estados distintos (draft, scheduled, postponed, cancelled, completed) |
 | Seasons | 2 | 2026 (activa), 2025 (archivada) |
 | Rosters | 5 | 3 activos para SBC, 1 para CABA, 1 para ADC |
 | RosterMemberships | 9 | Distribuidas en los 5 rosters, incluyendo 1 baja histórica |
@@ -142,6 +145,8 @@ Rutas standalone: /streaming/:id, /configuracion
 |--------|-----------|-------------|-------------------|--------|
 | **SB-005: Players CRUD** | 🔴 Alta | SB-004.5 | 1 sprint | ✅ Completado |
 | **SB-014: Seasons & Rosters** | 🔴 Alta | SB-005 | 1 sprint | ✅ Completado |
+| **SB-015: Hardening** | 🟡 Media | SB-014 | 1 sprint | ✅ Completado |
+| **SB-016: Match CRUD** | 🔴 Alta | SB-014, SB-015 | 1 sprint | ✅ Completado |
 | **SB-007: Local Database** | 🟡 Media | SB-005, SB-014 (entities) | 2 sprints | 📝 Pendiente |
 | **SB-008: Auth** | 🔴 Alta | SB-003 | 2 sprints | 📝 Pendiente |
 
@@ -151,13 +156,13 @@ Rutas standalone: /streaming/:id, /configuracion
 
 | # | Problema | Severidad | Impacto |
 |---|----------|-----------|---------|
-| 1 | `Match` (entidad) colisiona con `dart:core` `Match` | 🟡 Medio | Requiere `import '...' as` o renombrar |
+| 1 | `Match` (entidad) colisiona con `dart:core` `Match` | 🟢 Bajo | Nombre local prevalece. Sin impacto real. |
 | 2 | `AuthUser` no extiende `Equatable` | 🟡 Medio | Inconsistencia con el resto del dominio |
 | 3 | `Notification` choca con `dart:core` Notification | 🟡 Medio | Puede causar conflictos de compilación |
 | 4 | ~~`playersProvider` es FutureProvider (solo lectura)~~ | ~~🟡 Medio~~ | ✅ Migrado a AsyncNotifier en SB-005 |
 | 5 | EquiposPage standalone no refleja jerarquía Club→Categoría | 🟢 Bajo | Deuda técnica documentada (DL-034) |
 | 6 | Features en inglés (players, settings, streaming) | 🟢 Bajo | Inconsistencia con el estándar español |
-| 7 | 34 infos de estilo en flutter analyze | 🟢 Bajo | Deuda técnica (prefer_const, use_super_parameters, etc.) |
+| 7 | 39 infos de estilo en flutter analyze | 🟢 Bajo | Deuda técnica (prefer_const, use_super_parameters, deprecated_member_use, etc.) |
 | 8 | `cupertino_icons`, `flutter_svg`, `shared_preferences`, `intl` sin uso | 🟢 Bajo | Dependencias muertas |
 
 ---
@@ -170,7 +175,7 @@ Rutas standalone: /streaming/:id, /configuracion
 | R2 | Sin tests desde el inicio → deuda técnica creciente | Alta | Medio | Agregar tests unitarios para dominio en SB-005 |
 | R3 | Sin auth → features expuestas sin protección | Alta | Alto | Implementar auth provider en SB-008 |
 | R4 | Datos en memoria se pierden al reiniciar | Alta | Medio | Aceptable para Alpha, migrar a Drift en SB-007 |
-| R5 | Match/dart:core collision puede escalar | Baja | Medio | Renombrar entidad a BasketballMatch en sprint futuro |
+| R5 | Match/dart:core collision puede escalar | Baja | Bajo | Nombre local prevalece sobre core. |
 
 ---
 
@@ -238,7 +243,7 @@ Ver `docs/SB-014_REPORT.md` para detalles.
 8. ✅ `flutter test`: 9/9 tests pasando
 9. ✅ 28 archivos creados, 5 modificados
 
-## 14. Sprint Actual: SB-015 — Documentación y Correcciones (Completado)
+## 14. Sprint Anterior: SB-015 — Documentación y Correcciones (Completado)
 
 Ver `docs/SB-015_REPORT.md` para detalles.
 
@@ -256,6 +261,26 @@ Ver `docs/SB-015_REPORT.md` para detalles.
 11. ✅ docs/AI_GOVERNANCE_INDEX.md creado
 12. ✅ docs/SB-015_REPORT.md generado
 
+## 15. Sprint Actual: SB-016 — Partidos y Programación Básica (Completado)
+
+Ver `docs/SB-016_REPORT.md` para detalles.
+
+**Resultados clave:**
+1. ✅ Entidad Match con 14 campos y MatchStatus enum (6 estados)
+2. ✅ MatchRules con 14 reglas de negocio centralizadas
+3. ✅ MatchRepository con 10 operaciones (CRUD + consultas)
+4. ✅ MatchMemoryDataSource con persistencia en memoria defensiva
+5. ✅ 8 mocks coherentes con clubs/teams/temporadas existentes
+6. ✅ Providers reactivos con AsyncNotifier y 6 providers derivados
+7. ✅ MatchListPage con filtros por temporada, estado y equipo
+8. ✅ MatchFormPage con creación/edición y date/time pickers
+9. ✅ MatchDetailPage con acciones según estado + placeholders futuros
+10. ✅ CancelMatchDialog y RescheduleMatchDialog
+11. ✅ Navegación completa: /partidos, /partidos/nuevo, /partidos/:id, /partidos/:id/editar
+12. ✅ 23 tests nuevos (35 total), todos pasando
+13. ✅ 0 errors, 0 warnings (39 infos)
+14. ✅ Dead code eliminado: 7 entidades legacy + partidos_page.dart
+
 ## 15. Gobernanza para agentes IA
 
 | Aspecto | Detalle |
@@ -267,18 +292,19 @@ Ver `docs/SB-015_REPORT.md` para detalles.
 | **Plantilla oficial** | `SPRINT_TEMPLATE.md` — debe usarse al abrir todo nuevo sprint |
 | **Regla** | Los agentes deben leer esta estructura completa antes de cada sprint, siguiendo el orden definido en `docs/AI_GOVERNANCE_INDEX.md` |
 
-## 16. Sprint Recomendado: SB-016 — Match CRUD
+## 17. Sprint Recomendado: SB-017 — Convocatorias (MatchCall)
 
-**Objetivo:** Implementar CRUD completo de partidos (Match) para habilitar la creación, edición y visualización de partidos entre equipos, cerrando el ciclo de gestión deportiva básica.
+**Objetivo:** Implementar el módulo de Convocatoria para seleccionar jugadores de un roster para un partido específico, cerrando el ciclo de preparación pre-partido.
 
-**Dependencias:** SB-013 (Matches Domain), SB-014 (RosterMembership), SB-015 (esta base documental)
+**Dependencias:** SB-016 (Match CRUD), SB-014 (RosterMembership)
 
 **Entregables esperados:**
-- CRUD completo de Match (crear, editar, eliminar con validaciones)
-- Formulario de partido con selección de equipos local/visitante
-- Calendario/vista de partidos programados
-- Navegación jerárquica: /temporadas/:id/partidos/nuevo
-- Tests unitarios para reglas de dominio del partido
+- Entidad MatchCall con estados (draft, confirmed, locked)
+- MatchCallEntry para jugadores convocados
+- Selección de jugadores desde RosterMembership activos
+- Reglas de negocio: no duplicados, no sin membresía, no locked, cupo máximo
+- UI en MatchDetailPage (reemplazar placeholder)
+- Tests unitarios para reglas de convocatoria
 
 ---
 

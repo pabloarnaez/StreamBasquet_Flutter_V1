@@ -40,12 +40,13 @@ Completado:
 - Reglas críticas y tests (9 tests unitarios).
 - SB-014 (Seasons & Rosters).
 - SB-015 (Hardening: deprecated fixes, dead code removal, governance pack).
+- SB-016 (Match CRUD: entidad Match, MatchStatus enum, MatchRules, MatchRepository, 23 tests).
 
-Estado de verificación al cierre de SB-015:
+Estado de verificación al cierre de SB-016:
 
-- `flutter analyze`: 0 errors, 0 warnings, 34 infos.
-- `flutter test`: 9/9 passed.
-- Ramas: `feature/sb-006-seasons-rosters`. Sin merge a `main`.
+- `flutter analyze`: 0 errors, 0 warnings, 39 infos.
+- `flutter test`: 35/35 passed (12 legacy + 23 match).
+- Rama: `feature/sb-016-matches`. Sin merge a `main`.
 
 Fuente de verdad de pertenencia:
 
@@ -54,8 +55,7 @@ Fuente de verdad de pertenencia:
 
 Pendiente para MVP:
 
-- Match (próximo sprint funcional: SB-016).
-- Convocation.
+- Convocation (SB-017).
 - Control Table.
 - GameEvent.
 - Scoreboard.
@@ -74,11 +74,11 @@ Pendiente para MVP:
 
 ### Estado de la documentación
 
-- `docs/ROADMAP.md`: actualizado con SB-014 real y Beta re-numerado.
-- `docs/DECISION_LOG.md`: 39 ADRs registrados.
-- `docs/DOMAIN_MODEL.md`: Season ✅ implementado.
-- `docs/MVP_SUCCESS_CRITERIA.md`: 5/17 + 1 parcial.
-- `CURRENT_PROJECT_STATE.md`: v2.0 actualizado.
+- `docs/ROADMAP.md`: actualizado con SB-016 completado y Beta re-numerado.
+- `docs/DECISION_LOG.md`: 43 ADRs registrados.
+- `docs/DOMAIN_MODEL.md`: Season ✅, Match ✅ implementado.
+- `docs/MVP_SUCCESS_CRITERIA.md`: MVP-06 ✅, MVP-09 ⚡.
+- `CURRENT_PROJECT_STATE.md`: v3.0 actualizado.
 - Gobernanza IA: 12 archivos en raíz + índices en `docs/`.
 
 ### Reglas para futuros agentes
