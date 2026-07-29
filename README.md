@@ -10,13 +10,6 @@
 flutter pub get
 flutter run
 
-## Próximo Sprint
-- Design System
-- GoRouter
-- Riverpod
-- Login
-- Multilenguaje
-
 # Stream Básquet
 
 ## Descripción
@@ -65,6 +58,16 @@ Redis
 Docker
 
 GitHub Actions
+
+---
+
+## Gobernanza de IA
+
+Este repositorio incluye un sistema de gobernanza para que agentes de IA (OpenCode, DeepSeek, etc.) trabajen de forma consistente. Ver:
+
+- `AGENTS.md` — reglas obligatorias para agentes
+- `docs/AI_GOVERNANCE_INDEX.md` — índice de gobernanza
+- Todo el paquete en `AGENTS.md`, `AI_MEMORY.md`, `ARCHITECTURE_RULES.md`, `CODE_STYLE.md`, `DEFINITION_OF_DONE.md`, `DEVELOPMENT_WORKFLOW.md`, `DOCUMENTATION_RULES.md`, `GIT_WORKFLOW.md`, `PRODUCT_CONTEXT.md`, `PROJECT_GOVERNANCE.md`, `SPRINT_TEMPLATE.md`
 
 ---
 

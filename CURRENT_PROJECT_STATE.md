@@ -10,7 +10,7 @@
 
 Stream Básquet es una plataforma Flutter para gestión integral del básquet (clubes, equipos, jugadores, partidos, estadísticas en vivo, streaming). Se encuentra en **Fase Alpha** (Q3 2026) con 8 sprints planificados (SB-001 a SB-008), de los cuales **8 están completados** (SB-001 a SB-005 + SB-004.5 + SB-014).
 
-**Estado general:** El core arquitectónico está sólido. CRUD completo implementado para clubs, categorías, equipos, jugadores, temporadas y planteles. SB-015 consolidó con correcciones de deprecated APIs, eliminación de dead code y actualización documental. 0 errores, 0 warnings, 9/9 tests pasando.
+**Estado general:** El core arquitectónico está sólido. CRUD completo implementado para clubs, categorías, equipos, jugadores, temporadas y planteles. SB-015 consolidó con correcciones de deprecated APIs, eliminación de dead code y actualización documental. AI Governance Pack incorporado con 12 archivos normativos en raíz. 0 errores, 0 warnings, 9/9 tests pasando.
 
 ---
 
@@ -30,6 +30,7 @@ Stream Básquet es una plataforma Flutter para gestión integral del básquet (c
 | **Local Database (Drift)** | ❌ Pendiente | SB-007. Actualmente todo en memoria. |
 | **Auth** | ⚠️ Parcial | LoginPage con botón mock. Sin guard de rutas, sin token persistente. |
 | **Tests** | ✅ Implementados | 9 tests unitarios de reglas de temporadas, planteles y membresías. Todos pasando. |
+| **AI Governance** | ✅ Incorporado | 12 archivos normativos en raíz. Ver `docs/AI_GOVERNANCE_INDEX.md`. |
 
 ---
 
@@ -251,7 +252,9 @@ Ver `docs/SB-015_REPORT.md` para detalles.
 7. ✅ DECISION_LOG.md: DL-038 (RosterRules) y DL-039 (Season autónoma) agregados
 8. ✅ DOMAIN_MODEL.md: Season ✅, tabla §12.3 actualizada
 9. ✅ MVP_SUCCESS_CRITERIA.md: MVP-06 ✅, MVP-09 ⚡
-10. ✅ docs/SB-015_REPORT.md generado
+10. ✅ AI Governance Pack incorporado (12 archivos normativos en raíz)
+11. ✅ docs/AI_GOVERNANCE_INDEX.md creado
+12. ✅ docs/SB-015_REPORT.md generado
 
 ## 14. Sprint: SB-015 — Documentación, Correcciones y Preparación (Completado)
 
