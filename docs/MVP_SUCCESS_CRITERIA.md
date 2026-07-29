@@ -671,9 +671,9 @@ El usuario necesita iniciar sesión en el sistema para acceder a funcionalidades
 # 15. Paso 13: Crear Plantilla (Roster)
 
 **ID:** MVP-13  
-**Sprint:** Futuro  
+**Sprint:** SB-014  
 **Dependencias:** MVP-04 (Jugadores registrados)  
-**Estado:** 📝 Pendiente
+**Estado:** ✅ Completado
 
 ## 15.1 Escenario
 
@@ -683,24 +683,27 @@ El club asigna sus jugadores a una plantilla de temporada con número y posició
 
 | # | Criterio | Tipo | Target |
 |---|----------|------|--------|
-| 13-01 | Existe interfaz para crear un roster (plantilla) | Funcional | Pantalla accesible desde equipo |
-| 13-02 | Se seleccionan jugadores del equipo | Funcional | Lista de jugadores disponibles |
-| 13-03 | Cada jugador en roster tiene número y posición | Funcional | Campos obligatorios |
-| 13-04 | El roster se asocia a una temporada | Funcional | Selector de temporada |
-| 13-05 | Un jugador no puede estar en dos roster simultáneos | Validación | Error si ya asignado |
-| 13-06 | El roster se puede modificar antes de la LBF | Funcional | Edición permitida |
+| 13-01 | Existe interfaz para crear un roster (plantilla) | Funcional | Pantalla accesible desde equipo | ✅ |
+| 13-02 | Se seleccionan jugadores del equipo | Funcional | Lista de jugadores disponibles | ✅ |
+| 13-03 | Cada jugador en roster tiene número y posición | Funcional | Campos obligatorios | ✅ |
+| 13-04 | El roster se asocia a una temporada | Funcional | Selector de temporada | ✅ |
+| 13-05 | Un jugador no puede estar en dos roster simultáneos | Validación | Error si ya asignado | ✅ |
+| 13-06 | El roster se puede modificar antes de la LBF | Funcional | Edición permitida | ✅ |
 
 ## 15.3 Verificación
 
 ```
-1. Ir a Equipos → seleccionar equipo
-2. Ir a "Plantilla" → "Crear Roster"
-3. Seleccionar temporada
-4. Agregar 8+ jugadores con número y posición
-5. Guardar → verificar lista de plantilla
+1. Ir a Temporadas → crear/ver temporada activa
+2. Ir a Equipos → seleccionar equipo → ver sección "Plantilla"
+3. Tap "Crear Roster" o "Agregar jugador"
+4. Seleccionar jugador, asignar número y posición
+5. Guardar → verificar que el jugador aparece en la plantilla
+6. Tap "Eliminar" → verificar baja lógica (confirmación + desaparición de lista)
 ```
 
 **Tiempo estimado:** 1 minuto
+
+**Tests:** 9 tests unitarios en `test/features/tournaments/domain/roster_rules_test.dart` verifican reglas de integridad (sin duplicados, dorsal único, fechas coherentes, temporada cerrada).
 
 ---
 
@@ -741,9 +744,9 @@ El club presenta la Lista de Buena Fe (LBF) ante la competencia, habilitando a l
 # 17. Paso 15: Configurar Competencia y Temporada
 
 **ID:** MVP-15  
-**Sprint:** Futuro  
+**Sprint:** SB-014 (temporada) + Futuro (competencia)  
 **Dependencias:** MVP-03 (Equipos creados)  
-**Estado:** 📝 Pendiente
+**Estado:** ⚡ Parcial (Season implementado, Competition pendiente)
 
 ## 17.1 Escenario
 
@@ -753,12 +756,12 @@ El club o federación crea la competencia y temporada que enmarca los partidos.
 
 | # | Criterio | Tipo | Target |
 |---|----------|------|--------|
-| 15-01 | Existe interfaz para crear una competencia | Funcional | Formulario de competencia |
-| 15-02 | La competencia tiene nombre, tipo y federación | Funcional | Campos obligatorios |
-| 15-03 | Existe interfaz para crear una temporada dentro de la competencia | Funcional | Asociada a competencia |
-| 15-04 | La temporada tiene fechas de inicio y fin | Funcional | Calendario |
-| 15-05 | Los equipos participantes se asignan a la temporada | Funcional | Selector múltiple de equipos |
-| 15-06 | El partido se asocia a competencia y temporada automáticamente | Funcional | FK en creación de partido |
+| 15-01 | Existe interfaz para crear una competencia | Funcional | Formulario de competencia | 📝 |
+| 15-02 | La competencia tiene nombre, tipo y federación | Funcional | Campos obligatorios | 📝 |
+| 15-03 | Existe interfaz para crear una temporada | Funcional | Formulario independiente (sin competencia aún) | ✅ |
+| 15-04 | La temporada tiene nombre, fechas de inicio y fin, y estado | Funcional | Campos obligatorios | ✅ |
+| 15-05 | Los equipos participantes se asignan a la temporada | Funcional | Selector de equipos | ✅ |
+| 15-06 | El partido se asocia a competencia y temporada automáticamente | Funcional | FK en creación de partido | 📝 |
 
 ## 17.3 Verificación
 
@@ -932,10 +935,10 @@ Después del partido, el club comparte el resultado con su comunidad.
 | MVP-03: Crear Equipos | SB-003 / SB-004.5 | MVP-02 | ✅ |
 | MVP-04: Registrar Jugadores | SB-005 | MVP-03 | ✅ |
 | MVP-05: Autenticar Usuario | SB-008 | MVP-04 | 📝 |
-| MVP-06: Crear Plantilla (Roster) | Futuro | MVP-04 | 📝 |
+| MVP-06: Crear Plantilla (Roster) | SB-014 | MVP-04 | ✅ |
 | MVP-07: Configurar LBF | Futuro | MVP-06 | 📝 |
 | MVP-08: Crear Partido | SB-013 | MVP-03, MVP-04 | 📝 |
-| MVP-09: Configurar Competencia/Temporada | Futuro | MVP-03 | 📝 |
+| MVP-09: Configurar Competencia/Temporada | SB-014 (temp.) + Futuro (comp.) | MVP-03 | ⚡ |
 | MVP-10: Generar Convocatoria | Futuro | MVP-08, MVP-07 | 📝 |
 | MVP-11: Asignar Árbitro y Mesa | Futuro | MVP-08 | 📝 |
 | MVP-12: Validar Reglamento | Futuro | MVP-10 | 📝 |
@@ -1048,10 +1051,10 @@ Antes de declarar el MVP como completo, verificar:
 | MVP-03: Crear Equipos | ✅ | SB-003 / SB-004.5 | ✅ |
 | MVP-04: Registrar Jugadores | ✅ | SB-005 | ✅ |
 | MVP-05: Autenticar Usuario | 📝 | SB-008 | ❌ |
-| MVP-06: Crear Plantilla (Roster) | 📝 | Futuro | ❌ |
+| MVP-06: Crear Plantilla (Roster) | ✅ | SB-014 | ❌ |
 | MVP-07: Configurar LBF | 📝 | Futuro | ❌ |
 | MVP-08: Crear Partido | 📝 | SB-013 | ❌ |
-| MVP-09: Configurar Competencia/Temporada | 📝 | Futuro | ❌ |
+| MVP-09: Configurar Competencia/Temporada | ⚡ | SB-014 (temp.) + Futuro (comp.) | ❌ |
 | MVP-10: Generar Convocatoria | 📝 | Futuro | ❌ |
 | MVP-11: Asignar Árbitro y Mesa | 📝 | Futuro | ❌ |
 | MVP-12: Validar Reglamento | 📝 | Futuro | ❌ |
@@ -1061,7 +1064,7 @@ Antes de declarar el MVP como completo, verificar:
 | MVP-16: Consultar Estadísticas | ⚡ Parcial | SB-005 + SB-013 | ❌ |
 | MVP-17: Compartir Resultados | 📝 | Futuro | ❌ |
 
-**Progreso general:** 4/17 pasos completados (24%)
+**Progreso general:** 5/17 pasos completados + 1 parcial (29% + 6% parcial)
 
 ---
 

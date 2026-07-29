@@ -474,19 +474,28 @@ Agrupación intermedia entre clubes y federación (ej: "Asociación Marplatense 
 
 **Fase:** Alpha
 
-## 6.7 Season — 📝 Pendiente
+## 6.7 Season — ✅ Implementado (SB-014)
 
 | Campo | Tipo | Obligatorio | Descripción |
 |-------|------|-------------|-------------|
 | `id` | String | ✅ | UUID |
-| `competitionId` | String | ✅ | Competencia |
 | `name` | String | ✅ | "2026", "2025-2026" |
 | `startDate` | DateTime | ✅ | Inicio de la temporada |
 | `endDate` | DateTime | ✅ | Fin de la temporada |
 | `status` | SeasonStatus | ✅ | Planificada, En Curso, Finalizada, Cancelada |
-| `teams` | List<String> | ❌ | IDs de equipos participantes |
+| `competitionId` | String? | ❌ | Competencia (futura asociación; actualmente la temporada es autónoma) |
 
 **Fase:** Alpha
+
+**Reglas:**
+- La fecha de fin no puede ser anterior a la fecha de inicio
+- Una temporada finalizada o archivada no acepta modificaciones en sus planteles
+- El nombre debe ser único dentro del contexto (club)
+
+**Implementación:**
+- `SeasonRepository` con `SeasonMemoryDataSource` + `SeasonRepositoryImpl`
+- CRUD completo (crear, editar, eliminar con baja lógica)
+- Mock: 2 temporadas activas asociadas a clubes
 
 ## 6.8 Match — 📝 Pendiente
 
@@ -1011,7 +1020,7 @@ entidadListProvider (AsyncNotifierProvider)
 | GoodFaithList | 📝 | 📝 | 📝 | 📝 | 📝 |
 | Lineup | 📝 | 📝 | 📝 | 📝 | 📝 |
 | Competition | 📝 | 📝 | 📝 | 📝 | 📝 |
-| Season | ✅ Domain | ✅ Data | ✅ Pages | ✅ | 2 temporadas |
+| Season | ✅ Domain | ✅ Data | ✅ Presentation | ✅ | 2 temporadas |
 | Ruleset | 📝 | 📝 | 📝 | 📝 | 📝 |
 | Federation | 📝 | 📝 | 📝 | 📝 | 📝 |
 | Association | 📝 | 📝 | 📝 | 📝 | 📝 |
@@ -1048,6 +1057,7 @@ SB-003 (Infrastructure):    Dio, providers, errores → Club (primer CRUD)
 SB-004 (Configuration):    Flavors, entornos
 SB-004.5 (Domain Refactor): Category como entidad, nueva jerarquía
 SB-005 (Players CRUD):     Player form, detail, CRUD completo, Person
+SB-014 (Seasons & Rosters): Season, Roster, RosterMembership, RosterRules domain service
 SB-006 (App Shell):        Bottom navigation, 6 branches
 SB-007 (Local DB):         Drift, SQLite, repositorios offline-first
 SB-008 (Auth):             Login/logout, protección de rutas

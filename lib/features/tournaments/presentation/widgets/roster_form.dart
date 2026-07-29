@@ -72,54 +72,56 @@ class _RosterFormState extends State<RosterForm> {
         children: [
           SBFormSection(
             title: 'Información del Plantel',
-            child: Column(children: [
-              SBInput(
-                label: 'Nombre',
-                controller: _nameController,
-                hintText: 'Plantel SBC Primera 2026',
-                validator:
-                    (v) =>
-                        (v == null || v.trim().isEmpty)
-                            ? 'El nombre es obligatorio'
-                            : null,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              DropdownButtonFormField<String>(
-                value: _seasonId,
-                decoration: const InputDecoration(labelText: 'Temporada'),
-                items:
-                    widget.seasons
-                        .map(
-                          (s) => DropdownMenuItem(
-                            value: s.id,
-                            child: Text(s.name),
-                          ),
-                        )
-                        .toList(),
-                onChanged: (v) => setState(() => _seasonId = v ?? ''),
-                validator:
-                    (v) =>
-                        (v == null || v.isEmpty)
-                            ? 'Debe seleccionar una temporada'
-                            : null,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              DropdownButtonFormField<RosterStatus>(
-                value: _status,
-                decoration: const InputDecoration(labelText: 'Estado'),
-                items:
-                    RosterStatus.values
-                        .map(
-                          (s) => DropdownMenuItem(
-                            value: s,
-                            child: Text(s.displayName),
-                          ),
-                        )
-                        .toList(),
-                onChanged:
-                    (v) => setState(() => _status = v ?? RosterStatus.draft),
-              ),
-            ]),
+            child: Column(
+              children: [
+                SBInput(
+                  label: 'Nombre',
+                  controller: _nameController,
+                  hintText: 'Plantel SBC Primera 2026',
+                  validator:
+                      (v) =>
+                          (v == null || v.trim().isEmpty)
+                              ? 'El nombre es obligatorio'
+                              : null,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                DropdownButtonFormField<String>(
+                  value: _seasonId,
+                  decoration: const InputDecoration(labelText: 'Temporada'),
+                  items:
+                      widget.seasons
+                          .map(
+                            (s) => DropdownMenuItem(
+                              value: s.id,
+                              child: Text(s.name),
+                            ),
+                          )
+                          .toList(),
+                  onChanged: (v) => setState(() => _seasonId = v ?? ''),
+                  validator:
+                      (v) =>
+                          (v == null || v.isEmpty)
+                              ? 'Debe seleccionar una temporada'
+                              : null,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                DropdownButtonFormField<RosterStatus>(
+                  value: _status,
+                  decoration: const InputDecoration(labelText: 'Estado'),
+                  items:
+                      RosterStatus.values
+                          .map(
+                            (s) => DropdownMenuItem(
+                              value: s,
+                              child: Text(s.displayName),
+                            ),
+                          )
+                          .toList(),
+                  onChanged:
+                      (v) => setState(() => _status = v ?? RosterStatus.draft),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: AppSpacing.lg),
           FilledButton.icon(

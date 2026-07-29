@@ -99,47 +99,49 @@ class _RosterMemberFormState extends State<RosterMemberForm> {
                 widget.membership != null
                     ? 'Editar Miembro'
                     : 'Agregar Jugador',
-            child: Column(children: [
-              DropdownButtonFormField<String>(
-                value: _playerId,
-                decoration: const InputDecoration(labelText: 'Jugador'),
-                items:
-                    widget.availablePlayers
-                        .map(
-                          (p) => DropdownMenuItem(
-                            value: p.id,
-                            child: Text(p.person.fullName),
-                          ),
-                        )
-                        .toList(),
-                onChanged: (v) => setState(() => _playerId = v),
-                validator:
-                    (v) => v == null ? 'Debe seleccionar un jugador' : null,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              SBInput(
-                label: 'Dorsal',
-                controller: _shirtNumberController,
-                hintText: '7',
-                keyboardType: TextInputType.number,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              DropdownButtonFormField<RosterRole>(
-                value: _role,
-                decoration: const InputDecoration(labelText: 'Rol'),
-                items:
-                    [RosterRole.player]
-                        .map(
-                          (r) => DropdownMenuItem(
-                            value: r,
-                            child: Text(r.displayName),
-                          ),
-                        )
-                        .toList(),
-                onChanged:
-                    (v) => setState(() => _role = v ?? RosterRole.player),
-              ),
-            ]),
+            child: Column(
+              children: [
+                DropdownButtonFormField<String>(
+                  value: _playerId,
+                  decoration: const InputDecoration(labelText: 'Jugador'),
+                  items:
+                      widget.availablePlayers
+                          .map(
+                            (p) => DropdownMenuItem(
+                              value: p.id,
+                              child: Text(p.person.fullName),
+                            ),
+                          )
+                          .toList(),
+                  onChanged: (v) => setState(() => _playerId = v),
+                  validator:
+                      (v) => v == null ? 'Debe seleccionar un jugador' : null,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                SBInput(
+                  label: 'Dorsal',
+                  controller: _shirtNumberController,
+                  hintText: '7',
+                  keyboardType: TextInputType.number,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                DropdownButtonFormField<RosterRole>(
+                  value: _role,
+                  decoration: const InputDecoration(labelText: 'Rol'),
+                  items:
+                      [RosterRole.player]
+                          .map(
+                            (r) => DropdownMenuItem(
+                              value: r,
+                              child: Text(r.displayName),
+                            ),
+                          )
+                          .toList(),
+                  onChanged:
+                      (v) => setState(() => _role = v ?? RosterRole.player),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: AppSpacing.lg),
           FilledButton.icon(

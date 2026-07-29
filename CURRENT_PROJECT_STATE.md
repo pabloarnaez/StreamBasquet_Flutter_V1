@@ -10,7 +10,7 @@
 
 Stream Básquet es una plataforma Flutter para gestión integral del básquet (clubes, equipos, jugadores, partidos, estadísticas en vivo, streaming). Se encuentra en **Fase Alpha** (Q3 2026) con 8 sprints planificados (SB-001 a SB-008), de los cuales **8 están completados** (SB-001 a SB-005 + SB-004.5 + SB-014).
 
-**Estado general:** El core arquitectónico está sólido. CRUD completo implementado para clubs, categorías, equipos, jugadores, temporadas y planteles. La validación de SB-014 se completó con 0 errores y 0 warnings en `flutter analyze` y 9/9 tests pasando.
+**Estado general:** El core arquitectónico está sólido. CRUD completo implementado para clubs, categorías, equipos, jugadores, temporadas y planteles. SB-015 consolidó con correcciones de deprecated APIs, eliminación de dead code y actualización documental. 0 errores, 0 warnings, 9/9 tests pasando.
 
 ---
 
@@ -156,9 +156,8 @@ Rutas standalone: /streaming/:id, /configuracion
 | 4 | ~~`playersProvider` es FutureProvider (solo lectura)~~ | ~~🟡 Medio~~ | ✅ Migrado a AsyncNotifier en SB-005 |
 | 5 | EquiposPage standalone no refleja jerarquía Club→Categoría | 🟢 Bajo | Deuda técnica documentada (DL-034) |
 | 6 | Features en inglés (players, settings, streaming) | 🟢 Bajo | Inconsistencia con el estándar español |
-| 7 | 45 infos de estilo en flutter analyze | 🟢 Bajo | Deuda técnica (prefer_const, use_super_parameters, etc.) |
+| 7 | 34 infos de estilo en flutter analyze | 🟢 Bajo | Deuda técnica (prefer_const, use_super_parameters, etc.) |
 | 8 | `cupertino_icons`, `flutter_svg`, `shared_preferences`, `intl` sin uso | 🟢 Bajo | Dependencias muertas |
-| 9 | `home_page.dart` no se usa en rutas | 🟢 Bajo | Dead code |
 
 ---
 
@@ -223,7 +222,7 @@ SB-005 se completó exitosamente.
 4. ✅ TeamDetailPage conectado con navegación real a creación y detalle de jugadores
 5. ✅ 0 errores, 0 warnings
 
-## 13. Sprint Actual: SB-014 — Seasons & Rosters (Completado)
+## 13. Sprint Anterior: SB-014 — Seasons & Rosters (Completado)
 
 Ver `docs/SB-014_REPORT.md` para detalles.
 
@@ -238,13 +237,50 @@ Ver `docs/SB-014_REPORT.md` para detalles.
 8. ✅ `flutter test`: 9/9 tests pasando
 9. ✅ 28 archivos creados, 5 modificados
 
-## 14. Sprint Anterior: SB-007 — Local Database (Drift) [Pendiente]
+## 14. Sprint Actual: SB-015 — Documentación y Correcciones (Completado)
 
-Pendiente de ejecución. Ver docs/ROADMAP.md.
+Ver `docs/SB-015_REPORT.md` para detalles.
 
-## 15. Sprint Recomendado: SB-015 — [Por definir]
+**Resultados clave:**
+1. ✅ Corregidos deprecated `withOpacity` → `.withValues(alpha:)` en season_list_page y season_detail_page
+2. ✅ Eliminado `home_page.dart` (dead code, sin imports activos)
+3. ✅ `dart format .` — 16 archivos formateados
+4. ✅ `flutter analyze` — 0 errors, 0 warnings (34 infos)
+5. ✅ `flutter test` — 9/9 tests pasando
+6. ✅ ROADMAP.md actualizado con SB-014 real + Beta re-numerado
+7. ✅ DECISION_LOG.md: DL-038 (RosterRules) y DL-039 (Season autónoma) agregados
+8. ✅ DOMAIN_MODEL.md: Season ✅, tabla §12.3 actualizada
+9. ✅ MVP_SUCCESS_CRITERIA.md: MVP-06 ✅, MVP-09 ⚡
+10. ✅ docs/SB-015_REPORT.md generado
 
-Pendiente de definición con el equipo.
+## 14. Sprint: SB-015 — Documentación, Correcciones y Preparación (Completado)
+
+SB-015 fue un sprint de consolidación post-SB-014. No implementó nuevas features; limpió deuda técnica y actualizó la documentación estratégica.
+
+**Resultados clave:**
+1. ✅ Corregidos 2 deprecated `withOpacity` → `.withValues(alpha:)`
+2. ✅ Eliminado `home_page.dart` (dead code, sin imports activos)
+3. ✅ `dart format .` — 16 archivos formateados
+4. ✅ `flutter analyze` — 0 errors, 0 warnings (34 infos pre-existentes)
+5. ✅ `flutter test` — 9/9 tests pasando
+6. ✅ ROADMAP.md actualizado: SB-014 agregado, sprint Beta re-numerado
+7. ✅ DECISION_LOG.md: 3 ADRs agregados (DL-037, DL-038, DL-039)
+8. ✅ DOMAIN_MODEL.md: Season marcado como ✅ Implementado
+9. ✅ MVP_SUCCESS_CRITERIA.md: MVP-06 ✅, MVP-09 ⚡, progreso 5/17 + 1 parcial
+10. ✅ docs/SB-015_REPORT.md generado
+
+## 15. Sprint Recomendado: SB-016 — Match CRUD
+
+**Objetivo:** Implementar CRUD completo de partidos (Match) para habilitar la creación, edición y visualización de partidos entre equipos, cerrando el ciclo de gestión deportiva básica.
+
+**Dependencias:** SB-013 (Matches Domain), SB-014 (RosterMembership), SB-015 (esta base documental)
+
+**Entregables esperados:**
+- CRUD completo de Match (crear, editar, eliminar con validaciones)
+- Formulario de partido con selección de equipos local/visitante
+- Calendario/vista de partidos programados
+- Navegación jerárquica: /temporadas/:id/partidos/nuevo
+- Tests unitarios para reglas de dominio del partido
 
 ---
 

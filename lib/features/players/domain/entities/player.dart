@@ -29,6 +29,7 @@ class Player extends Equatable {
   final String? sportsLicense;
   final DateTime? medicalClearance;
   final PlayerStatus status;
+
   /// TRANSITIONAL: Se mantiene temporalmente para compatibilidad.
   ///
   /// La fuente de verdad para la pertenencia de un jugador a un equipo

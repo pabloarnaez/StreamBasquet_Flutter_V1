@@ -51,7 +51,7 @@ Alpha debe completarse antes de que Beta pueda comenzar, porque Beta depende de 
 # 2. Fase Alpha: Fundación
 
 **Período:** Q3 2026  
-**Estado:** En curso (6 de 8 sprints completados)  
+**Estado:** En curso (7 de 8 sprints completados)  
 **Objetivo:** Establecer la base técnica y los módulos fundamentales de gestión.
 
 ## 2.1 Objetivos
@@ -78,6 +78,7 @@ Alpha debe completarse antes de que Beta pueda comenzar, porque Beta depende de 
 | SB-005 | Domain | Completado | SB-001 | Entidades, repositorios abstractos, barrel files |
 | SB-006 | App Shell | Completado | SB-001, SB-002 | StatefulShellRoute, bottom navigation, 6 branches |
 | SB-004.5 | Domain Refactor | Completado | SB-005 | Category entity, new hierarchy Club→Category→Team |
+| SB-014 | Seasons & Rosters | Completado | SB-005, SB-004.5, SB-006 | Season/Temporada, Roster/Plantilla, RosterMembership |
 | SB-007 | Local Database | Pendiente | SB-005 | Drift, SQLite schema, offline repositories |
 | SB-008 | Auth | Pendiente | SB-003, SB-006 | Login/logout, auth provider, route guards |
 
@@ -90,6 +91,7 @@ SB-001 (Foundation)
 │   └── SB-004 (Configuration)
 ├── SB-005 (Domain)
 │   └── SB-004.5 (Domain Refactor)
+│       └── SB-014 (Seasons & Rosters) ──── depende de SB-005 + SB-004.5 + SB-006
 └── SB-006 (App Shell)
     └── SB-008 (Auth) ──── depende de SB-003 (para network) y SB-006 (para redirect)
 
@@ -117,6 +119,8 @@ SB-007 (Local Database) ──── depende de SB-005 (entities)
 **Depende de:** Alpha completada  
 **Objetivo:** Implementar los módulos de gestión deportiva: jugadores, partidos, estadísticas, streaming.
 
+> **⚠ Nota sobre numeración:** El SB-014 real (Seasons & Rosters) se completó durante Alpha por la cercanía con las entidades de dominio. Esto desplazó la numeración de Beta: el roadmap original SB-014 (Live Center) pasó a ser SB-015, y SB-015 (Streaming) pasó a ser SB-016. Los sprints v1 se desplazaron igualmente (SB-016→SB-017, etc.). En el Apéndice A figuran ambas numeraciones.
+
 ## 3.1 Objetivos
 
 | # | Objetivo | Criterio de éxito |
@@ -138,8 +142,8 @@ SB-007 (Local Database) ──── depende de SB-005 (entities)
 | SB-011 | Teams | SB-005, SB-008 | CRUD completo, roster (futuro), estadísticas |
 | SB-012 | Players | SB-005, SB-008 | CRUD completo, perfil, historial, estadísticas de carrera |
 | SB-013 | Matches | SB-011, SB-012 | CRUD, calendario, planilla electrónica, eventos |
-| SB-014 | Live Center | SB-013 | Partidos en vivo, WebSocket, estadísticas en tiempo real |
-| SB-015 | Streaming | SB-014 | HLS player, WebRTC, overlay de estadísticas |
+| SB-015 | Live Center | SB-013 | Partidos en vivo, WebSocket, estadísticas en tiempo real |
+| SB-016 | Streaming | SB-015 | HLS player, WebRTC, overlay de estadísticas |
 
 ## 3.3 Dependencias Internas
 
@@ -149,8 +153,8 @@ SB-010 (Clubs) ──────── SB-005 + SB-008
 SB-011 (Teams) ──────── SB-005 + SB-008
 SB-012 (Players) ────── SB-005 + SB-008
 SB-013 (Matches) ────── SB-011 + SB-012
-SB-014 (Live Center) ─── SB-013
-SB-015 (Streaming) ───── SB-014
+SB-015 (Live Center) ─── SB-013
+SB-016 (Streaming) ───── SB-015
 `
 
 ## 3.4 Criterios de Salida
@@ -188,28 +192,28 @@ SB-015 (Streaming) ───── SB-014
 
 | Sprint | Nombre | Depende de | Entregables clave |
 |--------|--------|------------|-------------------|
-| SB-016 | Tournaments | SB-013 | CRUD de torneos, temporadas, fixtures |
-| SB-017 | Competition Engine | SB-016 | Sistema de puntuación, desempates, reglas |
-| SB-018 | Calendar | SB-013 | Calendario integrado, exportación iCal |
-| SB-019 | Notifications | SB-008, SB-013 | Push, in-app, email |
-| SB-020 | Profile | SB-008, SB-012 | Perfil, estadísticas personales |
-| SB-021 | Admin Panel | SB-008 | Usuarios, roles, permisos, auditoría |
-| SB-022 | Reports | SB-013, SB-016 | Exportación PDF/CSV, reportes |
-| SB-023 | Polish | Todos anteriores | Performance, accesibilidad, onboarding |
-| SB-024 | Release | SB-023 | App stores, marketing, documentación |
+| SB-017 | Tournaments | SB-013 | CRUD de torneos, temporadas, fixtures |
+| SB-018 | Competition Engine | SB-017 | Sistema de puntuación, desempates, reglas |
+| SB-019 | Calendar | SB-013 | Calendario integrado, exportación iCal |
+| SB-020 | Notifications | SB-008, SB-013 | Push, in-app, email |
+| SB-021 | Profile | SB-008, SB-012 | Perfil, estadísticas personales |
+| SB-022 | Admin Panel | SB-008 | Usuarios, roles, permisos, auditoría |
+| SB-023 | Reports | SB-013, SB-017 | Exportación PDF/CSV, reportes |
+| SB-024 | Polish | Todos anteriores | Performance, accesibilidad, onboarding |
+| SB-025 | Release | SB-024 | App stores, marketing, documentación |
 
 ## 4.3 Dependencias Internas
 
 `
-SB-016 (Tournaments) ───── SB-013
-SB-017 (Competition Engine) ─ SB-016
-SB-018 (Calendar) ────────── SB-013
-SB-019 (Notifications) ───── SB-008 + SB-013
-SB-020 (Profile) ─────────── SB-008 + SB-012
-SB-021 (Admin Panel) ─────── SB-008
-SB-022 (Reports) ─────────── SB-013 + SB-016
-SB-023 (Polish) ──────────── Todos
-SB-024 (Release) ─────────── SB-023
+SB-017 (Tournaments) ───── SB-013
+SB-018 (Competition Engine) ─ SB-017
+SB-019 (Calendar) ────────── SB-013
+SB-020 (Notifications) ───── SB-008 + SB-013
+SB-021 (Profile) ─────────── SB-008 + SB-012
+SB-022 (Admin Panel) ─────── SB-008
+SB-023 (Reports) ─────────── SB-013 + SB-017
+SB-024 (Polish) ──────────── Todos
+SB-025 (Release) ─────────── SB-024
 `
 
 ## 4.4 Criterios de Salida
@@ -317,7 +321,8 @@ Alpha ────────────────────────�
   ├── SB-003 Infrastructure ───────────────────────────┐ │ │ │
   ├── SB-004 Configuration ──────────────────────────┐ │ │ │ │
   ├── SB-005 Domain ──────────────────────────────┐   │ │ │ │ │
-  ├── SB-004.5 Domain Refactor ──────────────┐    │   │ │ │ │ │
+  ├── SB-004.5 Domain Refactor ──────────────┐    │   │   │ │ │ │
+  │   └── SB-014 Seasons & Rosters ───────┐   │   │   │ │ │ │
   ├── SB-006 App Shell ──────────────┐        │    │   │ │ │ │ │
   ├── SB-007 Local Database ──────┐  │        │    │   │ │ │ │ │
   └── SB-008 Auth ────────────┐   │  │        │    │   │ │ │ │ │
@@ -328,19 +333,19 @@ Beta ─────────────────────────
   ├── SB-011 Teams ────────────┤   │  │        │    │   │ │ │ │ │
   ├── SB-012 Players ──────────┤   │  │        │    │   │ │ │ │ │
   ├── SB-013 Matches ──────────┤   │  │        │    │   │ │ │ │ │
-  ├── SB-014 Live Center ──────┤   │  │        │    │   │ │ │ │ │
-  └── SB-015 Streaming ────────┤   │  │        │    │   │ │ │ │ │
+  ├── SB-015 Live Center ──────┤   │  │        │    │   │ │ │ │ │
+  └── SB-016 Streaming ────────┤   │  │        │    │   │ │ │ │ │
                                 │   │  │        │    │   │ │ │ │ │
 v1 ─────────────────────────────┤   │  │        │    │   │ │ │ │ │
-  ├── SB-016 Tournaments ──────┤   │  │        │    │   │ │ │ │ │
-  ├── SB-017 Comp. Engine ─────┤   │  │        │    │   │ │ │ │ │
-  ├── SB-018 Calendar ─────────┤   │  │        │    │   │ │ │ │ │
-  ├── SB-019 Notifications ────┤   │  │        │    │   │ │ │ │ │
-  ├── SB-020 Profile ──────────┤   │  │        │    │   │ │ │ │ │
-  ├── SB-021 Admin Panel ──────┤   │  │        │    │   │ │ │ │ │
-  ├── SB-022 Reports ──────────┤   │  │        │    │   │ │ │ │ │
-  ├── SB-023 Polish ───────────┤   │  │        │    │   │ │ │ │ │
-  └── SB-024 Release ──────────┤   │  │        │    │   │ │ │ │ │
+  ├── SB-017 Tournaments ──────┤   │  │        │    │   │ │ │ │ │
+  ├── SB-018 Comp. Engine ─────┤   │  │        │    │   │ │ │ │ │
+  ├── SB-019 Calendar ─────────┤   │  │        │    │   │ │ │ │ │
+  ├── SB-020 Notifications ────┤   │  │        │    │   │ │ │ │ │
+  ├── SB-021 Profile ──────────┤   │  │        │    │   │ │ │ │ │
+  ├── SB-022 Admin Panel ──────┤   │  │        │    │   │ │ │ │ │
+  ├── SB-023 Reports ──────────┤   │  │        │    │   │ │ │ │ │
+  ├── SB-024 Polish ───────────┤   │  │        │    │   │ │ │ │ │
+  └── SB-025 Release ──────────┤   │  │        │    │   │ │ │ │ │
                                 │   │  │        │    │   │ │ │ │ │
 v2 ─────────────────────────────┘   │  │        │    │   │ │ │ │ │
 v3 ─────────────────────────────────┘  │        │    │   │ │ │ │ │
@@ -438,6 +443,7 @@ v3 ─────────────────────────�
 | SB-005 | Domain | Alpha | Completado | 1 |
 | SB-006 | App Shell | Alpha | Completado | 1 |
 | SB-004.5 | Domain Refactor | Alpha | Completado | 1 |
+| SB-014 | Seasons & Rosters | Alpha | Completado | 1 |
 | SB-007 | Local Database | Alpha | Pendiente | 2 |
 | SB-008 | Auth | Alpha | Pendiente | 2 |
 | SB-009 | Dashboard | Beta | Pendiente | 2 |
@@ -445,18 +451,18 @@ v3 ─────────────────────────�
 | SB-011 | Teams | Beta | Pendiente | 1 |
 | SB-012 | Players | Beta | Pendiente | 2 |
 | SB-013 | Matches | Beta | Pendiente | 3 |
-| SB-014 | Live Center | Beta | Pendiente | 2 |
-| SB-015 | Streaming | Beta | Pendiente | 2 |
-| SB-016 | Tournaments | v1 | Pendiente | 2 |
-| SB-017 | Competition Engine | v1 | Pendiente | 2 |
-| SB-018 | Calendar | v1 | Pendiente | 1 |
-| SB-019 | Notifications | v1 | Pendiente | 1 |
-| SB-020 | Profile | v1 | Pendiente | 1 |
-| SB-021 | Admin Panel | v1 | Pendiente | 2 |
-| SB-022 | Reports | v1 | Pendiente | 1 |
-| SB-023 | Polish | v1 | Pendiente | 2 |
-| SB-024 | Release | v1 | Pendiente | 1 |
-| SB-025+ | v2/v3 | v2/v3 | Pendiente | 20+ |
+| SB-015 | Live Center | Beta | Pendiente | 2 |
+| SB-016 | Streaming | Beta | Pendiente | 2 |
+| SB-017 | Tournaments | v1 | Pendiente | 2 |
+| SB-018 | Competition Engine | v1 | Pendiente | 2 |
+| SB-019 | Calendar | v1 | Pendiente | 1 |
+| SB-020 | Notifications | v1 | Pendiente | 1 |
+| SB-021 | Profile | v1 | Pendiente | 1 |
+| SB-022 | Admin Panel | v1 | Pendiente | 2 |
+| SB-023 | Reports | v1 | Pendiente | 1 |
+| SB-024 | Polish | v1 | Pendiente | 2 |
+| SB-025 | Release | v1 | Pendiente | 1 |
+| SB-026+ | v2/v3 | v2/v3 | Pendiente | 20+ |
 
 ## Apéndice B: Recursos Estimados
 

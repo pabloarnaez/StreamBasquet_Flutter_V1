@@ -1,5 +1,6 @@
 /// Barrel file del dominio del módulo de matches.
 library;
+
 export 'entities/coach.dart';
 export 'entities/event.dart';
 export 'entities/lineup.dart';

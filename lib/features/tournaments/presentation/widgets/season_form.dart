@@ -99,64 +99,66 @@ class _SeasonFormState extends State<SeasonForm> {
         children: [
           SBFormSection(
             title: 'Información de la Temporada',
-            child: Column(children: [
-              SBInput(
-                label: 'Nombre',
-                controller: _nameController,
-                hintText: 'Temporada 2026',
-                validator:
-                    (v) =>
-                        (v == null || v.trim().isEmpty)
-                            ? 'El nombre es obligatorio'
-                            : null,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              SBInput(
-                label: 'Fecha de inicio',
-                controller: _startDateController,
-                hintText: '2026-01-01',
-                keyboardType: TextInputType.datetime,
-                validator:
-                    (v) =>
-                        (v == null || v.trim().isEmpty)
-                            ? 'La fecha de inicio es obligatoria'
-                            : null,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              SBInput(
-                label: 'Fecha de finalización',
-                controller: _endDateController,
-                hintText: '2026-12-31',
-                keyboardType: TextInputType.datetime,
-                validator:
-                    (v) =>
-                        (v == null || v.trim().isEmpty)
-                            ? 'La fecha de finalización es obligatoria'
-                            : null,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              DropdownButtonFormField<SeasonStatus>(
-                value: _status,
-                decoration: const InputDecoration(labelText: 'Estado'),
-                items:
-                    SeasonStatus.values
-                        .map(
-                          (s) => DropdownMenuItem(
-                            value: s,
-                            child: Text(s.displayName),
-                          ),
-                        )
-                        .toList(),
-                onChanged:
-                    (v) => setState(() => _status = v ?? SeasonStatus.draft),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              SwitchListTile(
-                title: const Text('Activa'),
-                value: _isActive,
-                onChanged: (v) => setState(() => _isActive = v),
-              ),
-            ]),
+            child: Column(
+              children: [
+                SBInput(
+                  label: 'Nombre',
+                  controller: _nameController,
+                  hintText: 'Temporada 2026',
+                  validator:
+                      (v) =>
+                          (v == null || v.trim().isEmpty)
+                              ? 'El nombre es obligatorio'
+                              : null,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                SBInput(
+                  label: 'Fecha de inicio',
+                  controller: _startDateController,
+                  hintText: '2026-01-01',
+                  keyboardType: TextInputType.datetime,
+                  validator:
+                      (v) =>
+                          (v == null || v.trim().isEmpty)
+                              ? 'La fecha de inicio es obligatoria'
+                              : null,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                SBInput(
+                  label: 'Fecha de finalización',
+                  controller: _endDateController,
+                  hintText: '2026-12-31',
+                  keyboardType: TextInputType.datetime,
+                  validator:
+                      (v) =>
+                          (v == null || v.trim().isEmpty)
+                              ? 'La fecha de finalización es obligatoria'
+                              : null,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                DropdownButtonFormField<SeasonStatus>(
+                  value: _status,
+                  decoration: const InputDecoration(labelText: 'Estado'),
+                  items:
+                      SeasonStatus.values
+                          .map(
+                            (s) => DropdownMenuItem(
+                              value: s,
+                              child: Text(s.displayName),
+                            ),
+                          )
+                          .toList(),
+                  onChanged:
+                      (v) => setState(() => _status = v ?? SeasonStatus.draft),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                SwitchListTile(
+                  title: const Text('Activa'),
+                  value: _isActive,
+                  onChanged: (v) => setState(() => _isActive = v),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: AppSpacing.lg),
           FilledButton.icon(

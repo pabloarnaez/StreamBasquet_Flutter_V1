@@ -499,6 +499,32 @@ Cada decisión registra:
 
 ---
 
+### DL-038: RosterRules como Domain Service para Reglas de Plantel
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-28 |
+| **Contexto** | Las reglas de integridad de un roster (jugador no duplicado, dorsal único, fechas coherentes, temporada cerrada inmutable) son lógica de negocio pura que no pertenece ni a la entidad ni al repositorio. |
+| **Decisión** | Crear `RosterRules` como clase estática de dominio (domain service) con métodos `validate()` que retornan `List<String>` de errores. Es el primer domain service del proyecto. Las reglas se verifican en el provider antes de delegar al repositorio. |
+| **Consecuencias** | (+) Lógica de negocio testeable de forma aislada (9 tests unitarios en rosters_rules_test.dart), validación centralizada. (-) Nuevo patrón en el proyecto que requiere consistencia futura. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-014 |
+
+---
+
+### DL-039: Temporada autónoma sin Competition (por ahora)
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-28 |
+| **Contexto** | El modelo conceptual indica que Season pertenece a Competition. Sin embargo, Competition aún no está implementada y se necesita temporada para Roster. |
+| **Decisión** | Season se implementa como entidad autónoma con `competitionId` opcional. No se bloquea el desarrollo de Roster esperando Competition. La asociación se reforzará cuando Competition se implemente en un sprint futuro. |
+| **Consecuencias** | (+) SB-014 avanza sin bloqueo. (-) Deuda: algunas temporadas quedarán sin competencia asociada, requerirá migración futura. |
+| **Estado** | ✅ Aceptada (temporal) |
+| **Sprint** | SB-014 |
+
+---
+
 ### DL-037: Trazabilidad de numeración de Temporadas y Planteles
 
 | Campo | Valor |
@@ -553,6 +579,8 @@ Cada decisión registra:
 | 035 | AsyncNotifier con invalidateSelf | SB-003 | ✅ |
 | 036 | RosterMembership como fuente de verdad | SB-014 | ✅ |
 | 037 | Trazabilidad de numeración de Temporadas y Planteles | SB-014 | ✅ |
+| 038 | RosterRules como Domain Service | SB-014 | ✅ |
+| 039 | Temporada autónoma sin Competition | SB-014 | ✅ |
 
 ---
 

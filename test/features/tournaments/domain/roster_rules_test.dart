@@ -61,13 +61,13 @@ void main() {
     test(
       'la baja lógica conserva el registro y completa su historial',
       () async {
-      final dataSource = RosterMembershipMemoryDataSource();
-      final membership = _membership(
-        id: 'membership-logical-delete',
-        playerId: 'player-logical-delete',
-        shirtNumber: 99,
-      );
-      await dataSource.create(membership);
+        final dataSource = RosterMembershipMemoryDataSource();
+        final membership = _membership(
+          id: 'membership-logical-delete',
+          playerId: 'player-logical-delete',
+          shirtNumber: 99,
+        );
+        await dataSource.create(membership);
 
         await dataSource.delete(membership.id);
 
