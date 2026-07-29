@@ -8,9 +8,9 @@
 
 ## 1. Resumen Ejecutivo
 
-Stream Básquet es una plataforma Flutter para gestión integral del básquet (clubes, equipos, jugadores, partidos, estadísticas en vivo, streaming). Se encuentra en **Fase Alpha** (Q3 2026) con 8 sprints planificados (SB-001 a SB-008), de los cuales **8 están completados** (SB-001 a SB-006 + SB-004.5 + SB-005).
+Stream Básquet es una plataforma Flutter para gestión integral del básquet (clubes, equipos, jugadores, partidos, estadísticas en vivo, streaming). Se encuentra en **Fase Alpha** (Q3 2026) con 8 sprints planificados (SB-001 a SB-008), de los cuales **8 están completados** (SB-001 a SB-005 + SB-004.5 + SB-014).
 
-**Estado general:** El core arquitectónico está sólido. CRUD completo implementado para clubs, categorías, equipos, jugadores, temporadas y planteles. La validación de SB-006 se completó con 0 errores y 0 warnings en `flutter analyze` y 9/9 tests pasando.
+**Estado general:** El core arquitectónico está sólido. CRUD completo implementado para clubs, categorías, equipos, jugadores, temporadas y planteles. La validación de SB-014 se completó con 0 errores y 0 warnings en `flutter analyze` y 9/9 tests pasando.
 
 ---
 
@@ -140,8 +140,8 @@ Rutas standalone: /streaming/:id, /configuracion
 | Sprint | Prioridad | Dependencias | Esfuerzo estimado | Estado |
 |--------|-----------|-------------|-------------------|--------|
 | **SB-005: Players CRUD** | 🔴 Alta | SB-004.5 | 1 sprint | ✅ Completado |
-| **SB-006: Seasons & Rosters** | 🔴 Alta | SB-005 | 1 sprint | ✅ Completado |
-| **SB-007: Local Database** | 🟡 Media | SB-005, SB-006 (entities) | 2 sprints | 📝 Pendiente |
+| **SB-014: Seasons & Rosters** | 🔴 Alta | SB-005 | 1 sprint | ✅ Completado |
+| **SB-007: Local Database** | 🟡 Media | SB-005, SB-014 (entities) | 2 sprints | 📝 Pendiente |
 | **SB-008: Auth** | 🔴 Alta | SB-003 | 2 sprints | 📝 Pendiente |
 
 ---
@@ -179,7 +179,7 @@ Rutas standalone: /streaming/:id, /configuracion
 ```
 SB-004.5 (Domain Refactor) [COMPLETADO]
   └── SB-005 (Players CRUD) [COMPLETADO]
-        └── SB-006 (Seasons & Rosters) [COMPLETADO]
+        └── SB-014 (Seasons & Rosters) [COMPLETADO]
               ├── Depende de: Players CRUD, Team entity
               └── Habilita: pertenencia temporal de jugadores a equipos
                     │
@@ -223,9 +223,9 @@ SB-005 se completó exitosamente.
 4. ✅ TeamDetailPage conectado con navegación real a creación y detalle de jugadores
 5. ✅ 0 errores, 0 warnings
 
-## 13. Sprint Actual: SB-006 — Seasons & Rosters (Completado)
+## 13. Sprint Actual: SB-014 — Seasons & Rosters (Completado)
 
-Ver `docs/SB-006_REPORT.md` para detalles.
+Ver `docs/SB-014_REPORT.md` para detalles.
 
 **Resultados clave:**
 1. ✅ Entidades Season, Roster, RosterMembership con validaciones de dominio
@@ -238,11 +238,13 @@ Ver `docs/SB-006_REPORT.md` para detalles.
 8. ✅ `flutter test`: 9/9 tests pasando
 9. ✅ 28 archivos creados, 5 modificados
 
-## 14. Sprint Recomendado: SB-007 — Local Database (Drift)
+## 14. Sprint Anterior: SB-007 — Local Database (Drift) [Pendiente]
 
-**Justificación:** Con las entidades de dominio estables (Club, Category, Team, Person, Player, Season, Roster, RosterMembership), la migración a persistencia real con Drift/SQLite es el próximo paso.
+Pendiente de ejecución. Ver docs/ROADMAP.md.
 
-**Alternativas:** SB-013 (Matches CRUD) si se prioriza funcionalidad de negocio; SB-008 (Auth) si se necesita proteger rutas primero.
+## 15. Sprint Recomendado: SB-015 — [Por definir]
+
+Pendiente de definición con el equipo.
 
 ---
 
