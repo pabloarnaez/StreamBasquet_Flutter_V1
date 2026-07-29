@@ -1,13 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 abstract final class SbTypography {
+  static TextStyle display(TextTheme theme) => theme.displayLarge!;
+  static TextStyle headline(TextTheme theme) => theme.headlineLarge!;
+  static TextStyle title(TextTheme theme) => theme.titleLarge!;
+  static TextStyle body(TextTheme theme) => theme.bodyLarge!;
+  static TextStyle label(TextTheme theme) => theme.labelLarge!;
+
   static TextTheme textTheme(Brightness brightness) {
     final color =
         brightness == Brightness.dark
             ? const Color(0xFFF8F9FA)
             : const Color(0xFF212529);
-    final base = GoogleFonts.interTextTheme();
+    final base =
+        brightness == Brightness.dark
+            ? Typography.material2021().white
+            : Typography.material2021().black;
 
     return base.copyWith(
       displayLarge: base.displayLarge?.copyWith(
@@ -43,7 +51,7 @@ abstract final class SbTypography {
   }
 
   static TextStyle numericDisplay(BuildContext context) {
-    return Theme.of(context).textTheme.displayLarge!.copyWith(
+    return display(Theme.of(context).textTheme).copyWith(
       fontFeatures: const [FontFeature.tabularFigures()],
       fontWeight: FontWeight.w800,
     );

@@ -19,6 +19,7 @@ class SbPrimaryButton extends StatelessWidget {
     this.loading = false,
     this.size = SbButtonSize.medium,
     this.semanticLabel,
+    this.tooltip,
   });
 
   final String label;
@@ -27,10 +28,11 @@ class SbPrimaryButton extends StatelessWidget {
   final bool loading;
   final SbButtonSize size;
   final String? semanticLabel;
+  final String? tooltip;
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
+    final button = Semantics(
       button: true,
       label: semanticLabel ?? label,
       enabled: onPressed != null && !loading,
@@ -48,6 +50,7 @@ class SbPrimaryButton extends StatelessWidget {
         ),
       ),
     );
+    return tooltip == null ? button : Tooltip(message: tooltip!, child: button);
   }
 }
 
@@ -60,6 +63,7 @@ class SbSecondaryButton extends StatelessWidget {
     this.loading = false,
     this.size = SbButtonSize.medium,
     this.semanticLabel,
+    this.tooltip,
   });
 
   final String label;
@@ -68,10 +72,11 @@ class SbSecondaryButton extends StatelessWidget {
   final bool loading;
   final SbButtonSize size;
   final String? semanticLabel;
+  final String? tooltip;
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
+    final button = Semantics(
       button: true,
       label: semanticLabel ?? label,
       enabled: onPressed != null && !loading,
@@ -89,6 +94,7 @@ class SbSecondaryButton extends StatelessWidget {
         ),
       ),
     );
+    return tooltip == null ? button : Tooltip(message: tooltip!, child: button);
   }
 }
 

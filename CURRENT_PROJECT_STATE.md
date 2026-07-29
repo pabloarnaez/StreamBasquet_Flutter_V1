@@ -292,6 +292,15 @@ Ver `docs/SB-016_REPORT.md` para detalles.
 | **Plantilla oficial** | `SPRINT_TEMPLATE.md` — debe usarse al abrir todo nuevo sprint |
 | **Regla** | Los agentes deben leer esta estructura completa antes de cada sprint, siguiendo el orden definido en `docs/AI_GOVERNANCE_INDEX.md` |
 
+## 16. DS-001 — Design System Foundations
+
+- Foundations semánticas y temas Material 3 light/dark implementados en
+  `lib/core/design_system/`.
+- 16 componentes base y catálogo interno en `/internal/design-system`.
+- `AppTheme` conserva compatibilidad delegando en `SbTheme`.
+- Adopción incremental: no se migraron páginas ni reglas de negocio.
+- Tests específicos cubren temas, tokens, estados, responsive y catálogo.
+
 ## 17. Sprint Recomendado: SB-017 — Convocatorias (MatchCall)
 
 **Objetivo:** Implementar el módulo de Convocatoria para seleccionar jugadores de un roster para un partido específico, cerrando el ciclo de preparación pre-partido.
