@@ -7,6 +7,7 @@ import '../../../../shared/widgets/appbar/sb_app_bar.dart';
 import '../../../../shared/widgets/cards/sb_card.dart';
 import '../../../../shared/widgets/scaffold/sb_scaffold.dart';
 import '../../../clubs/presentation/providers/club_providers.dart';
+import '../../../control_table/application/providers/control_table_providers.dart';
 import '../../../tournaments/presentation/providers/tournament_providers.dart';
 import '../../domain/enums/match_status.dart';
 import '../providers/match_providers.dart';
@@ -23,6 +24,9 @@ class MatchDetailPage extends ConsumerWidget {
     final matchAsync = ref.watch(matchByIdProvider(matchId));
     final teamsAsync = ref.watch(teamListProvider);
     final seasonsAsync = ref.watch(seasonListProvider);
+    final controlTableReadiness = ref.watch(
+      lockedConvocationsReadinessProvider(matchId),
+    );
 
     return matchAsync.when(
       loading:
@@ -199,7 +203,7 @@ class MatchDetailPage extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Próximamente',
+                        'Operación del partido',
                         style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(fontWeight: FontWeight.w600),
                       ),
@@ -217,11 +221,37 @@ class MatchDetailPage extends ConsumerWidget {
                             ),
                       ),
                       const Divider(),
-                      _comingSoonItem(
-                        context,
-                        Icons.settings,
-                        'Mesa de control',
-                        'Gestión del partido en vivo',
+                      controlTableReadiness.when(
+                        loading:
+                            () => const ListTile(
+                              leading: CircularProgressIndicator(),
+                              title: Text('Mesa de control'),
+                              subtitle: Text('Verificando convocatorias'),
+                            ),
+                        error:
+                            (error, _) => ListTile(
+                              leading: const Icon(Icons.error_outline),
+                              title: const Text('Mesa de control'),
+                              subtitle: Text('$error'),
+                              enabled: false,
+                            ),
+                        data:
+                            (readiness) => ListTile(
+                              leading: const Icon(Icons.sports_score),
+                              title: const Text('Mesa de control'),
+                              subtitle: Text(readiness.message),
+                              trailing:
+                                  readiness.ready
+                                      ? const Icon(Icons.chevron_right)
+                                      : const Icon(Icons.lock_outline),
+                              enabled: readiness.ready,
+                              onTap:
+                                  readiness.ready
+                                      ? () => context.push(
+                                        '/partidos/$matchId/mesa-control',
+                                      )
+                                      : null,
+                            ),
                       ),
                       const Divider(),
                       _comingSoonItem(

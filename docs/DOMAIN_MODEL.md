@@ -1191,3 +1191,13 @@ Post-partido:
 *Este documento es un documento vivo. Se actualiza al final de cada sprint con nuevas entidades, relaciones y cambios en el modelo de dominio.*
 
 *Stream Básquet — 2026*
+# Extensión SB-018 — Mesa de Control
+
+`Match 1 — 1 ControlTableSession`
+
+La sesión contiene dos `ControlTableTeam`, cada uno derivado de una
+`Convocation locked`, y una colección ordenada de `MatchEvent`. Los
+`ControlTablePlayer` son snapshots de identidad visible, dorsal y capitán.
+RosterMembership no se consulta después de crear la sesión. GameClock se
+calcula mediante una fuente de tiempo inyectable. Una sesión `finished` no
+admite mutaciones.

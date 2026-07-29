@@ -90,3 +90,10 @@ Pendiente para MVP:
 - No eliminar legacy sin migración.
 - No implementar infraestructura antes del flujo principal.
 - No confundir documentación futura con funcionalidad ya implementada.
+# Memoria SB-018
+
+- Mesa de Control consume únicamente Convocation `locked`.
+- Nunca reconstruye participantes desde RosterMembership vivo o Player.teamId.
+- ControlTableSession es única por partido y `finished` es inmutable.
+- ClockSource permite reloj determinista y tests sin esperas reales.
+- Undo registra `eventUndone`; no elimina historial.

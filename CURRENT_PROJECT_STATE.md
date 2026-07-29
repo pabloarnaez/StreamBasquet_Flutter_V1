@@ -1,5 +1,9 @@
 # Stream Básquet — Estado Actual del Proyecto
 
+> SB-018 agrega Mesa de Control sobre dos snapshots de convocatorias `locked`.
+> La sesión es única por partido, posee reloj determinista, eventos auditables,
+> undo limitado y estado `finished` inmutable.
+
 **Fecha:** 2026-07-29  
 **Versión del documento:** 3.0  
 **Propósito:** Diagnóstico completo del proyecto. Actualizado durante SB-017 (Convocatorias).

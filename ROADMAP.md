@@ -12,3 +12,8 @@
 - ✅ SB-017 Convocatorias: dominio, selección, confirmación, bloqueo e
   integración con partidos.
 - Próximo: SB-018 Mesa de Control, consumiendo convocatorias bloqueadas.
+# Actualización SB-018
+
+SB-018 Mesa de Control queda implementado en v0.2 Match Operations. El próximo
+incremento recomendado es SB-019 Live Match Events, condicionado por
+`docs/SB-019_LIVE_MATCH_EVENTS_READINESS.md`.

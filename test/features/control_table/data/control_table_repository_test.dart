@@ -1,0 +1,86 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:stream_basquet/features/control_table/data/datasources/control_table_memory_data_source.dart';
+import 'package:stream_basquet/features/control_table/data/repositories/control_table_repository_impl.dart';
+import 'package:stream_basquet/features/control_table/domain/entities/control_table_models.dart';
+import 'package:stream_basquet/features/control_table/domain/exceptions/control_table_exception.dart';
+
+void main() {
+  test('createOrGet crea, recupera y no duplica por partido', () async {
+    final repository = ControlTableRepositoryImpl(
+      ControlTableMemoryDataSource(),
+    );
+    final first = _session('first');
+    final second = _session('second');
+
+    expect(await repository.createOrGet(first), first);
+    expect(await repository.createOrGet(second), first);
+    expect(await repository.getByMatchId('match'), first);
+  });
+
+  test('save publica el estado reactivo', () async {
+    final repository = ControlTableRepositoryImpl(
+      ControlTableMemoryDataSource(),
+    );
+    final session = await repository.createOrGet(_session('first'));
+    final expectation = expectLater(
+      repository.watchByMatchId('match'),
+      emitsInOrder([
+        session,
+        predicate<ControlTableSession>((value) => value.score.home == 2),
+      ]),
+    );
+    await Future<void>.delayed(Duration.zero);
+    await repository.save(session.copyWith(score: const ScoreState(home: 2)));
+    await expectation;
+  });
+
+  test('repository impide sobrescribir una sesión finished', () async {
+    final repository = ControlTableRepositoryImpl(
+      ControlTableMemoryDataSource(),
+    );
+    final session = await repository.createOrGet(_session('first'));
+    final finished = session.copyWith(
+      status: ControlTableStatus.finished,
+      finishedAt: DateTime.utc(2026, 7, 29, 20),
+    );
+    await repository.save(finished);
+
+    await expectLater(
+      repository.save(finished.copyWith(score: const ScoreState(home: 99))),
+      throwsA(isA<ControlTableException>()),
+    );
+    expect((await repository.getByMatchId('match'))!.score.home, 0);
+  });
+}
+
+ControlTableSession _session(String id) {
+  final now = DateTime.utc(2026, 7, 29);
+  const home = ControlTableTeam(
+    teamId: 'home',
+    rosterId: 'roster-home',
+    convocationId: 'call-home',
+    teamNameSnapshot: 'Local',
+    players: [],
+  );
+  const away = ControlTableTeam(
+    teamId: 'away',
+    rosterId: 'roster-away',
+    convocationId: 'call-away',
+    teamNameSnapshot: 'Visitante',
+    players: [],
+  );
+  return ControlTableSession(
+    id: id,
+    matchId: 'match',
+    status: ControlTableStatus.ready,
+    homeTeam: home,
+    awayTeam: away,
+    score: const ScoreState(),
+    clock: GameClock.regulation(),
+    period: const GamePeriod(),
+    possession: PossessionSide.none,
+    events: const [],
+    createdAt: now,
+    updatedAt: now,
+  );
+}

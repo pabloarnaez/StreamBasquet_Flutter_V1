@@ -710,3 +710,16 @@ Cada decisión registra:
 | **Consecuencias** | (+) Fuente de verdad temporal consistente. (+) Snapshot listo para Mesa. (-) El cupo máximo sigue siendo configuración futura. |
 | **Estado** | Aceptada |
 | **Sprint** | SB-017 |
+
+---
+
+### DL-048: Mesa de Control basada en snapshots y eventos
+
+| Campo | Valor |
+|---|---|
+| **Fecha** | 2026-07-29 |
+| **Contexto** | La operación no puede cambiar si el plantel vivo se edita durante un partido. |
+| **Decisión** | Crear una sesión única desde dos Convocation locked, preservar snapshots, usar reloj inyectable y registrar correcciones/undo como eventos. Finished es inmutable. |
+| **Consecuencias** | (+) Operación reproducible y auditable. (-) Persistencia y sincronización quedan pendientes. |
+| **Estado** | Aceptada |
+| **Sprint** | SB-018 |
