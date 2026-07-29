@@ -531,7 +531,7 @@ Evento atómico dentro de un partido. Nombre canónico: GameEvent. MatchEvent es
 
 **Fase:** Alpha
 
-## 6.10 Convocation (antes CallUp) — 📝 Pendiente
+## 6.10 Convocation (antes CallUp) — ✅ Implementado (SB-017)
 
 Convocatoria de jugadores para un partido. Nombre canónico: Convocation. CallUp es alias compatible.
 
@@ -540,22 +540,25 @@ Convocatoria de jugadores para un partido. Nombre canónico: Convocation. CallUp
 | `id` | String | ✅ | UUID |
 | `matchId` | String | ✅ | Partido (FK → Match.id) |
 | `teamId` | String | ✅ | Equipo convocante |
-| `deadline` | DateTime | ✅ | Fecha límite de confirmación |
-| `players` | List<ConvocationMember> | ✅ | Jugadores convocados |
+| `rosterId` | String | ✅ | Plantel fuente |
+| `status` | ConvocationStatus | ✅ | draft, confirmed o locked |
+| `players` | List<ConvocationPlayer> | ✅ | Snapshot de jugadores |
+| `createdAt` / `updatedAt` | DateTime | ✅ | Auditoría |
+| `confirmedAt` / `lockedAt` | DateTime? | ❌ | Auditoría de transiciones |
 
 **Fase:** Alpha
 
-## 6.11 ConvocationMember — 📝 Pendiente
+## 6.11 ConvocationPlayer — ✅ Implementado (SB-017)
 
-Pertenencia de un jugador a una convocatoria con su estado individual.
+Snapshot operativo de una membresía incluida en una convocatoria.
 
 | Campo | Tipo | Obligatorio | Descripción |
 |-------|------|-------------|-------------|
-| `id` | String | ✅ | UUID |
-| `convocationId` | String | ✅ | Convocatoria |
+| `membershipId` | String | ✅ | Membresía fuente |
 | `playerId` | String | ✅ | Jugador |
-| `status` | ConvocationStatus | ✅ | Pendiente, Confirmado, Rechazado, Presente, Ausente |
-| `reason` | String? | ❌ | Motivo de rechazo o ausencia |
+| `shirtNumber` | int? | ❌ | Dorsal capturado desde la membresía |
+| `selected` | bool | ✅ | Inclusión operativa |
+| `isCaptain` | bool | ✅ | Capitán único |
 
 **Fase:** Alpha
 
