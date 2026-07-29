@@ -36,6 +36,11 @@ real y solo navega después de recibir su identificador. La URL no crea datos ni
 utiliza IDs ficticios. Las reglas rechazan otra convocatoria para el mismo
 partido y plantel.
 
+La resolución final incorpora `createOrGetDraft`: reutiliza la convocatoria
+existente para partido, equipo y plantel. El datasource aplica además la
+unicidad de partido y plantel al escribir, evitando duplicados ante acciones
+concurrentes. También se expone una consulta reactiva por partido y equipo.
+
 ## Dominio y readiness SB-018
 
 `RosterMembership` sigue siendo la fuente de pertenencia, actividad y dorsal.
@@ -47,7 +52,7 @@ jugadores, dorsales y capitán.
 
 - Formato: 208 archivos, sin cambios.
 - Analyze: 0 errores, 0 warnings y 39 infos preexistentes.
-- Tests: 60/60 aprobados.
+- Tests: 61/61 aprobados.
 - Web: plataforma no configurada en el proyecto.
 - Android: no ejecutado; falta Android SDK y `ANDROID_HOME`.
 
@@ -57,6 +62,18 @@ jugadores, dorsales y capitán.
 - Configurar builds web y Android reproducibles en CI.
 - Mantener locales los widgets operativos específicos de Convocatorias.
 - Evitar versionar artefactos dependientes de rutas dentro de `.dart_tool`.
+
+## Resolución final de conflictos
+
+No existían archivos Git sin fusionar ni procesos merge/rebase pendientes. La
+resolución adicional se concentró en la brecha funcional detectada durante la
+auditoría:
+
+- datasource: escritura idempotente por partido y plantel;
+- controller: `createOrGetDraft` y validación de temporada;
+- providers: consulta por partido y equipo;
+- presentación: navegación con el ID real devuelto;
+- tests: reutilización del draft y persistencia de una sola convocatoria.
 
 ## Decisión
 

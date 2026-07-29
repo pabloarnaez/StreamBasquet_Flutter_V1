@@ -137,7 +137,7 @@ class ConvocationPage extends ConsumerWidget {
     try {
       final call = await ref
           .read(convocationListProvider.notifier)
-          .create(matchId: matchId, roster: roster);
+          .createOrGetDraft(matchId: matchId, roster: roster);
       if (context.mounted) {
         context.push('/partidos/$matchId/convocatorias/${call.id}');
       }

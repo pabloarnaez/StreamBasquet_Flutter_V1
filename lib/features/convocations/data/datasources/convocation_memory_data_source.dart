@@ -13,6 +13,15 @@ class ConvocationMemoryDataSource {
     if (_items.any((item) => item.id == convocation.id)) {
       throw StateError('Ya existe una convocatoria con ese ID.');
     }
+    final existing =
+        _items
+            .where(
+              (item) =>
+                  item.matchId == convocation.matchId &&
+                  item.rosterId == convocation.rosterId,
+            )
+            .firstOrNull;
+    if (existing != null) return existing;
     _items.add(convocation);
     return convocation;
   }

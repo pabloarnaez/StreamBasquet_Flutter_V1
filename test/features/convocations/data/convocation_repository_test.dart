@@ -30,6 +30,14 @@ void main() {
       throwsStateError,
     );
   });
+
+  test('reuses the draft for the same match and roster', () async {
+    final first = await repository.create(_call('draft-first'));
+    final second = await repository.create(_call('draft-second'));
+
+    expect(second.id, first.id);
+    expect(await repository.getByMatch('match-repository'), hasLength(1));
+  });
 }
 
 Convocation _call(String id) => Convocation(

@@ -30,10 +30,28 @@ class ConvocationController extends AsyncNotifier<List<Convocation>> {
   Future<Convocation> create({
     required String matchId,
     required Roster roster,
+  }) => createOrGetDraft(matchId: matchId, roster: roster);
+
+  Future<Convocation> createOrGetDraft({
+    required String matchId,
+    required Roster roster,
   }) async {
     final match = await ref.read(matchByIdProvider(matchId).future);
     if (match == null) throw StateError('Partido no encontrado.');
     final repository = ref.read(convocationRepositoryProvider);
+    final existing =
+        (await repository.getAll())
+            .where(
+              (item) =>
+                  item.matchId == matchId &&
+                  item.teamId == roster.teamId &&
+                  item.rosterId == roster.id,
+            )
+            .firstOrNull;
+    if (existing != null) return existing;
+    if (roster.seasonId != match.seasonId) {
+      throw StateError('El plantel no pertenece a la temporada del partido.');
+    }
     final candidate = Convocation(
       id: 'conv-${DateTime.now().microsecondsSinceEpoch}',
       matchId: matchId,
@@ -103,6 +121,23 @@ final convocationsByMatchProvider =
       final items = await ref.watch(convocationListProvider.future);
       return items.where((item) => item.matchId == matchId).toList();
     });
+
+final convocationByMatchAndTeamProvider = Provider.family<
+  AsyncValue<Convocation?>,
+  ({String matchId, String teamId})
+>((ref, key) {
+  return ref
+      .watch(convocationListProvider)
+      .whenData(
+        (items) =>
+            items
+                .where(
+                  (item) =>
+                      item.matchId == key.matchId && item.teamId == key.teamId,
+                )
+                .firstOrNull,
+      );
+});
 
 final convocationByIdProvider = FutureProvider.family<Convocation?, String>((
   ref,
