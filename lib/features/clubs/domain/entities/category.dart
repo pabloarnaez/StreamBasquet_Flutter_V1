@@ -48,5 +48,14 @@ class Category extends Equatable {
   }
 
   @override
-  List<Object?> get props => [id, clubId, name, gender, ageMin, ageMax, displayOrder, isActive];
+  List<Object?> get props => [
+    id,
+    clubId,
+    name,
+    gender,
+    ageMin,
+    ageMax,
+    displayOrder,
+    isActive,
+  ];
 }

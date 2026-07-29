@@ -9,19 +9,18 @@ class EnVivoPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SBScaffold(
-      appBar: const SBAppBar(
-        title: Text('En Vivo'),
-      ),
+      appBar: const SBAppBar(title: Text('En Vivo')),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.live_tv, size: 64, color: Theme.of(context).colorScheme.primary),
-            const SizedBox(height: 16),
-            Text(
-              'Próximamente',
-              style: Theme.of(context).textTheme.titleLarge,
+            Icon(
+              Icons.live_tv,
+              size: 64,
+              color: Theme.of(context).colorScheme.primary,
             ),
+            const SizedBox(height: 16),
+            Text('Próximamente', style: Theme.of(context).textTheme.titleLarge),
           ],
         ),
       ),

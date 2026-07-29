@@ -10,9 +10,7 @@ class StreamingPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Streaming')),
-      body: const Center(
-        child: Text('Streaming - Placeholder'),
-      ),
+      body: const Center(child: Text('Streaming - Placeholder')),
     );
   }
 }

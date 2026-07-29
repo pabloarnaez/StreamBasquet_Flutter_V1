@@ -15,7 +15,12 @@ class TeamFormPage extends ConsumerStatefulWidget {
   final String? categoryId;
   final String? teamId;
 
-  const TeamFormPage({super.key, required this.clubId, this.categoryId, this.teamId});
+  const TeamFormPage({
+    super.key,
+    required this.clubId,
+    this.categoryId,
+    this.teamId,
+  });
 
   @override
   ConsumerState<TeamFormPage> createState() => _TeamFormPageState();
@@ -39,7 +44,10 @@ class _TeamFormPageState extends ConsumerState<TeamFormPage> {
   }
 
   Future<void> _save() async {
-    final teamData = _formKey.currentState?.save(widget.clubId, widget.categoryId);
+    final teamData = _formKey.currentState?.save(
+      widget.clubId,
+      widget.categoryId,
+    );
     if (teamData == null) return;
 
     setState(() => _saving = true);
@@ -53,9 +61,9 @@ class _TeamFormPageState extends ConsumerState<TeamFormPage> {
     } catch (e) {
       setState(() => _saving = false);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error al guardar: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error al guardar: $e')));
       }
     }
   }
@@ -67,10 +75,11 @@ class _TeamFormPageState extends ConsumerState<TeamFormPage> {
     final categoryId = widget.categoryId ?? _loadedTeam?.categoryId;
 
     final categoriesAsync = ref.watch(categoryListProvider);
-    final categoryName = categoriesAsync.valueOrNull
-        ?.where((c) => c.id == categoryId)
-        .firstOrNull
-        ?.name;
+    final categoryName =
+        categoriesAsync.valueOrNull
+            ?.where((c) => c.id == categoryId)
+            .firstOrNull
+            ?.name;
 
     return SBScaffold(
       appBar: SBAppBar(
@@ -80,68 +89,71 @@ class _TeamFormPageState extends ConsumerState<TeamFormPage> {
           onPressed: () => context.pop(),
         ),
       ),
-      body: isLoadingEdit
-          ? const SBLoading()
-          : Column(
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (categoryName != null)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.md,
-                              vertical: AppSpacing.sm,
+      body:
+          isLoadingEdit
+              ? const SBLoading()
+              : Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (categoryName != null)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.md,
+                                vertical: AppSpacing.sm,
+                              ),
+                              child: Text(
+                                'Categoría: $categoryName',
+                                style: Theme.of(
+                                  context,
+                                ).textTheme.bodyMedium?.copyWith(
+                                  color: Theme.of(context).colorScheme.primary,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
                             ),
-                            child: Text(
-                              'Categoría: $categoryName',
-                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                    color: Theme.of(context).colorScheme.primary,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                            ),
-                          ),
-                        TeamForm(
-                          key: _formKey,
-                          initialTeam: _loadedTeam,
-                        ),
-                      ],
+                          TeamForm(key: _formKey, initialTeam: _loadedTeam),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: _saving ? null : () => context.pop(),
-                            child: const Text('Cancelar'),
+                  SafeArea(
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: _saving ? null : () => context.pop(),
+                              child: const Text('Cancelar'),
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: FilledButton(
-                            onPressed: _saving ? null : _save,
-                            child: _saving
-                                ? const SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(strokeWidth: 2),
-                                  )
-                                : const Text('Guardar'),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: FilledButton(
+                              onPressed: _saving ? null : _save,
+                              child:
+                                  _saving
+                                      ? const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                      : const Text('Guardar'),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
     );
   }
 }

@@ -55,12 +55,13 @@ class _PlayersPageState extends ConsumerState<PlayersPage> {
           Expanded(
             child: playersAsync.when(
               loading: () => const SBLoading(),
-              error: (e, _) => SBEmptyState(
-                icon: Icons.error_outline,
-                message: 'Error al cargar jugadores: $e',
-                actionLabel: 'Reintentar',
-                onAction: () => ref.invalidate(playerListProvider),
-              ),
+              error:
+                  (e, _) => SBEmptyState(
+                    icon: Icons.error_outline,
+                    message: 'Error al cargar jugadores: $e',
+                    actionLabel: 'Reintentar',
+                    onAction: () => ref.invalidate(playerListProvider),
+                  ),
               data: (players) {
                 if (players.isEmpty) {
                   return SBEmptyState(
@@ -71,14 +72,23 @@ class _PlayersPageState extends ConsumerState<PlayersPage> {
                   );
                 }
                 final teams = teamsAsync.valueOrNull ?? [];
-                final filtered = _query.isEmpty
-                    ? players
-                    : players
-                        .where((p) =>
-                            p.person.fullName.toLowerCase().contains(_query) ||
-                            (p.position?.displayName.toLowerCase().contains(_query) ?? false) ||
-                            (p.number?.toString().contains(_query) ?? false))
-                        .toList();
+                final filtered =
+                    _query.isEmpty
+                        ? players
+                        : players
+                            .where(
+                              (p) =>
+                                  p.person.fullName.toLowerCase().contains(
+                                    _query,
+                                  ) ||
+                                  (p.position?.displayName
+                                          .toLowerCase()
+                                          .contains(_query) ??
+                                      false) ||
+                                  (p.number?.toString().contains(_query) ??
+                                      false),
+                            )
+                            .toList();
                 if (filtered.isEmpty) {
                   return const SBEmptyState(
                     icon: Icons.search_off,
@@ -91,25 +101,33 @@ class _PlayersPageState extends ConsumerState<PlayersPage> {
                     itemCount: filtered.length,
                     itemBuilder: (context, index) {
                       final player = filtered[index];
-                      final activeTeamId = ref
-                          .watch(activeTeamIdForPlayerProvider(player.id))
-                          .valueOrNull;
+                      final activeTeamId =
+                          ref
+                              .watch(activeTeamIdForPlayerProvider(player.id))
+                              .valueOrNull;
                       final team = teamById(teams, activeTeamId);
                       return Padding(
                         padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                         child: SBCard(
                           child: InkWell(
                             borderRadius: AppRadius.medium,
-                            onTap: () => context.push('/jugadores/${player.id}'),
+                            onTap:
+                                () => context.push('/jugadores/${player.id}'),
                             child: Row(
                               children: [
                                 CircleAvatar(
                                   radius: 24,
-                                  backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                                  backgroundColor:
+                                      Theme.of(
+                                        context,
+                                      ).colorScheme.primaryContainer,
                                   child: Text(
                                     player.number?.toString() ?? '?',
                                     style: TextStyle(
-                                      color: Theme.of(context).colorScheme.onPrimaryContainer,
+                                      color:
+                                          Theme.of(
+                                            context,
+                                          ).colorScheme.onPrimaryContainer,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
@@ -117,11 +135,15 @@ class _PlayersPageState extends ConsumerState<PlayersPage> {
                                 const SizedBox(width: AppSpacing.sm),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         player.person.fullName,
-                                        style: Theme.of(context).textTheme.titleMedium,
+                                        style:
+                                            Theme.of(
+                                              context,
+                                            ).textTheme.titleMedium,
                                       ),
                                       const SizedBox(height: AppSpacing.xxs),
                                       Row(
@@ -129,16 +151,27 @@ class _PlayersPageState extends ConsumerState<PlayersPage> {
                                           if (player.position != null)
                                             Text(
                                               player.position!.displayName,
-                                              style: Theme.of(context).textTheme.bodySmall,
+                                              style:
+                                                  Theme.of(
+                                                    context,
+                                                  ).textTheme.bodySmall,
                                             ),
-                                          if (player.position != null && team != null)
-                                            const SizedBox(width: AppSpacing.sm),
+                                          if (player.position != null &&
+                                              team != null)
+                                            const SizedBox(
+                                              width: AppSpacing.sm,
+                                            ),
                                           if (team != null)
                                             Text(
                                               team.name,
-                                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                                    color: Theme.of(context).colorScheme.primary,
-                                                  ),
+                                              style: Theme.of(
+                                                context,
+                                              ).textTheme.bodySmall?.copyWith(
+                                                color:
+                                                    Theme.of(
+                                                      context,
+                                                    ).colorScheme.primary,
+                                              ),
                                             ),
                                         ],
                                       ),
@@ -164,9 +197,9 @@ class _PlayersPageState extends ConsumerState<PlayersPage> {
   dynamic teamById(List<dynamic> teams, String? teamId) {
     try {
       return teams.cast<dynamic>().firstWhere(
-            (t) => t.id == teamId,
-            orElse: () => null,
-          );
+        (t) => t.id == teamId,
+        orElse: () => null,
+      );
     } catch (_) {
       return null;
     }

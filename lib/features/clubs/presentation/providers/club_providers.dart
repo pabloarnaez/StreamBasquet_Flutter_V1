@@ -51,7 +51,9 @@ class ClubListNotifier extends AsyncNotifier<List<Club>> {
   }
 }
 
-final clubListProvider = AsyncNotifierProvider<ClubListNotifier, List<Club>>(ClubListNotifier.new);
+final clubListProvider = AsyncNotifierProvider<ClubListNotifier, List<Club>>(
+  ClubListNotifier.new,
+);
 
 class TeamListNotifier extends AsyncNotifier<List<Team>> {
   @override
@@ -79,7 +81,9 @@ class TeamListNotifier extends AsyncNotifier<List<Team>> {
   }
 }
 
-final teamListProvider = AsyncNotifierProvider<TeamListNotifier, List<Team>>(TeamListNotifier.new);
+final teamListProvider = AsyncNotifierProvider<TeamListNotifier, List<Team>>(
+  TeamListNotifier.new,
+);
 
 class CategoryListNotifier extends AsyncNotifier<List<Category>> {
   @override
@@ -107,4 +111,7 @@ class CategoryListNotifier extends AsyncNotifier<List<Category>> {
   }
 }
 
-final categoryListProvider = AsyncNotifierProvider<CategoryListNotifier, List<Category>>(CategoryListNotifier.new);
+final categoryListProvider =
+    AsyncNotifierProvider<CategoryListNotifier, List<Category>>(
+      CategoryListNotifier.new,
+    );

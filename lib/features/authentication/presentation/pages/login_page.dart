@@ -10,9 +10,7 @@ class LoginPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Iniciar sesión"),
-      ),
+      appBar: AppBar(title: const Text("Iniciar sesión")),
       body: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(

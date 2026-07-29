@@ -57,10 +57,11 @@ class _ClubesPageState extends ConsumerState<ClubesPage> {
           Expanded(
             child: clubsAsync.when(
               loading: () => const SBLoading(),
-              error: (e, _) => SBEmptyState(
-                icon: Icons.error_outline,
-                message: 'Error al cargar clubes: $e',
-              ),
+              error:
+                  (e, _) => SBEmptyState(
+                    icon: Icons.error_outline,
+                    message: 'Error al cargar clubes: $e',
+                  ),
               data: (clubs) {
                 if (clubs.isEmpty) {
                   return SBEmptyState(
@@ -70,14 +71,19 @@ class _ClubesPageState extends ConsumerState<ClubesPage> {
                     onAction: () => context.push('/clubes/new'),
                   );
                 }
-                final filtered = _query.isEmpty
-                    ? clubs
-                    : clubs
-                        .where((c) =>
-                            c.name.toLowerCase().contains(_query) ||
-                            (c.city?.toLowerCase().contains(_query) ?? false) ||
-                            (c.country?.toLowerCase().contains(_query) ?? false))
-                        .toList();
+                final filtered =
+                    _query.isEmpty
+                        ? clubs
+                        : clubs
+                            .where(
+                              (c) =>
+                                  c.name.toLowerCase().contains(_query) ||
+                                  (c.city?.toLowerCase().contains(_query) ??
+                                      false) ||
+                                  (c.country?.toLowerCase().contains(_query) ??
+                                      false),
+                            )
+                            .toList();
                 if (filtered.isEmpty) {
                   return const SBEmptyState(
                     icon: Icons.search_off,
@@ -89,7 +95,8 @@ class _ClubesPageState extends ConsumerState<ClubesPage> {
                   itemCount: filtered.length,
                   itemBuilder: (context, index) {
                     final club = filtered[index];
-                    final categoryCount = allCategories.where((c) => c.clubId == club.id).length;
+                    final categoryCount =
+                        allCategories.where((c) => c.clubId == club.id).length;
                     return Padding(
                       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                       child: InkWell(
@@ -107,28 +114,42 @@ class _ClubesPageState extends ConsumerState<ClubesPage> {
                               Row(
                                 children: [
                                   if (club.city != null) ...[
-                                    Icon(Icons.location_city,
-                                        size: 16, color: Theme.of(context).disabledColor),
+                                    Icon(
+                                      Icons.location_city,
+                                      size: 16,
+                                      color: Theme.of(context).disabledColor,
+                                    ),
                                     const SizedBox(width: AppSpacing.xxs),
-                                    Text(club.city!,
-                                        style: Theme.of(context).textTheme.bodySmall),
+                                    Text(
+                                      club.city!,
+                                      style:
+                                          Theme.of(context).textTheme.bodySmall,
+                                    ),
                                   ],
                                   if (club.country != null) ...[
                                     const SizedBox(width: AppSpacing.sm),
-                                    Icon(Icons.public,
-                                        size: 16, color: Theme.of(context).disabledColor),
+                                    Icon(
+                                      Icons.public,
+                                      size: 16,
+                                      color: Theme.of(context).disabledColor,
+                                    ),
                                     const SizedBox(width: AppSpacing.xxs),
-                                    Text(club.country!,
-                                        style: Theme.of(context).textTheme.bodySmall),
+                                    Text(
+                                      club.country!,
+                                      style:
+                                          Theme.of(context).textTheme.bodySmall,
+                                    ),
                                   ],
                                 ],
                               ),
                               const SizedBox(height: AppSpacing.xs),
                               Text(
                                 '$categoryCount categoría(s)',
-                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                      color: Theme.of(context).colorScheme.primary,
-                                    ),
+                                style: Theme.of(
+                                  context,
+                                ).textTheme.bodySmall?.copyWith(
+                                  color: Theme.of(context).colorScheme.primary,
+                                ),
                               ),
                             ],
                           ),

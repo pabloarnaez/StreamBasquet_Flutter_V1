@@ -3,11 +3,7 @@ import 'package:equatable/equatable.dart';
 /// Entidad de rol del sistema.
 class Role extends Equatable {
   /// Crea una entidad de rol inmutable.
-  const Role({
-    required this.id,
-    required this.name,
-    this.description,
-  });
+  const Role({required this.id, required this.name, this.description});
 
   /// Identificador único del rol.
   final String id;
@@ -29,11 +25,7 @@ class Role extends Equatable {
 
   /// Convierte la entidad a un mapa JSON.
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'name': name,
-      'description': description,
-    };
+    return {'id': id, 'name': name, 'description': description};
   }
 
   @override

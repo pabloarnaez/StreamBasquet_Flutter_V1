@@ -31,9 +31,18 @@ class Statistic extends Equatable {
     return Statistic(
       id: json['id']?.toString() ?? '',
       playerId: json['playerId']?.toString() ?? '',
-      points: json['points'] != null ? int.tryParse(json['points'].toString()) ?? 0 : 0,
-      rebounds: json['rebounds'] != null ? int.tryParse(json['rebounds'].toString()) ?? 0 : 0,
-      assists: json['assists'] != null ? int.tryParse(json['assists'].toString()) ?? 0 : 0,
+      points:
+          json['points'] != null
+              ? int.tryParse(json['points'].toString()) ?? 0
+              : 0,
+      rebounds:
+          json['rebounds'] != null
+              ? int.tryParse(json['rebounds'].toString()) ?? 0
+              : 0,
+      assists:
+          json['assists'] != null
+              ? int.tryParse(json['assists'].toString()) ?? 0
+              : 0,
     );
   }
 

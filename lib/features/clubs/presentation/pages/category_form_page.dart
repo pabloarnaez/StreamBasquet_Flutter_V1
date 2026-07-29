@@ -44,17 +44,21 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
     setState(() => _saving = true);
     try {
       if (widget.categoryId == null) {
-        await ref.read(categoryListProvider.notifier).createCategory(categoryData);
+        await ref
+            .read(categoryListProvider.notifier)
+            .createCategory(categoryData);
       } else {
-        await ref.read(categoryListProvider.notifier).updateCategory(categoryData);
+        await ref
+            .read(categoryListProvider.notifier)
+            .updateCategory(categoryData);
       }
       if (mounted) context.pop();
     } catch (e) {
       setState(() => _saving = false);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error al guardar: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error al guardar: $e')));
       }
     }
   }
@@ -72,49 +76,53 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
           onPressed: () => context.pop(),
         ),
       ),
-      body: isLoadingEdit
-          ? const SBLoading()
-          : Column(
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                    child: CategoryForm(
-                      key: _formKey,
-                      initialCategory: _loadedCategory,
+      body:
+          isLoadingEdit
+              ? const SBLoading()
+              : Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                      child: CategoryForm(
+                        key: _formKey,
+                        initialCategory: _loadedCategory,
+                      ),
                     ),
                   ),
-                ),
-                SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: _saving ? null : () => context.pop(),
-                            child: const Text('Cancelar'),
+                  SafeArea(
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: _saving ? null : () => context.pop(),
+                              child: const Text('Cancelar'),
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: FilledButton(
-                            onPressed: _saving ? null : _save,
-                            child: _saving
-                                ? const SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(strokeWidth: 2),
-                                  )
-                                : const Text('Guardar'),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: FilledButton(
+                              onPressed: _saving ? null : _save,
+                              child:
+                                  _saving
+                                      ? const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                      : const Text('Guardar'),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
     );
   }
 }

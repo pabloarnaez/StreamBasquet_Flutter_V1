@@ -8,7 +8,12 @@ class SBScaffold extends StatelessWidget {
   final Widget? floatingActionButton;
   final SBAppBar? appBar;
 
-  const SBScaffold({super.key, required this.body, this.floatingActionButton, this.appBar});
+  const SBScaffold({
+    super.key,
+    required this.body,
+    this.floatingActionButton,
+    this.appBar,
+  });
 
   @override
   Widget build(BuildContext context) {

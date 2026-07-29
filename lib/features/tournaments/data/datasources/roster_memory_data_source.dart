@@ -62,7 +62,9 @@ class RosterMemoryDataSource {
     }
     final roster = _rosters[index];
     if (roster.isLocked) {
-      throw StateError('Un plantel cerrado o archivado no acepta modificaciones.');
+      throw StateError(
+        'Un plantel cerrado o archivado no acepta modificaciones.',
+      );
     }
     _rosters[index] = roster.copyWith(
       status: RosterStatus.archived,

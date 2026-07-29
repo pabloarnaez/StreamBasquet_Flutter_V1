@@ -33,7 +33,10 @@ class Event extends Equatable {
       matchId: json['matchId']?.toString() ?? '',
       type: json['type']?.toString() ?? '',
       playerId: json['playerId']?.toString(),
-      timestamp: json['timestamp'] != null ? DateTime.tryParse(json['timestamp'].toString()) : null,
+      timestamp:
+          json['timestamp'] != null
+              ? DateTime.tryParse(json['timestamp'].toString())
+              : null,
     );
   }
 

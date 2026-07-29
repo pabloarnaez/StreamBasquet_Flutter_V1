@@ -33,7 +33,10 @@ class Venue extends Equatable {
       name: json['name']?.toString() ?? '',
       city: json['city']?.toString(),
       country: json['country']?.toString(),
-      capacity: json['capacity'] != null ? int.tryParse(json['capacity'].toString()) : null,
+      capacity:
+          json['capacity'] != null
+              ? int.tryParse(json['capacity'].toString())
+              : null,
     );
   }
 

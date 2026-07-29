@@ -12,10 +12,11 @@ enum PlayerPosition {
     if (value == null) return null;
     return PlayerPosition.values.firstWhere(
       (p) => p.name == value || p.displayName == value,
-      orElse: () => PlayerPosition.values.firstWhere(
-        (p) => p.name.toLowerCase() == value.toLowerCase(),
-        orElse: () => PlayerPosition.base,
-      ),
+      orElse:
+          () => PlayerPosition.values.firstWhere(
+            (p) => p.name.toLowerCase() == value.toLowerCase(),
+            orElse: () => PlayerPosition.base,
+          ),
     );
   }
 }

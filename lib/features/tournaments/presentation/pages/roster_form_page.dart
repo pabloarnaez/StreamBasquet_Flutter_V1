@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../shared/widgets/appbar/sb_app_bar.dart';
 import '../../../../shared/widgets/scaffold/sb_scaffold.dart';
-import '../../domain/entities/roster.dart';
 import '../providers/tournament_providers.dart';
 import '../widgets/roster_form.dart';
 
@@ -28,24 +27,34 @@ class RosterFormPage extends ConsumerWidget {
     final seasonsAsync = ref.watch(seasonListProvider);
 
     return seasonsAsync.when(
-      loading: () => const SBScaffold(
-        appBar: SBAppBar(title: Text('Cargando...')),
-        body: Center(child: CircularProgressIndicator()),
-      ),
-      error: (e, _) => _errorScaffold(context, 'Error: $e'),
-      data: (seasons) {
-        return rostersAsync.when(
-          loading: () => const SBScaffold(
+      loading:
+          () => const SBScaffold(
             appBar: SBAppBar(title: Text('Cargando...')),
             body: Center(child: CircularProgressIndicator()),
           ),
+      error: (e, _) => _errorScaffold(context, 'Error: $e'),
+      data: (seasons) {
+        return rostersAsync.when(
+          loading:
+              () => const SBScaffold(
+                appBar: SBAppBar(title: Text('Cargando...')),
+                body: Center(child: CircularProgressIndicator()),
+              ),
           error: (e, _) => _errorScaffold(context, 'Error: $e'),
           data: (rosters) {
-            final existing = rosterId != null ? rosters.where((r) => r.id == rosterId).firstOrNull : null;
+            final existing =
+                rosterId != null
+                    ? rosters.where((r) => r.id == rosterId).firstOrNull
+                    : null;
             return SBScaffold(
               appBar: SBAppBar(
-                title: Text(existing != null ? 'Editar Plantel' : 'Nuevo Plantel'),
-                leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => context.pop()),
+                title: Text(
+                  existing != null ? 'Editar Plantel' : 'Nuevo Plantel',
+                ),
+                leading: IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () => context.pop(),
+                ),
               ),
               body: RosterForm(
                 roster: existing,
@@ -55,21 +64,31 @@ class RosterFormPage extends ConsumerWidget {
                   try {
                     final rosterToSave = roster.copyWith(teamId: teamId);
                     if (existing != null) {
-                      await ref.read(rosterListProvider.notifier).updateRoster(rosterToSave);
+                      await ref
+                          .read(rosterListProvider.notifier)
+                          .updateRoster(rosterToSave);
                     } else {
-                      await ref.read(rosterListProvider.notifier).createRoster(rosterToSave);
+                      await ref
+                          .read(rosterListProvider.notifier)
+                          .createRoster(rosterToSave);
                     }
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(existing != null ? 'Plantel actualizado' : 'Plantel creado')),
+                        SnackBar(
+                          content: Text(
+                            existing != null
+                                ? 'Plantel actualizado'
+                                : 'Plantel creado',
+                          ),
+                        ),
                       );
                       context.pop();
                     }
                   } catch (e) {
                     if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Error: $e')),
-                      );
+                      ScaffoldMessenger.of(
+                        context,
+                      ).showSnackBar(SnackBar(content: Text('Error: $e')));
                     }
                   }
                 },
@@ -85,7 +104,10 @@ class RosterFormPage extends ConsumerWidget {
     return SBScaffold(
       appBar: SBAppBar(
         title: const Text('Error'),
-        leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => context.pop()),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => context.pop(),
+        ),
       ),
       body: Center(child: Text(message)),
     );

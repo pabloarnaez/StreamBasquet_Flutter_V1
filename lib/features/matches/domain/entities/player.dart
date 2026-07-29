@@ -35,7 +35,10 @@ class Player extends Equatable {
     return Player(
       id: json['id']?.toString() ?? '',
       fullName: json['fullName']?.toString() ?? '',
-      number: json['number'] != null ? int.tryParse(json['number'].toString()) : null,
+      number:
+          json['number'] != null
+              ? int.tryParse(json['number'].toString())
+              : null,
       position: json['position']?.toString(),
       teamId: json['teamId']?.toString(),
       photoUrl: json['photoUrl']?.toString(),

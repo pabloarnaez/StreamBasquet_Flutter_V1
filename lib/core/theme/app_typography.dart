@@ -22,9 +22,7 @@ class AppTypography {
     fontWeight: FontWeight.w600,
   );
 
-  static final TextStyle body = GoogleFonts.inter(
-    fontSize: 15,
-  );
+  static final TextStyle body = GoogleFonts.inter(fontSize: 15);
 
   static final TextStyle caption = GoogleFonts.inter(
     fontSize: 13,

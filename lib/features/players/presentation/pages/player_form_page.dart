@@ -47,16 +47,18 @@ class _PlayerFormPageState extends ConsumerState<PlayerFormPage> {
       if (widget.playerId == null) {
         await ref.read(playerListProvider.notifier).createPlayer(playerData);
       } else {
-        final updated = playerData.copyWith(status: _loadedPlayer?.status ?? PlayerStatus.activo);
+        final updated = playerData.copyWith(
+          status: _loadedPlayer?.status ?? PlayerStatus.activo,
+        );
         await ref.read(playerListProvider.notifier).updatePlayer(updated);
       }
       if (mounted) context.pop();
     } catch (e) {
       setState(() => _saving = false);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error al guardar: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error al guardar: $e')));
       }
     }
   }
@@ -68,9 +70,8 @@ class _PlayerFormPageState extends ConsumerState<PlayerFormPage> {
     final teamsAsync = ref.watch(teamListProvider);
     final teams = teamsAsync.valueOrNull ?? [];
 
-    final teamOptions = teams
-        .map((t) => TeamOption(id: t.id, name: t.name))
-        .toList();
+    final teamOptions =
+        teams.map((t) => TeamOption(id: t.id, name: t.name)).toList();
 
     return SBScaffold(
       appBar: SBAppBar(
@@ -80,50 +81,54 @@ class _PlayerFormPageState extends ConsumerState<PlayerFormPage> {
           onPressed: () => context.pop(),
         ),
       ),
-      body: isLoadingEdit
-          ? const SBLoading()
-          : Column(
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                    child: PlayerForm(
-                      key: _formKey,
-                      initialPlayer: _loadedPlayer,
-                      teams: teamOptions,
+      body:
+          isLoadingEdit
+              ? const SBLoading()
+              : Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                      child: PlayerForm(
+                        key: _formKey,
+                        initialPlayer: _loadedPlayer,
+                        teams: teamOptions,
+                      ),
                     ),
                   ),
-                ),
-                SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: _saving ? null : () => context.pop(),
-                            child: const Text('Cancelar'),
+                  SafeArea(
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: _saving ? null : () => context.pop(),
+                              child: const Text('Cancelar'),
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: FilledButton(
-                            onPressed: _saving ? null : _save,
-                            child: _saving
-                                ? const SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(strokeWidth: 2),
-                                  )
-                                : const Text('Guardar'),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: FilledButton(
+                              onPressed: _saving ? null : _save,
+                              child:
+                                  _saving
+                                      ? const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                      : const Text('Guardar'),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
     );
   }
 }

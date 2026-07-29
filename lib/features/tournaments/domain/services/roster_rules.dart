@@ -15,7 +15,9 @@ class RosterRules {
     Roster? existing,
   }) {
     if (existing?.isLocked ?? false) {
-      throw StateError('Un plantel cerrado o archivado no acepta modificaciones.');
+      throw StateError(
+        'Un plantel cerrado o archivado no acepta modificaciones.',
+      );
     }
 
     if (candidate.isCurrent) {
@@ -44,14 +46,19 @@ class RosterRules {
     candidate.validate();
 
     if (roster.isLocked) {
-      throw StateError('Un plantel cerrado o archivado no acepta modificaciones.');
+      throw StateError(
+        'Un plantel cerrado o archivado no acepta modificaciones.',
+      );
     }
     if (existing == null && !season.acceptsNewMemberships) {
-      throw StateError('Una temporada completada o archivada no acepta nuevas altas.');
+      throw StateError(
+        'Una temporada completada o archivada no acepta nuevas altas.',
+      );
     }
 
-    final rosterMemberships =
-        memberships.where((membership) => membership.rosterId == candidate.rosterId);
+    final rosterMemberships = memberships.where(
+      (membership) => membership.rosterId == candidate.rosterId,
+    );
     final duplicatedPlayer = rosterMemberships.any(
       (membership) =>
           membership.id != candidate.id &&
@@ -79,7 +86,9 @@ class RosterRules {
     DateTime? at,
   }) {
     if (roster.isLocked) {
-      throw StateError('Un plantel cerrado o archivado no acepta modificaciones.');
+      throw StateError(
+        'Un plantel cerrado o archivado no acepta modificaciones.',
+      );
     }
     return membership.release(at: at);
   }

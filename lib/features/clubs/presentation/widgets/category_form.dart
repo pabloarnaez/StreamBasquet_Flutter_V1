@@ -26,7 +26,9 @@ class CategoryFormState extends State<CategoryForm> {
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.initialCategory?.name);
-    _genderController = TextEditingController(text: widget.initialCategory?.gender);
+    _genderController = TextEditingController(
+      text: widget.initialCategory?.gender,
+    );
     _ageMinController = TextEditingController(
       text: widget.initialCategory?.ageMin?.toString(),
     );
@@ -51,10 +53,15 @@ class CategoryFormState extends State<CategoryForm> {
   Category? save(String clubId) {
     if (!_formKey.currentState!.validate()) return null;
     return Category(
-      id: widget.initialCategory?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
+      id:
+          widget.initialCategory?.id ??
+          DateTime.now().millisecondsSinceEpoch.toString(),
       clubId: clubId,
       name: _nameController.text.trim(),
-      gender: _genderController.text.trim().isEmpty ? null : _genderController.text.trim(),
+      gender:
+          _genderController.text.trim().isEmpty
+              ? null
+              : _genderController.text.trim(),
       ageMin: int.tryParse(_ageMinController.text.trim()),
       ageMax: int.tryParse(_ageMaxController.text.trim()),
       displayOrder: int.tryParse(_displayOrderController.text.trim()),
@@ -79,7 +86,8 @@ class CategoryFormState extends State<CategoryForm> {
                   label: 'Nombre de la categoría',
                   hintText: 'Ej: Primera División',
                   validator: (v) {
-                    if (v == null || v.trim().isEmpty) return 'El nombre es obligatorio';
+                    if (v == null || v.trim().isEmpty)
+                      return 'El nombre es obligatorio';
                     if (v.trim().length < 2) return 'Mínimo 2 caracteres';
                     return null;
                   },

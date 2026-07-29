@@ -34,9 +34,16 @@ class SeasonListPage extends ConsumerWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.calendar_month, size: 64, color: Theme.of(context).disabledColor),
+                  Icon(
+                    Icons.calendar_month,
+                    size: 64,
+                    color: Theme.of(context).disabledColor,
+                  ),
                   const SizedBox(height: AppSpacing.md),
-                  Text('No hay temporadas', style: Theme.of(context).textTheme.titleMedium),
+                  Text(
+                    'No hay temporadas',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                   const SizedBox(height: AppSpacing.md),
                   FilledButton.icon(
                     onPressed: () => context.push('/temporadas/nueva'),
@@ -62,10 +69,14 @@ class SeasonListPage extends ConsumerWidget {
                       onTap: () => context.push('/temporadas/${season.id}'),
                       child: ListTile(
                         leading: CircleAvatar(
-                          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                          backgroundColor:
+                              Theme.of(context).colorScheme.primaryContainer,
                           child: Icon(
                             _statusIcon(season.status.name),
-                            color: Theme.of(context).colorScheme.onPrimaryContainer,
+                            color:
+                                Theme.of(
+                                  context,
+                                ).colorScheme.onPrimaryContainer,
                           ),
                         ),
                         title: Text(season.name),
@@ -77,7 +88,9 @@ class SeasonListPage extends ConsumerWidget {
                             season.status.displayName,
                             style: const TextStyle(fontSize: 12),
                           ),
-                          backgroundColor: _statusColor(season.status.name).withOpacity(0.15),
+                          backgroundColor: _statusColor(
+                            season.status.name,
+                          ).withOpacity(0.15),
                         ),
                       ),
                     ),

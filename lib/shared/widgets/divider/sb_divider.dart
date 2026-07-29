@@ -7,13 +7,22 @@ class SBDivider extends StatelessWidget {
   final double indent;
   final double endIndent;
 
-  const SBDivider({super.key, this.thickness = 1, this.indent = 0, this.endIndent = 0});
+  const SBDivider({
+    super.key,
+    this.thickness = 1,
+    this.indent = 0,
+    this.endIndent = 0,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      child: Divider(thickness: thickness, indent: indent, endIndent: endIndent),
+      child: Divider(
+        thickness: thickness,
+        indent: indent,
+        endIndent: endIndent,
+      ),
     );
   }
 }

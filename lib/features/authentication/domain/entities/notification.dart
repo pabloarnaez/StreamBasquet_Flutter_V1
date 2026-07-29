@@ -33,7 +33,10 @@ class Notification extends Equatable {
       title: json['title']?.toString() ?? '',
       message: json['message']?.toString() ?? '',
       isRead: json['isRead'] == true,
-      createdAt: json['createdAt'] != null ? DateTime.tryParse(json['createdAt'].toString()) : null,
+      createdAt:
+          json['createdAt'] != null
+              ? DateTime.tryParse(json['createdAt'].toString())
+              : null,
     );
   }
 

@@ -18,14 +18,18 @@ class LoggerInterceptor extends Interceptor {
 
   @override
   void onResponse(Response response, ResponseInterceptorHandler handler) {
-    _logger.i('← ${response.statusCode} ${response.requestOptions.method} ${response.requestOptions.uri}');
+    _logger.i(
+      '← ${response.statusCode} ${response.requestOptions.method} ${response.requestOptions.uri}',
+    );
     _logger.d('Response data: ${response.data}');
     super.onResponse(response, handler);
   }
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
-    _logger.w('⚠ ${err.response?.statusCode} ${err.requestOptions.method} ${err.requestOptions.uri}');
+    _logger.w(
+      '⚠ ${err.response?.statusCode} ${err.requestOptions.method} ${err.requestOptions.uri}',
+    );
     _logger.w(err.message ?? 'Unexpected error');
     super.onError(err, handler);
   }

@@ -77,15 +77,16 @@ class AppShell extends StatelessWidget {
         elevation: 3,
         height: 72,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-        destinations: _destinations
-            .map(
-              (d) => NavigationDestination(
-                icon: Icon(d.icon),
-                selectedIcon: Icon(d.activeIcon, color: AppColors.primary),
-                label: d.label,
-              ),
-            )
-            .toList(),
+        destinations:
+            _destinations
+                .map(
+                  (d) => NavigationDestination(
+                    icon: Icon(d.icon),
+                    selectedIcon: Icon(d.activeIcon, color: AppColors.primary),
+                    label: d.label,
+                  ),
+                )
+                .toList(),
       ),
     );
   }

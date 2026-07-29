@@ -40,7 +40,10 @@ class Match extends Equatable {
       id: json['id']?.toString() ?? '',
       homeTeamId: json['homeTeamId']?.toString() ?? '',
       awayTeamId: json['awayTeamId']?.toString() ?? '',
-      startTime: json['startTime'] != null ? DateTime.tryParse(json['startTime'].toString()) : null,
+      startTime:
+          json['startTime'] != null
+              ? DateTime.tryParse(json['startTime'].toString())
+              : null,
       status: json['status']?.toString(),
       venueId: json['venueId']?.toString(),
       tournamentId: json['tournamentId']?.toString(),
@@ -61,5 +64,13 @@ class Match extends Equatable {
   }
 
   @override
-  List<Object?> get props => [id, homeTeamId, awayTeamId, startTime, status, venueId, tournamentId];
+  List<Object?> get props => [
+    id,
+    homeTeamId,
+    awayTeamId,
+    startTime,
+    status,
+    venueId,
+    tournamentId,
+  ];
 }

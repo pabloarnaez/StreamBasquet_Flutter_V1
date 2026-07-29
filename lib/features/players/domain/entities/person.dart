@@ -30,7 +30,10 @@ class Person extends Equatable {
       id: json['id']?.toString() ?? '',
       firstName: json['firstName']?.toString() ?? '',
       lastName: json['lastName']?.toString() ?? '',
-      birthDate: json['birthDate'] != null ? DateTime.tryParse(json['birthDate'].toString()) : null,
+      birthDate:
+          json['birthDate'] != null
+              ? DateTime.tryParse(json['birthDate'].toString())
+              : null,
       document: json['document']?.toString(),
       nationality: json['nationality']?.toString(),
       gender: json['gender']?.toString(),
@@ -78,5 +81,15 @@ class Person extends Equatable {
   }
 
   @override
-  List<Object?> get props => [id, firstName, lastName, birthDate, document, nationality, gender, photoUrl, isActive];
+  List<Object?> get props => [
+    id,
+    firstName,
+    lastName,
+    birthDate,
+    document,
+    nationality,
+    gender,
+    photoUrl,
+    isActive,
+  ];
 }

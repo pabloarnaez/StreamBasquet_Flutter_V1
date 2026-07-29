@@ -15,10 +15,7 @@ void main() {
         endDate: DateTime(2026, 1, 1),
       );
 
-      expect(
-        () => RosterRules.validateSeason(season),
-        throwsArgumentError,
-      );
+      expect(() => RosterRules.validateSeason(season), throwsArgumentError);
     });
   });
 
@@ -61,27 +58,29 @@ void main() {
       );
     });
 
-    test('la baja lógica conserva el registro y completa su historial', () async {
+    test(
+      'la baja lógica conserva el registro y completa su historial',
+      () async {
       final dataSource = RosterMembershipMemoryDataSource();
       final membership = _membership(
         id: 'membership-logical-delete',
         playerId: 'player-logical-delete',
+        shirtNumber: 99,
       );
       await dataSource.create(membership);
 
-      await dataSource.delete(membership.id);
+        await dataSource.delete(membership.id);
 
-      final stored = await dataSource.getById(membership.id);
-      expect(stored, isNotNull);
-      expect(stored!.isActive, isFalse);
-      expect(stored.leftAt, isNotNull);
-      expect(stored.isCurrent, isFalse);
-    });
+        final stored = await dataSource.getById(membership.id);
+        expect(stored, isNotNull);
+        expect(stored!.isActive, isFalse);
+        expect(stored.leftAt, isNotNull);
+        expect(stored.isCurrent, isFalse);
+      },
+    );
 
     test('rechaza una baja anterior a la fecha de alta', () {
-      final membership = _membership().copyWith(
-        leftAt: DateTime(2026, 2, 1),
-      );
+      final membership = _membership().copyWith(leftAt: DateTime(2026, 2, 1));
 
       expect(membership.validate, throwsArgumentError);
     });
@@ -91,10 +90,7 @@ void main() {
         () => RosterRules.validateMembershipMutation(
           candidate: _membership(),
           roster: _roster(),
-          season: _season(
-            status: SeasonStatus.completed,
-            isActive: false,
-          ),
+          season: _season(status: SeasonStatus.completed, isActive: false),
           memberships: const [],
         ),
         throwsStateError,

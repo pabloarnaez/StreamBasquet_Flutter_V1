@@ -34,12 +34,7 @@ class Competition extends Equatable {
 
   /// Convierte la entidad a un mapa JSON.
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'name': name,
-      'tournamentId': tournamentId,
-      'type': type,
-    };
+    return {'id': id, 'name': name, 'tournamentId': tournamentId, 'type': type};
   }
 
   @override

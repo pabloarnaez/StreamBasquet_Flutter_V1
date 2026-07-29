@@ -64,13 +64,14 @@ class RosterListPage extends ConsumerWidget {
             child: ListView.separated(
               padding: const EdgeInsets.all(AppSpacing.md),
               itemCount: rosters.length,
-              separatorBuilder: (_, __) =>
-                  const SizedBox(height: AppSpacing.sm),
+              separatorBuilder:
+                  (_, __) => const SizedBox(height: AppSpacing.sm),
               itemBuilder: (context, index) {
                 final roster = rosters[index];
-                final season = seasons
-                    .where((item) => item.id == roster.seasonId)
-                    .firstOrNull;
+                final season =
+                    seasons
+                        .where((item) => item.id == roster.seasonId)
+                        .firstOrNull;
                 return SBCard(
                   child: InkWell(
                     onTap: () => context.push('$_basePath/${roster.id}'),

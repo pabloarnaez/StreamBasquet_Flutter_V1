@@ -21,7 +21,8 @@ class InicioPage extends ConsumerWidget {
     final playersAsync = ref.watch(playersProvider);
     final matchesAsync = ref.watch(matchesProvider);
 
-    final isLoading = clubsAsync.isLoading ||
+    final isLoading =
+        clubsAsync.isLoading ||
         teamsAsync.isLoading ||
         playersAsync.isLoading ||
         matchesAsync.isLoading;
@@ -33,96 +34,97 @@ class InicioPage extends ConsumerWidget {
 
     return SBScaffold(
       appBar: const SBAppBar(title: Text('Stream Básquet')),
-      body: isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              children: [
-                Text(
-                  'Bienvenido',
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                Text(
-                  'Resumen',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _SummaryCard(
-                        icon: Icons.groups,
-                        label: 'Clubes',
-                        count: clubs.length,
-                        color: Colors.blue,
-                      ),
+      body:
+          isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : ListView(
+                children: [
+                  Text(
+                    'Bienvenido',
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
                     ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: _SummaryCard(
-                        icon: Icons.people_alt,
-                        label: 'Equipos',
-                        count: teams.length,
-                        color: Colors.green,
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  Text(
+                    'Resumen',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _SummaryCard(
+                          icon: Icons.groups,
+                          label: 'Clubes',
+                          count: clubs.length,
+                          color: Colors.blue,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _SummaryCard(
-                        icon: Icons.people,
-                        label: 'Jugadores',
-                        count: players.length,
-                        color: Colors.orange,
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: _SummaryCard(
+                          icon: Icons.people_alt,
+                          label: 'Equipos',
+                          count: teams.length,
+                          color: Colors.green,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: _SummaryCard(
-                        icon: Icons.event,
-                        label: 'Partidos',
-                        count: matches.length,
-                        color: Colors.purple,
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _SummaryCard(
+                          icon: Icons.people,
+                          label: 'Jugadores',
+                          count: players.length,
+                          color: Colors.orange,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                Text(
-                  'Acceso Rápido',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                _QuickAccessButton(
-                  icon: Icons.groups,
-                  label: 'Ir a Clubes',
-                  onTap: () => context.go(AppRoutes.clubes),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                _QuickAccessButton(
-                  icon: Icons.people_alt,
-                  label: 'Ir a Equipos',
-                  onTap: () => context.go(AppRoutes.equipos),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                _QuickAccessButton(
-                  icon: Icons.people,
-                  label: 'Ir a Jugadores',
-                  onTap: () => context.go(AppRoutes.players),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                _QuickAccessButton(
-                  icon: Icons.event,
-                  label: 'Ir a Partidos',
-                  onTap: () => context.go(AppRoutes.partidos),
-                ),
-              ],
-            ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: _SummaryCard(
+                          icon: Icons.event,
+                          label: 'Partidos',
+                          count: matches.length,
+                          color: Colors.purple,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  Text(
+                    'Acceso Rápido',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  _QuickAccessButton(
+                    icon: Icons.groups,
+                    label: 'Ir a Clubes',
+                    onTap: () => context.go(AppRoutes.clubes),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  _QuickAccessButton(
+                    icon: Icons.people_alt,
+                    label: 'Ir a Equipos',
+                    onTap: () => context.go(AppRoutes.equipos),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  _QuickAccessButton(
+                    icon: Icons.people,
+                    label: 'Ir a Jugadores',
+                    onTap: () => context.go(AppRoutes.players),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  _QuickAccessButton(
+                    icon: Icons.event,
+                    label: 'Ir a Partidos',
+                    onTap: () => context.go(AppRoutes.partidos),
+                  ),
+                ],
+              ),
     );
   }
 }
@@ -150,14 +152,11 @@ class _SummaryCard extends StatelessWidget {
           Text(
             count.toString(),
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: color,
-                ),
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
           ),
-          Text(
-            label,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
+          Text(label, style: Theme.of(context).textTheme.bodySmall),
         ],
       ),
     );

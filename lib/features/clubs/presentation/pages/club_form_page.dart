@@ -52,9 +52,9 @@ class _ClubFormPageState extends ConsumerState<ClubFormPage> {
     } catch (e) {
       setState(() => _saving = false);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error al guardar: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error al guardar: $e')));
       }
     }
   }
@@ -72,54 +72,55 @@ class _ClubFormPageState extends ConsumerState<ClubFormPage> {
           onPressed: () => context.pop(),
         ),
       ),
-      body: isLoadingEdit
-          ? const SBLoading()
-          : isEdit && _loadedClub == null
+      body:
+          isLoadingEdit
+              ? const SBLoading()
+              : isEdit && _loadedClub == null
               ? const SBEmptyState(
-                  icon: Icons.error_outline,
-                  message: 'Club no encontrado',
-                )
+                icon: Icons.error_outline,
+                message: 'Club no encontrado',
+              )
               : Column(
-                  children: [
-                    Expanded(
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                        child: ClubForm(
-                          key: _formKey,
-                          initialClub: _loadedClub,
-                        ),
-                      ),
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                      child: ClubForm(key: _formKey, initialClub: _loadedClub),
                     ),
-                    SafeArea(
-                      child: Padding(
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: OutlinedButton(
-                                onPressed: _saving ? null : () => context.pop(),
-                                child: const Text('Cancelar'),
-                              ),
+                  ),
+                  SafeArea(
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: _saving ? null : () => context.pop(),
+                              child: const Text('Cancelar'),
                             ),
-                            const SizedBox(width: AppSpacing.md),
-                            Expanded(
-                              child: FilledButton(
-                                onPressed: _saving ? null : _save,
-                                child: _saving
-                                    ? const SizedBox(
+                          ),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: FilledButton(
+                              onPressed: _saving ? null : _save,
+                              child:
+                                  _saving
+                                      ? const SizedBox(
                                         width: 20,
                                         height: 20,
-                                        child: CircularProgressIndicator(strokeWidth: 2),
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
                                       )
-                                    : const Text('Guardar'),
-                              ),
+                                      : const Text('Guardar'),
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
+              ),
     );
   }
 }

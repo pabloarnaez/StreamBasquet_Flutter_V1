@@ -34,18 +34,19 @@ class SBConfirmDialog extends StatelessWidget {
   }) {
     return showDialog<bool>(
       context: context,
-      builder: (ctx) => SBConfirmDialog(
-        title: title,
-        message: message,
-        confirmLabel: confirmLabel,
-        cancelLabel: cancelLabel,
-        icon: icon,
-        confirmColor: confirmColor,
-        onConfirm: () {
-          Navigator.of(ctx).pop();
-          onConfirm();
-        },
-      ),
+      builder:
+          (ctx) => SBConfirmDialog(
+            title: title,
+            message: message,
+            confirmLabel: confirmLabel,
+            cancelLabel: cancelLabel,
+            icon: icon,
+            confirmColor: confirmColor,
+            onConfirm: () {
+              Navigator.of(ctx).pop();
+              onConfirm();
+            },
+          ),
     );
   }
 
@@ -54,7 +55,10 @@ class SBConfirmDialog extends StatelessWidget {
     return AlertDialog(
       title: Row(
         children: [
-          Icon(icon, color: confirmColor ?? Theme.of(context).colorScheme.error),
+          Icon(
+            icon,
+            color: confirmColor ?? Theme.of(context).colorScheme.error,
+          ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(child: Text(title)),
         ],
@@ -67,9 +71,10 @@ class SBConfirmDialog extends StatelessWidget {
         ),
         FilledButton(
           onPressed: onConfirm,
-          style: confirmColor != null
-              ? FilledButton.styleFrom(backgroundColor: confirmColor)
-              : null,
+          style:
+              confirmColor != null
+                  ? FilledButton.styleFrom(backgroundColor: confirmColor)
+                  : null,
           child: Text(confirmLabel),
         ),
       ],

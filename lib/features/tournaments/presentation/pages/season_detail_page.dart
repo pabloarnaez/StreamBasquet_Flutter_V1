@@ -125,7 +125,8 @@ class SeasonDetailPage extends ConsumerWidget {
                           ),
                         ),
                       ),
-                    ],
+                    ),
+                  ],
                   );
                 },
               ),

@@ -38,7 +38,10 @@ class User extends Equatable {
       displayName: json['displayName']?.toString(),
       avatarUrl: json['avatarUrl']?.toString(),
       roleId: json['roleId']?.toString(),
-      createdAt: json['createdAt'] != null ? DateTime.tryParse(json['createdAt'].toString()) : null,
+      createdAt:
+          json['createdAt'] != null
+              ? DateTime.tryParse(json['createdAt'].toString())
+              : null,
     );
   }
 
@@ -55,5 +58,12 @@ class User extends Equatable {
   }
 
   @override
-  List<Object?> get props => [id, email, displayName, avatarUrl, roleId, createdAt];
+  List<Object?> get props => [
+    id,
+    email,
+    displayName,
+    avatarUrl,
+    roleId,
+    createdAt,
+  ];
 }

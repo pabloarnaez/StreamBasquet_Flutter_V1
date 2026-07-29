@@ -3,7 +3,7 @@ import 'package:equatable/equatable.dart';
 import '../enums/season_status.dart';
 
 class Season extends Equatable {
-  const Season({
+  Season({
     required this.id,
     required this.name,
     required this.startDate,
@@ -12,8 +12,8 @@ class Season extends Equatable {
     this.isActive = true,
     DateTime? createdAt,
     DateTime? updatedAt,
-  })  : createdAt = createdAt ?? DateTime.now(),
-        updatedAt = updatedAt ?? DateTime.now();
+  }) : createdAt = createdAt ?? DateTime.now(),
+       updatedAt = updatedAt ?? DateTime.now();
 
   final String id;
   final String name;
@@ -27,11 +27,15 @@ class Season extends Equatable {
   bool get hasValidDateRange => startDate.isBefore(endDate);
 
   bool get acceptsNewMemberships =>
-      isActive && status != SeasonStatus.completed && status != SeasonStatus.archived;
+      isActive &&
+      status != SeasonStatus.completed &&
+      status != SeasonStatus.archived;
 
   void validate() {
     if (!hasValidDateRange) {
-      throw ArgumentError('La fecha de inicio debe ser anterior a la fecha de fin.');
+      throw ArgumentError(
+        'La fecha de inicio debe ser anterior a la fecha de fin.',
+      );
     }
   }
 
@@ -39,12 +43,20 @@ class Season extends Equatable {
     return Season(
       id: json['id']?.toString() ?? '',
       name: json['name']?.toString() ?? '',
-      startDate: DateTime.tryParse(json['startDate']?.toString() ?? '') ?? DateTime.now(),
-      endDate: DateTime.tryParse(json['endDate']?.toString() ?? '') ?? DateTime.now(),
+      startDate:
+          DateTime.tryParse(json['startDate']?.toString() ?? '') ??
+          DateTime.now(),
+      endDate:
+          DateTime.tryParse(json['endDate']?.toString() ?? '') ??
+          DateTime.now(),
       status: SeasonStatus.fromString(json['status']?.toString()),
       isActive: json['isActive'] as bool? ?? true,
-      createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '') ?? DateTime.now(),
-      updatedAt: DateTime.tryParse(json['updatedAt']?.toString() ?? '') ?? DateTime.now(),
+      createdAt:
+          DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
+          DateTime.now(),
+      updatedAt:
+          DateTime.tryParse(json['updatedAt']?.toString() ?? '') ??
+          DateTime.now(),
     );
   }
 
@@ -84,5 +96,14 @@ class Season extends Equatable {
   }
 
   @override
-  List<Object?> get props => [id, name, startDate, endDate, status, isActive, createdAt, updatedAt];
+  List<Object?> get props => [
+    id,
+    name,
+    startDate,
+    endDate,
+    status,
+    isActive,
+    createdAt,
+    updatedAt,
+  ];
 }

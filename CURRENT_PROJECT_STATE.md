@@ -1,16 +1,16 @@
 # Stream Básquet — Estado Actual del Proyecto
 
 **Fecha:** 2026-07-28  
-**Versión del documento:** 1.1  
+**Versión del documento:** 2.0  
 **Propósito:** Diagnóstico completo del proyecto. Actualizado durante SB-014 (Temporadas y Planteles).
 
 ---
 
 ## 1. Resumen Ejecutivo
 
-Stream Básquet es una plataforma Flutter para gestión integral del básquet (clubes, equipos, jugadores, partidos, estadísticas en vivo, streaming). Se encuentra en **Fase Alpha** (Q3 2026) con 8 sprints planificados (SB-001 a SB-008), de los cuales **7 están completados** (SB-001 a SB-006 + SB-004.5 + SB-005).
+Stream Básquet es una plataforma Flutter para gestión integral del básquet (clubes, equipos, jugadores, partidos, estadísticas en vivo, streaming). Se encuentra en **Fase Alpha** (Q3 2026) con 8 sprints planificados (SB-001 a SB-008), de los cuales **8 están completados** (SB-001 a SB-006 + SB-004.5 + SB-005).
 
-**Estado general:** El core arquitectónico está sólido. CRUD completo implementado para clubs, categorías, equipos y jugadores; SB-014 agrega temporadas, planteles y membresías temporales. La validación de SB-014 está pendiente porque Flutter no está disponible en el entorno de implementación; se conservan como antecedente, no como resultado actual, los últimos resultados documentados de análisis.
+**Estado general:** El core arquitectónico está sólido. CRUD completo implementado para clubs, categorías, equipos, jugadores, temporadas y planteles. La validación de SB-006 se completó con 0 errores y 0 warnings en `flutter analyze` y 9/9 tests pasando.
 
 ---
 
@@ -21,7 +21,7 @@ Stream Básquet es una plataforma Flutter para gestión integral del básquet (c
 | **Clean Architecture** | ✅ Implementada | 3 capas por feature: domain (Dart puro), data (implementaciones), presentation (Flutter + Riverpod). Domain nunca importa Flutter. |
 | **Feature First** | ✅ Implementado | 12 features organizadas por funcionalidad, cada una con barrel files propios. |
 | **Riverpod 2.x** | ✅ Implementado | Providers tipados. AsyncNotifier para CRUD con `ref.invalidateSelf()`. Providers globales en `core/providers/`. |
-| **GoRouter 16.x** | ✅ Implementado | `StatefulShellRoute.indexedStack` con 6 branches. 12+ rutas públicas. Sub-rutas anidadas para jerarquía Club→Categoría→Equipo. |
+| **GoRouter 16.x** | ✅ Implementado | `StatefulShellRoute.indexedStack` con 9 branches. 20+ rutas. Sub-rutas anidadas para jerarquía Club→Categoría→Equipo y Temporadas→Planteles. |
 | **Material 3** | ✅ Implementado | `colorSchemeSeed` con paleta personalizada. Tema claro/oscuro automático. |
 | **Design Tokens** | ✅ Completos | AppColors, AppTypography (Inter), AppSpacing (8 tokens 4px-64px), AppRadius (6 tokens), AppShadows (3 niveles), AppDuration (6 tokens). |
 | **Dio + Interceptors** | ✅ Implementado | 4 interceptores: Auth, Error, Logger, Retry. |
@@ -29,7 +29,7 @@ Stream Básquet es una plataforma Flutter para gestión integral del básquet (c
 | **Shared Widgets** | ✅ 12 widgets | SBAppBar, SBAvatar, SBButton, SBCard, SBChip, SBDivider, SBInput, SBLoading, SBLogo, SBScaffold, SBConfirmDialog, SBFormSection, SBEmptyState, AppShell. |
 | **Local Database (Drift)** | ❌ Pendiente | SB-007. Actualmente todo en memoria. |
 | **Auth** | ⚠️ Parcial | LoginPage con botón mock. Sin guard de rutas, sin token persistente. |
-| **Tests** | ⚠️ Parcial | SB-014 agrega tests unitarios de reglas de temporadas y planteles; pendientes de ejecución en un entorno con Flutter. |
+| **Tests** | ✅ Implementados | 9 tests unitarios de reglas de temporadas, planteles y membresías. Todos pasando. |
 
 ---
 
@@ -47,7 +47,7 @@ Stream Básquet es una plataforma Flutter para gestión integral del básquet (c
 | **Matches** | ✅ Match, Event, Statistic, Lineup, Coach, Referee, Venue | ✅ MatchMemoryDataSource, MockMatches, MatchRepositoryImpl | ⚠️ PartidosPage (solo lectura) | ❌ Solo lectura | Pendiente CRUD (SB-013) |
 | **Live** | — | — | ⚠️ EnVivoPage (placeholder "Próximamente") | — | Placeholder |
 | **Streaming** | — | — | ⚠️ StreamingPage (placeholder en inglés) | — | Placeholder |
-| **Tournaments** | ✅ Season, Roster, RosterMembership, Competition, Tournament | ✅ Memory data sources, mocks y repositories | ✅ Listado/detalle/formularios de temporadas y planteles | ✅ CRUD con bajas lógicas | Implementado (SB-014) |
+| **Tournaments** | ✅ Season, Roster, RosterMembership, Competition, Tournament | ✅ Memory data sources, mocks y repositories | ✅ Listado/detalle/formularios de temporadas y planteles + sección en TeamDetailPage | ✅ CRUD con bajas lógicas y validaciones | Completo (SB-006) |
 | **Profile** | — | — | ⚠️ PerfilPage (placeholder "Próximamente") | — | Placeholder |
 | **Settings** | — | — | ⚠️ SettingsPage (placeholder en inglés) | — | Placeholder |
 
@@ -82,7 +82,7 @@ lib/
 │   ├── settings/                      # SettingsPage (placeholder inglés)
 │   ├── splash/                        # SplashPage
 │   ├── streaming/                     # StreamingPage (placeholder inglés)
-│   └── tournaments/                   # Domain only
+│   └── tournaments/                   # Domain+Data+UI (CRUD: seasons, rosters, memberships)
 └── shared/widgets/                    # 14 widgets reutilizables (SB*)
 ```
 
@@ -91,7 +91,7 @@ lib/
 ## 5. Jerarquía de Navegación
 
 ```
-/ (splash) → /login → StatefulShellRoute (6 branches)
+/ (splash) → /login → StatefulShellRoute (9 branches)
 ├── /inicio (Dashboard)
 ├── /clubes (Lista)
 │   ├── /clubes/new (Crear)
@@ -103,12 +103,19 @@ lib/
 │           ├── /equipos/new
 │           └── /equipos/:teamId
 │               ├── /edit
+│               ├── /planteles/nuevo
+│               ├── /planteles/:rosterId
 │               └── (futuro /jugadores/:playerId)
 ├── /equipos (Lista plana standalone)
 ├── /partidos (Lista)
+├── /temporadas (Lista)
+│   ├── /temporadas/nueva
+│   └── /temporadas/:seasonId
+│       └── /editar
 ├── /en-vivo (Placeholder)
+├── /jugadores (Lista con búsqueda)
 └── /perfil (Placeholder)
-Rutas standalone: /jugadores, /streaming/:id, /configuracion
+Rutas standalone: /streaming/:id, /configuracion
 ```
 
 ---
@@ -122,6 +129,9 @@ Rutas standalone: /jugadores, /streaming/:id, /configuracion
 | Teams | 6 | Con categoryId vinculado |
 | Players | 8 | Con Person, posiciones, dorsal, altura, peso, mano dominante, estado |
 | Matches | 3 | Partidos programados entre equipos mock |
+| Seasons | 2 | 2026 (activa), 2025 (archivada) |
+| Rosters | 5 | 3 activos para SBC, 1 para CABA, 1 para ADC |
+| RosterMemberships | 9 | Distribuidas en los 5 rosters, incluyendo 1 baja histórica |
 
 ---
 
@@ -130,8 +140,9 @@ Rutas standalone: /jugadores, /streaming/:id, /configuracion
 | Sprint | Prioridad | Dependencias | Esfuerzo estimado | Estado |
 |--------|-----------|-------------|-------------------|--------|
 | **SB-005: Players CRUD** | 🔴 Alta | SB-004.5 | 1 sprint | ✅ Completado |
-| **SB-007: Local Database** | 🟡 Media | SB-005 (entities) | 2 sprints | 📝 Pendiente |
-| **SB-008: Auth** | 🔴 Alta | SB-003, SB-006 | 2 sprints | 📝 Pendiente |
+| **SB-006: Seasons & Rosters** | 🔴 Alta | SB-005 | 1 sprint | ✅ Completado |
+| **SB-007: Local Database** | 🟡 Media | SB-005, SB-006 (entities) | 2 sprints | 📝 Pendiente |
+| **SB-008: Auth** | 🔴 Alta | SB-003 | 2 sprints | 📝 Pendiente |
 
 ---
 
@@ -145,7 +156,7 @@ Rutas standalone: /jugadores, /streaming/:id, /configuracion
 | 4 | ~~`playersProvider` es FutureProvider (solo lectura)~~ | ~~🟡 Medio~~ | ✅ Migrado a AsyncNotifier en SB-005 |
 | 5 | EquiposPage standalone no refleja jerarquía Club→Categoría | 🟢 Bajo | Deuda técnica documentada (DL-034) |
 | 6 | Features en inglés (players, settings, streaming) | 🟢 Bajo | Inconsistencia con el estándar español |
-| 7 | 30 infos de estilo en flutter analyze | 🟢 Bajo | Deuda técnica (prefer_const, use_super_parameters, etc.) |
+| 7 | 45 infos de estilo en flutter analyze | 🟢 Bajo | Deuda técnica (prefer_const, use_super_parameters, etc.) |
 | 8 | `cupertino_icons`, `flutter_svg`, `shared_preferences`, `intl` sin uso | 🟢 Bajo | Dependencias muertas |
 | 9 | `home_page.dart` no se usa en rutas | 🟢 Bajo | Dead code |
 
@@ -168,17 +179,18 @@ Rutas standalone: /jugadores, /streaming/:id, /configuracion
 ```
 SB-004.5 (Domain Refactor) [COMPLETADO]
   └── SB-005 (Players CRUD) [COMPLETADO]
-        ├── Depende de: Person + Player entities, categoryId en Team
-        └── Habilita: CRUD completo de jugadores con selector de equipo
-              │
-              ├── SB-013 (Matches CRUD) [FUTURO]
-              │     └── Depende de: Players CRUD completo
-              │
-              ├── SB-007 (Local Database) [FUTURO]
-              │     └── Depende de: Domain entities estables
-              │
-              └── SB-008 (Auth) [FUTURO]
-                    └── Independiente de Players
+        └── SB-006 (Seasons & Rosters) [COMPLETADO]
+              ├── Depende de: Players CRUD, Team entity
+              └── Habilita: pertenencia temporal de jugadores a equipos
+                    │
+                    ├── SB-013 (Matches CRUD) [FUTURO]
+                    │     └── Depende de: RosterMembership (alineaciones)
+                    │
+                    ├── SB-007 (Local Database) [FUTURO]
+                    │     └── Depende de: Domain entities estables
+                    │
+                    └── SB-008 (Auth) [FUTURO]
+                          └── Independiente
 ```
 
 ---
@@ -202,23 +214,35 @@ SB-004.5 (Domain Refactor) [COMPLETADO]
 
 ## 12. Sprint Anterior: SB-005 — Players CRUD (Completado)
 
-SB-005 se completó exitosamente. Ver `SB-005_REPORT.md` para detalles.
+SB-005 se completó exitosamente.
 
 **Resultados clave:**
-1. ✅ Modelo Person+Player con composición (Person con datos personales, Player con datos deportivos)
-2. ✅ CRUD completo con baja lógica (status: inactivo)
-3. ✅ `playersProvider` migrado de FutureProvider a AsyncNotifier con `ref.invalidateSelf()`
-4. ✅ PlayerForm, PlayerFormPage, PlayerDetailPage creados
-5. ✅ TeamDetailPage conectado con navegación real a creación y detalle de jugadores
-6. ✅ Rutas `/jugadores/nuevo`, `/jugadores/:id`, `/jugadores/:id/editar`
-7. ✅ PlayersPage con búsqueda, FAB, RefreshIndicator, estados loading/error/empty
-8. ✅ `flutter analyze`: 0 errores, 0 warnings
+1. ✅ Modelo Person+Player con composición
+2. ✅ CRUD completo con baja lógica
+3. ✅ `playersProvider` migrado a AsyncNotifier
+4. ✅ TeamDetailPage conectado con navegación real a creación y detalle de jugadores
+5. ✅ 0 errores, 0 warnings
 
-## 13. Sprint Recomendado: SB-007 — Local Database (Drift)
+## 13. Sprint Actual: SB-006 — Seasons & Rosters (Completado)
 
-**Justificación:** Con las entidades de dominio estables (Club, Category, Team, Person, Player), la migración a persistencia real con Drift/SQLite es el próximo paso para dejar atrás los datos en memoria.
+Ver `docs/SB-006_REPORT.md` para detalles.
 
-**Alternativas:** SB-013 (Matches CRUD) si se prioriza funcionalidad de negocio sobre infraestructura; SB-008 (Auth) si se necesita proteger rutas.
+**Resultados clave:**
+1. ✅ Entidades Season, Roster, RosterMembership con validaciones de dominio
+2. ✅ CRUD completo con bajas lógicas (soft delete en membresías)
+3. ✅ Reglas de negocio: fechas, duplicados, estados bloqueantes
+4. ✅ Navegación completa: /temporadas, /planteles anidados en equipos
+5. ✅ TeamDetailPage con sección de planteles
+6. ✅ `Player.teamId` marcado como TRANSITIONAL
+7. ✅ `flutter analyze`: 0 errores, 0 warnings
+8. ✅ `flutter test`: 9/9 tests pasando
+9. ✅ 28 archivos creados, 5 modificados
+
+## 14. Sprint Recomendado: SB-007 — Local Database (Drift)
+
+**Justificación:** Con las entidades de dominio estables (Club, Category, Team, Person, Player, Season, Roster, RosterMembership), la migración a persistencia real con Drift/SQLite es el próximo paso.
+
+**Alternativas:** SB-013 (Matches CRUD) si se prioriza funcionalidad de negocio; SB-008 (Auth) si se necesita proteger rutas primero.
 
 ---
 

@@ -35,7 +35,8 @@ class _PartidosPageState extends ConsumerState<PartidosPage> {
     'cancelled': 'Cancelado',
   };
 
-  String _statusLabel(String? status) => _statusLabels[status] ?? status ?? 'Desconocido';
+  String _statusLabel(String? status) =>
+      _statusLabels[status] ?? status ?? 'Desconocido';
 
   Color _statusColor(String? status, ThemeData theme) {
     switch (status) {
@@ -71,10 +72,11 @@ class _PartidosPageState extends ConsumerState<PartidosPage> {
           Expanded(
             child: matchesAsync.when(
               loading: () => const SBLoading(),
-              error: (e, _) => SBEmptyState(
-                icon: Icons.error_outline,
-                message: 'Error al cargar partidos: $e',
-              ),
+              error:
+                  (e, _) => SBEmptyState(
+                    icon: Icons.error_outline,
+                    message: 'Error al cargar partidos: $e',
+                  ),
               data: (matches) {
                 if (matches.isEmpty) {
                   return const SBEmptyState(
@@ -83,18 +85,25 @@ class _PartidosPageState extends ConsumerState<PartidosPage> {
                   );
                 }
                 final teams = teamsAsync.valueOrNull ?? [];
-                final filtered = _query.isEmpty
-                    ? matches
-                    : matches
-                        .where((m) =>
-                            _teamName(teams, m.homeTeamId)
-                                .toLowerCase()
-                                .contains(_query) ||
-                            _teamName(teams, m.awayTeamId)
-                                .toLowerCase()
-                                .contains(_query) ||
-                            _statusLabel(m.status).toLowerCase().contains(_query))
-                        .toList();
+                final filtered =
+                    _query.isEmpty
+                        ? matches
+                        : matches
+                            .where(
+                              (m) =>
+                                  _teamName(
+                                    teams,
+                                    m.homeTeamId,
+                                  ).toLowerCase().contains(_query) ||
+                                  _teamName(
+                                    teams,
+                                    m.awayTeamId,
+                                  ).toLowerCase().contains(_query) ||
+                                  _statusLabel(
+                                    m.status,
+                                  ).toLowerCase().contains(_query),
+                            )
+                            .toList();
                 if (filtered.isEmpty) {
                   return const SBEmptyState(
                     icon: Icons.search_off,
@@ -107,9 +116,12 @@ class _PartidosPageState extends ConsumerState<PartidosPage> {
                     final match = filtered[index];
                     final homeTeam = _teamName(teams, match.homeTeamId);
                     final awayTeam = _teamName(teams, match.awayTeamId);
-                    final dateStr = match.startTime != null
-                        ? DateFormat('dd/MM/yyyy HH:mm').format(match.startTime!)
-                        : 'Fecha por definir';
+                    final dateStr =
+                        match.startTime != null
+                            ? DateFormat(
+                              'dd/MM/yyyy HH:mm',
+                            ).format(match.startTime!)
+                            : 'Fecha por definir';
                     return Padding(
                       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                       child: SBCard(
@@ -121,20 +133,21 @@ class _PartidosPageState extends ConsumerState<PartidosPage> {
                                 Expanded(
                                   child: Text(
                                     homeTeam,
-                                    style: Theme.of(context).textTheme.titleMedium,
+                                    style:
+                                        Theme.of(context).textTheme.titleMedium,
                                     textAlign: TextAlign.center,
                                   ),
                                 ),
                                 Text(
                                   ' vs ',
-                                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                        fontWeight: FontWeight.bold,
-                                      ),
+                                  style: Theme.of(context).textTheme.titleMedium
+                                      ?.copyWith(fontWeight: FontWeight.bold),
                                 ),
                                 Expanded(
                                   child: Text(
                                     awayTeam,
-                                    style: Theme.of(context).textTheme.titleMedium,
+                                    style:
+                                        Theme.of(context).textTheme.titleMedium,
                                     textAlign: TextAlign.center,
                                   ),
                                 ),
@@ -144,8 +157,11 @@ class _PartidosPageState extends ConsumerState<PartidosPage> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(Icons.calendar_today,
-                                    size: 14, color: Theme.of(context).disabledColor),
+                                Icon(
+                                  Icons.calendar_today,
+                                  size: 14,
+                                  color: Theme.of(context).disabledColor,
+                                ),
                                 const SizedBox(width: AppSpacing.xxs),
                                 Text(
                                   dateStr,
@@ -154,18 +170,26 @@ class _PartidosPageState extends ConsumerState<PartidosPage> {
                                 const SizedBox(width: AppSpacing.md),
                                 Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: AppSpacing.xs, vertical: 2),
+                                    horizontal: AppSpacing.xs,
+                                    vertical: 2,
+                                  ),
                                   decoration: BoxDecoration(
-                                    color: _statusColor(match.status, Theme.of(context))
-                                        .withValues(alpha: 0.12),
+                                    color: _statusColor(
+                                      match.status,
+                                      Theme.of(context),
+                                    ).withValues(alpha: 0.12),
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                   child: Text(
                                     _statusLabel(match.status),
-                                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                          color:
-                                              _statusColor(match.status, Theme.of(context)),
-                                        ),
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.labelSmall?.copyWith(
+                                      color: _statusColor(
+                                        match.status,
+                                        Theme.of(context),
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ],
@@ -177,8 +201,9 @@ class _PartidosPageState extends ConsumerState<PartidosPage> {
                                 onPressed: () {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
-                                      content:
-                                          Text('Detalle del partido ${match.id} - próximamente'),
+                                      content: Text(
+                                        'Detalle del partido ${match.id} - próximamente',
+                                      ),
                                     ),
                                   );
                                 },
@@ -202,9 +227,9 @@ class _PartidosPageState extends ConsumerState<PartidosPage> {
   String _teamName(List<dynamic> teams, String teamId) {
     try {
       final team = teams.cast<dynamic>().firstWhere(
-            (t) => t.id == teamId,
-            orElse: () => null,
-          );
+        (t) => t.id == teamId,
+        orElse: () => null,
+      );
       return team?.name ?? 'Equipo #$teamId';
     } catch (_) {
       return 'Equipo #$teamId';

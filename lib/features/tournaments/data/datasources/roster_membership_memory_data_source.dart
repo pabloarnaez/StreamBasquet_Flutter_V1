@@ -8,7 +8,8 @@ class RosterMembershipMemoryDataSource {
     _memberships = List.from(mockRosterMemberships);
   }
 
-  Future<List<RosterMembership>> getAll() async => List.unmodifiable(_memberships);
+  Future<List<RosterMembership>> getAll() async =>
+      List.unmodifiable(_memberships);
 
   Future<List<RosterMembership>> getByRosterId(String rosterId) async {
     return _memberships.where((m) => m.rosterId == rosterId).toList();
@@ -20,8 +21,10 @@ class RosterMembershipMemoryDataSource {
 
   Future<List<RosterMembership>> getActiveByRosterId(String rosterId) async {
     return _memberships
-        .where((membership) =>
-            membership.rosterId == rosterId && membership.isCurrent)
+        .where(
+          (membership) =>
+              membership.rosterId == rosterId && membership.isCurrent,
+        )
         .toList();
   }
 

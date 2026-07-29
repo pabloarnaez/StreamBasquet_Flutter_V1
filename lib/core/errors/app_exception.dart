@@ -26,12 +26,7 @@ class AppException extends ApiException {
 /// Representa una falla de dominio o de infraestructura para el UI.
 class Failure implements Exception {
   /// Crea una falla con mensaje y contexto opcional.
-  const Failure(
-    this.message, {
-    this.code,
-    this.exception,
-    this.stackTrace,
-  });
+  const Failure(this.message, {this.code, this.exception, this.stackTrace});
 
   /// Mensaje legible para la capa de presentación.
   final String message;
@@ -94,25 +89,29 @@ class ErrorHandler {
 /// Excepciones de red específicas para el cliente HTTP.
 class NetworkException extends AppException {
   /// Crea una excepción de red.
-  NetworkException(String message, {super.statusCode, super.code}) : super(message);
+  NetworkException(String message, {super.statusCode, super.code})
+    : super(message);
 }
 
 /// Excepción cuando la solicitud no está autorizada.
 class UnauthorizedException extends AppException {
   /// Crea una excepción de autorización.
-  UnauthorizedException([String message = 'Unauthorized']) : super(message, statusCode: 401, code: 'unauthorized');
+  UnauthorizedException([String message = 'Unauthorized'])
+    : super(message, statusCode: 401, code: 'unauthorized');
 }
 
 /// Excepción cuando la solicitud supera el tiempo de espera.
 class TimeoutException extends AppException {
   /// Crea una excepción de timeout.
-  TimeoutException([String message = 'Request timeout']) : super(message, statusCode: 408, code: 'timeout');
+  TimeoutException([String message = 'Request timeout'])
+    : super(message, statusCode: 408, code: 'timeout');
 }
 
 /// Excepción cuando el servidor responde con error.
 class ServerException extends AppException {
   /// Crea una excepción de servidor.
-  ServerException(String message, {super.statusCode}) : super(message, code: 'server_error');
+  ServerException(String message, {super.statusCode})
+    : super(message, code: 'server_error');
 }
 
 /// Extensión para convertir errores de Dio a excepciones de la app.
@@ -131,10 +130,13 @@ extension DioExceptionX on DioException {
     final data = response?.data;
 
     final message = switch (type) {
-      DioExceptionType.connectionTimeout || DioExceptionType.sendTimeout || DioExceptionType.receiveTimeout => 'Request timeout',
-      DioExceptionType.badResponse => data is Map<String, dynamic>
-          ? data['message']?.toString() ?? 'Request failed'
-          : data?.toString() ?? 'Request failed',
+      DioExceptionType.connectionTimeout ||
+      DioExceptionType.sendTimeout ||
+      DioExceptionType.receiveTimeout => 'Request timeout',
+      DioExceptionType.badResponse =>
+        data is Map<String, dynamic>
+            ? data['message']?.toString() ?? 'Request failed'
+            : data?.toString() ?? 'Request failed',
       DioExceptionType.cancel => 'Request cancelled',
       DioExceptionType.connectionError => 'No internet connection',
       DioExceptionType.badCertificate => 'Certificate validation failed',

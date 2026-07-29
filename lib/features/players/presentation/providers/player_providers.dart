@@ -36,6 +36,8 @@ class PlayerListNotifier extends AsyncNotifier<List<Player>> {
 }
 
 final playerListProvider =
-    AsyncNotifierProvider<PlayerListNotifier, List<Player>>(PlayerListNotifier.new);
+    AsyncNotifierProvider<PlayerListNotifier, List<Player>>(
+      PlayerListNotifier.new,
+    );
 
 final playersProvider = playerListProvider;

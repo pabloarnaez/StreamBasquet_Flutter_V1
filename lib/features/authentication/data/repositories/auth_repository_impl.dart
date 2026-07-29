@@ -9,7 +9,10 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<dynamic> getCurrentUser() async => null;
 
   @override
-  Future<dynamic> login({required String email, required String password}) async => null;
+  Future<dynamic> login({
+    required String email,
+    required String password,
+  }) async => null;
 
   @override
   Future<void> logout() async {}

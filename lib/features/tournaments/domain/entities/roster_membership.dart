@@ -4,7 +4,7 @@ import '../enums/roster_membership_status.dart';
 import '../enums/roster_role.dart';
 
 class RosterMembership extends Equatable {
-  const RosterMembership({
+  RosterMembership({
     required this.id,
     required this.rosterId,
     required this.playerId,
@@ -16,8 +16,8 @@ class RosterMembership extends Equatable {
     this.isActive = true,
     DateTime? createdAt,
     DateTime? updatedAt,
-  })  : createdAt = createdAt ?? DateTime.now(),
-        updatedAt = updatedAt ?? DateTime.now();
+  }) : createdAt = createdAt ?? DateTime.now(),
+       updatedAt = updatedAt ?? DateTime.now();
 
   final String id;
   final String rosterId;
@@ -31,22 +31,25 @@ class RosterMembership extends Equatable {
   final DateTime createdAt;
   final DateTime updatedAt;
 
-  bool get hasValidDateRange =>
-      leftAt == null || !leftAt!.isBefore(joinedAt);
+  bool get hasValidDateRange => leftAt == null || !leftAt!.isBefore(joinedAt);
 
   bool get isCurrent =>
       isActive && status == RosterMembershipStatus.active && leftAt == null;
 
   void validate() {
     if (!hasValidDateRange) {
-      throw ArgumentError('La fecha de baja no puede ser anterior a la fecha de alta.');
+      throw ArgumentError(
+        'La fecha de baja no puede ser anterior a la fecha de alta.',
+      );
     }
   }
 
   RosterMembership release({DateTime? at}) {
     final releaseDate = at ?? DateTime.now();
     if (releaseDate.isBefore(joinedAt)) {
-      throw ArgumentError('La fecha de baja no puede ser anterior a la fecha de alta.');
+      throw ArgumentError(
+        'La fecha de baja no puede ser anterior a la fecha de alta.',
+      );
     }
     return copyWith(
       leftAt: releaseDate,
@@ -61,14 +64,26 @@ class RosterMembership extends Equatable {
       id: json['id']?.toString() ?? '',
       rosterId: json['rosterId']?.toString() ?? '',
       playerId: json['playerId']?.toString() ?? '',
-      shirtNumber: json['shirtNumber'] != null ? int.tryParse(json['shirtNumber'].toString()) : null,
+      shirtNumber:
+          json['shirtNumber'] != null
+              ? int.tryParse(json['shirtNumber'].toString())
+              : null,
       role: RosterRole.fromString(json['role']?.toString()),
-      joinedAt: DateTime.tryParse(json['joinedAt']?.toString() ?? '') ?? DateTime.now(),
-      leftAt: json['leftAt'] != null ? DateTime.tryParse(json['leftAt'].toString()) : null,
+      joinedAt:
+          DateTime.tryParse(json['joinedAt']?.toString() ?? '') ??
+          DateTime.now(),
+      leftAt:
+          json['leftAt'] != null
+              ? DateTime.tryParse(json['leftAt'].toString())
+              : null,
       status: RosterMembershipStatus.fromString(json['status']?.toString()),
       isActive: json['isActive'] as bool? ?? true,
-      createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '') ?? DateTime.now(),
-      updatedAt: DateTime.tryParse(json['updatedAt']?.toString() ?? '') ?? DateTime.now(),
+      createdAt:
+          DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
+          DateTime.now(),
+      updatedAt:
+          DateTime.tryParse(json['updatedAt']?.toString() ?? '') ??
+          DateTime.now(),
     );
   }
 
@@ -118,16 +133,16 @@ class RosterMembership extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        rosterId,
-        playerId,
-        shirtNumber,
-        role,
-        joinedAt,
-        leftAt,
-        status,
-        isActive,
-        createdAt,
-        updatedAt,
-      ];
+    id,
+    rosterId,
+    playerId,
+    shirtNumber,
+    role,
+    joinedAt,
+    leftAt,
+    status,
+    isActive,
+    createdAt,
+    updatedAt,
+  ];
 }

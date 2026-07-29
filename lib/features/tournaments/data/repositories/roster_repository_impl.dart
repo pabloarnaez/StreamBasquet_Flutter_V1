@@ -11,16 +11,19 @@ class RosterRepositoryImpl implements RosterRepository {
   Future<List<Roster>> getAll() => dataSource.getAll();
 
   @override
-  Future<List<Roster>> getByTeamId(String teamId) => dataSource.getByTeamId(teamId);
+  Future<List<Roster>> getByTeamId(String teamId) =>
+      dataSource.getByTeamId(teamId);
 
   @override
-  Future<List<Roster>> getBySeasonId(String seasonId) => dataSource.getBySeasonId(seasonId);
+  Future<List<Roster>> getBySeasonId(String seasonId) =>
+      dataSource.getBySeasonId(seasonId);
 
   @override
   Future<Roster?> getById(String id) => dataSource.getById(id);
 
   @override
-  Future<Roster?> getActiveRoster(String teamId, String seasonId) => dataSource.getActiveRoster(teamId, seasonId);
+  Future<Roster?> getActiveRoster(String teamId, String seasonId) =>
+      dataSource.getActiveRoster(teamId, seasonId);
 
   @override
   Future<Roster> create(Roster roster) => dataSource.create(roster);

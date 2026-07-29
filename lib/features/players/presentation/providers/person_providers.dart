@@ -36,4 +36,6 @@ class PersonListNotifier extends AsyncNotifier<List<Person>> {
 }
 
 final personListProvider =
-    AsyncNotifierProvider<PersonListNotifier, List<Person>>(PersonListNotifier.new);
+    AsyncNotifierProvider<PersonListNotifier, List<Person>>(
+      PersonListNotifier.new,
+    );

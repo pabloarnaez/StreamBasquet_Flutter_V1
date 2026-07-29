@@ -29,19 +29,38 @@ class Player extends Equatable {
   final String? sportsLicense;
   final DateTime? medicalClearance;
   final PlayerStatus status;
+  /// TRANSITIONAL: Se mantiene temporalmente para compatibilidad.
+  ///
+  /// La fuente de verdad para la pertenencia de un jugador a un equipo
+  /// es ahora [RosterMembership] (lib/features/tournaments/).
+  /// Este campo se eliminará cuando toda la UI migre a RosterMembership.
   final String? teamId;
 
   factory Player.fromJson(Map<String, dynamic> json) {
     return Player(
       id: json['id']?.toString() ?? '',
-      person: Person.fromJson(json['person'] as Map<String, dynamic>? ?? <String, dynamic>{}),
-      number: json['number'] != null ? int.tryParse(json['number'].toString()) : null,
+      person: Person.fromJson(
+        json['person'] as Map<String, dynamic>? ?? <String, dynamic>{},
+      ),
+      number:
+          json['number'] != null
+              ? int.tryParse(json['number'].toString())
+              : null,
       position: PlayerPosition.fromString(json['position']?.toString()),
-      height: json['height'] != null ? double.tryParse(json['height'].toString()) : null,
-      weight: json['weight'] != null ? double.tryParse(json['weight'].toString()) : null,
+      height:
+          json['height'] != null
+              ? double.tryParse(json['height'].toString())
+              : null,
+      weight:
+          json['weight'] != null
+              ? double.tryParse(json['weight'].toString())
+              : null,
       dominantHand: DominantHand.fromString(json['dominantHand']?.toString()),
       sportsLicense: json['sportsLicense']?.toString(),
-      medicalClearance: json['medicalClearance'] != null ? DateTime.tryParse(json['medicalClearance'].toString()) : null,
+      medicalClearance:
+          json['medicalClearance'] != null
+              ? DateTime.tryParse(json['medicalClearance'].toString())
+              : null,
       status: PlayerStatus.fromString(json['status']?.toString()),
       teamId: json['teamId']?.toString(),
     );
@@ -92,5 +111,17 @@ class Player extends Equatable {
   }
 
   @override
-  List<Object?> get props => [id, person, number, position, height, weight, dominantHand, sportsLicense, medicalClearance, status, teamId];
+  List<Object?> get props => [
+    id,
+    person,
+    number,
+    position,
+    height,
+    weight,
+    dominantHand,
+    sportsLicense,
+    medicalClearance,
+    status,
+    teamId,
+  ];
 }

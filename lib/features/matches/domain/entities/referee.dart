@@ -3,11 +3,7 @@ import 'package:equatable/equatable.dart';
 /// Entidad de árbitro del dominio.
 class Referee extends Equatable {
   /// Crea una entidad de árbitro inmutable.
-  const Referee({
-    required this.id,
-    required this.fullName,
-    this.country,
-  });
+  const Referee({required this.id, required this.fullName, this.country});
 
   /// Identificador único del árbitro.
   final String id;
@@ -29,11 +25,7 @@ class Referee extends Equatable {
 
   /// Convierte la entidad a un mapa JSON.
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'fullName': fullName,
-      'country': country,
-    };
+    return {'id': id, 'fullName': fullName, 'country': country};
   }
 
   @override

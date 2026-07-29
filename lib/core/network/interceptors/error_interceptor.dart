@@ -7,7 +7,10 @@ class ErrorInterceptor extends Interceptor {
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
     final status = err.response?.statusCode;
-    final message = err.response?.data != null ? err.response?.data.toString() : err.message;
+    final message =
+        err.response?.data != null
+            ? err.response?.data.toString()
+            : err.message;
 
     handler.next(
       DioException(

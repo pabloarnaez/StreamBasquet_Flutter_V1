@@ -31,8 +31,14 @@ class Tournament extends Equatable {
     return Tournament(
       id: json['id']?.toString() ?? '',
       name: json['name']?.toString() ?? '',
-      startDate: json['startDate'] != null ? DateTime.tryParse(json['startDate'].toString()) : null,
-      endDate: json['endDate'] != null ? DateTime.tryParse(json['endDate'].toString()) : null,
+      startDate:
+          json['startDate'] != null
+              ? DateTime.tryParse(json['startDate'].toString())
+              : null,
+      endDate:
+          json['endDate'] != null
+              ? DateTime.tryParse(json['endDate'].toString())
+              : null,
       seasonId: json['seasonId']?.toString(),
     );
   }

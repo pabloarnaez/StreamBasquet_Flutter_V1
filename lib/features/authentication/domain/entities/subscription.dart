@@ -28,7 +28,10 @@ class Subscription extends Equatable {
       id: json['id']?.toString() ?? '',
       name: json['name']?.toString() ?? '',
       status: json['status']?.toString(),
-      expiresAt: json['expiresAt'] != null ? DateTime.tryParse(json['expiresAt'].toString()) : null,
+      expiresAt:
+          json['expiresAt'] != null
+              ? DateTime.tryParse(json['expiresAt'].toString())
+              : null,
     );
   }
 

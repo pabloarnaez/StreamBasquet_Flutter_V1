@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/form/sb_form_section.dart';
-import '../../../../shared/widgets/input/sb_input.dart';
+import '../../../../shared/widgets/inputs/sb_input.dart';
 import '../../domain/entities/season.dart';
 import '../../domain/enums/season_status.dart';
 
@@ -31,10 +30,16 @@ class _SeasonFormState extends State<SeasonForm> {
     final s = widget.season;
     _nameController = TextEditingController(text: s?.name ?? '');
     _startDateController = TextEditingController(
-      text: s != null ? '${s.startDate.year}-${_pad(s.startDate.month)}-${_pad(s.startDate.day)}' : '',
+      text:
+          s != null
+              ? '${s.startDate.year}-${_pad(s.startDate.month)}-${_pad(s.startDate.day)}'
+              : '',
     );
     _endDateController = TextEditingController(
-      text: s != null ? '${s.endDate.year}-${_pad(s.endDate.month)}-${_pad(s.endDate.day)}' : '',
+      text:
+          s != null
+              ? '${s.endDate.year}-${_pad(s.endDate.month)}-${_pad(s.endDate.day)}'
+              : '',
     );
     _status = s?.status ?? SeasonStatus.draft;
     _isActive = s?.isActive ?? true;
@@ -56,13 +61,19 @@ class _SeasonFormState extends State<SeasonForm> {
     final endDate = DateTime.tryParse(_endDateController.text);
     if (startDate == null || endDate == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Ingresá fechas válidas en formato AAAA-MM-DD')),
+        const SnackBar(
+          content: Text('Ingresá fechas válidas en formato AAAA-MM-DD'),
+        ),
       );
       return;
     }
     if (!startDate.isBefore(endDate)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('La fecha de inicio debe ser anterior a la fecha de finalización')),
+        const SnackBar(
+          content: Text(
+            'La fecha de inicio debe ser anterior a la fecha de finalización',
+          ),
+        ),
       );
       return;
     }
@@ -88,12 +99,16 @@ class _SeasonFormState extends State<SeasonForm> {
         children: [
           SBFormSection(
             title: 'Información de la Temporada',
-            children: [
+            child: Column(children: [
               SBInput(
                 label: 'Nombre',
                 controller: _nameController,
                 hintText: 'Temporada 2026',
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'El nombre es obligatorio' : null,
+                validator:
+                    (v) =>
+                        (v == null || v.trim().isEmpty)
+                            ? 'El nombre es obligatorio'
+                            : null,
               ),
               const SizedBox(height: AppSpacing.md),
               SBInput(
@@ -101,8 +116,11 @@ class _SeasonFormState extends State<SeasonForm> {
                 controller: _startDateController,
                 hintText: '2026-01-01',
                 keyboardType: TextInputType.datetime,
-                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d-]'))],
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'La fecha de inicio es obligatoria' : null,
+                validator:
+                    (v) =>
+                        (v == null || v.trim().isEmpty)
+                            ? 'La fecha de inicio es obligatoria'
+                            : null,
               ),
               const SizedBox(height: AppSpacing.md),
               SBInput(
@@ -110,15 +128,27 @@ class _SeasonFormState extends State<SeasonForm> {
                 controller: _endDateController,
                 hintText: '2026-12-31',
                 keyboardType: TextInputType.datetime,
-                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d-]'))],
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'La fecha de finalización es obligatoria' : null,
+                validator:
+                    (v) =>
+                        (v == null || v.trim().isEmpty)
+                            ? 'La fecha de finalización es obligatoria'
+                            : null,
               ),
               const SizedBox(height: AppSpacing.md),
               DropdownButtonFormField<SeasonStatus>(
                 value: _status,
                 decoration: const InputDecoration(labelText: 'Estado'),
-                items: SeasonStatus.values.map((s) => DropdownMenuItem(value: s, child: Text(s.displayName))).toList(),
-                onChanged: (v) => setState(() => _status = v ?? SeasonStatus.draft),
+                items:
+                    SeasonStatus.values
+                        .map(
+                          (s) => DropdownMenuItem(
+                            value: s,
+                            child: Text(s.displayName),
+                          ),
+                        )
+                        .toList(),
+                onChanged:
+                    (v) => setState(() => _status = v ?? SeasonStatus.draft),
               ),
               const SizedBox(height: AppSpacing.md),
               SwitchListTile(
@@ -126,13 +156,17 @@ class _SeasonFormState extends State<SeasonForm> {
                 value: _isActive,
                 onChanged: (v) => setState(() => _isActive = v),
               ),
-            ],
+            ]),
           ),
           const SizedBox(height: AppSpacing.lg),
           FilledButton.icon(
             onPressed: _submit,
             icon: const Icon(Icons.save),
-            label: Text(widget.season != null ? 'Actualizar Temporada' : 'Crear Temporada'),
+            label: Text(
+              widget.season != null
+                  ? 'Actualizar Temporada'
+                  : 'Crear Temporada',
+            ),
           ),
         ],
       ),

@@ -24,12 +24,13 @@ final rosterRepositoryProvider = Provider<RosterRepository>((ref) {
   return RosterRepositoryImpl(dataSource: RosterMemoryDataSource());
 });
 
-final rosterMembershipRepositoryProvider =
-    Provider<RosterMembershipRepository>((ref) {
-  return RosterMembershipRepositoryImpl(
-    dataSource: RosterMembershipMemoryDataSource(),
-  );
-});
+final rosterMembershipRepositoryProvider = Provider<RosterMembershipRepository>(
+  (ref) {
+    return RosterMembershipRepositoryImpl(
+      dataSource: RosterMembershipMemoryDataSource(),
+    );
+  },
+);
 
 class SeasonListNotifier extends AsyncNotifier<List<Season>> {
   @override
@@ -60,8 +61,8 @@ class SeasonListNotifier extends AsyncNotifier<List<Season>> {
 
 final seasonListProvider =
     AsyncNotifierProvider<SeasonListNotifier, List<Season>>(
-  SeasonListNotifier.new,
-);
+      SeasonListNotifier.new,
+    );
 
 class RosterListNotifier extends AsyncNotifier<List<Roster>> {
   @override
@@ -72,10 +73,7 @@ class RosterListNotifier extends AsyncNotifier<List<Roster>> {
   Future<Roster> createRoster(Roster roster) async {
     final repository = ref.read(rosterRepositoryProvider);
     final rosters = await repository.getAll();
-    RosterRules.validateRosterMutation(
-      candidate: roster,
-      rosters: rosters,
-    );
+    RosterRules.validateRosterMutation(candidate: roster, rosters: rosters);
     final created = await repository.create(roster);
     ref.invalidateSelf();
     return created;
@@ -106,8 +104,8 @@ class RosterListNotifier extends AsyncNotifier<List<Roster>> {
 
 final rosterListProvider =
     AsyncNotifierProvider<RosterListNotifier, List<Roster>>(
-  RosterListNotifier.new,
-);
+      RosterListNotifier.new,
+    );
 
 class RosterMembershipListNotifier
     extends AsyncNotifier<List<RosterMembership>> {
@@ -116,9 +114,7 @@ class RosterMembershipListNotifier
     return ref.watch(rosterMembershipRepositoryProvider).getAll();
   }
 
-  Future<RosterMembership> createMembership(
-    RosterMembership membership,
-  ) async {
+  Future<RosterMembership> createMembership(RosterMembership membership) async {
     final context = await _validationContext(membership);
     RosterRules.validateMembershipMutation(
       candidate: membership,
@@ -126,8 +122,9 @@ class RosterMembershipListNotifier
       season: context.season,
       memberships: context.memberships,
     );
-    final created =
-        await ref.read(rosterMembershipRepositoryProvider).create(membership);
+    final created = await ref
+        .read(rosterMembershipRepositoryProvider)
+        .create(membership);
     ref.invalidateSelf();
     return created;
   }
@@ -156,8 +153,9 @@ class RosterMembershipListNotifier
     if (membership == null) {
       throw StateError('Membresía no encontrada.');
     }
-    final roster =
-        await ref.read(rosterRepositoryProvider).getById(membership.rosterId);
+    final roster = await ref
+        .read(rosterRepositoryProvider)
+        .getById(membership.rosterId);
     if (roster == null) {
       throw StateError('Plantel no encontrado.');
     }
@@ -175,13 +173,15 @@ class RosterMembershipListNotifier
   Future<_MembershipValidationContext> _validationContext(
     RosterMembership membership,
   ) async {
-    final roster =
-        await ref.read(rosterRepositoryProvider).getById(membership.rosterId);
+    final roster = await ref
+        .read(rosterRepositoryProvider)
+        .getById(membership.rosterId);
     if (roster == null) {
       throw StateError('Plantel no encontrado.');
     }
-    final season =
-        await ref.read(seasonRepositoryProvider).getById(roster.seasonId);
+    final season = await ref
+        .read(seasonRepositoryProvider)
+        .getById(roster.seasonId);
     if (season == null) {
       throw StateError('Temporada no encontrada.');
     }
@@ -208,80 +208,89 @@ class _MembershipValidationContext {
 }
 
 final rosterMembershipListProvider =
-    AsyncNotifierProvider<RosterMembershipListNotifier,
-        List<RosterMembership>>(
-  RosterMembershipListNotifier.new,
-);
+    AsyncNotifierProvider<RosterMembershipListNotifier, List<RosterMembership>>(
+      RosterMembershipListNotifier.new,
+    );
 
-final rostersByTeamProvider =
-    FutureProvider.family<List<Roster>, String>((ref, teamId) async {
+final rostersByTeamProvider = FutureProvider.family<List<Roster>, String>((
+  ref,
+  teamId,
+) async {
   final rosters = await ref.watch(rosterListProvider.future);
   return rosters.where((roster) => roster.teamId == teamId).toList();
 });
 
-final rostersBySeasonProvider =
-    FutureProvider.family<List<Roster>, String>((ref, seasonId) async {
+final rostersBySeasonProvider = FutureProvider.family<List<Roster>, String>((
+  ref,
+  seasonId,
+) async {
   final rosters = await ref.watch(rosterListProvider.future);
   return rosters.where((roster) => roster.seasonId == seasonId).toList();
 });
 
 final activeRosterByTeamAndSeasonProvider =
-    FutureProvider.family<Roster?, ({String teamId, String seasonId})>(
-  (ref, params) async {
-    final rosters = await ref.watch(rosterListProvider.future);
-    return RosterRules.activeRosterFor(
-      rosters: rosters,
-      teamId: params.teamId,
-      seasonId: params.seasonId,
-    );
-  },
-);
+    FutureProvider.family<Roster?, ({String teamId, String seasonId})>((
+      ref,
+      params,
+    ) async {
+      final rosters = await ref.watch(rosterListProvider.future);
+      return RosterRules.activeRosterFor(
+        rosters: rosters,
+        teamId: params.teamId,
+        seasonId: params.seasonId,
+      );
+    });
 
 final rosterMembersProvider =
-    FutureProvider.family<List<RosterMembership>, String>(
-  (ref, rosterId) async {
-    final memberships =
-        await ref.watch(rosterMembershipListProvider.future);
-    return memberships
-        .where((membership) => membership.rosterId == rosterId)
-        .toList();
-  },
-);
+    FutureProvider.family<List<RosterMembership>, String>((
+      ref,
+      rosterId,
+    ) async {
+      final memberships = await ref.watch(rosterMembershipListProvider.future);
+      return memberships
+          .where((membership) => membership.rosterId == rosterId)
+          .toList();
+    });
 
-final activeRosterMembersProvider =
-    FutureProvider.family<List<RosterMembership>, String>(
-  (ref, rosterId) async {
-    final memberships = await ref.watch(rosterMembersProvider(rosterId).future);
-    return memberships.where((membership) => membership.isCurrent).toList();
-  },
-);
+final activeRosterMembersProvider = FutureProvider.family<
+  List<RosterMembership>,
+  String
+>((ref, rosterId) async {
+  final memberships = await ref.watch(rosterMembersProvider(rosterId).future);
+  return memberships.where((membership) => membership.isCurrent).toList();
+});
 
 final availablePlayersForRosterProvider =
     FutureProvider.family<List<Player>, String>((ref, rosterId) async {
-  final players = await ref.watch(playerListProvider.future);
-  final memberships = await ref.watch(rosterMembersProvider(rosterId).future);
-  final memberIds =
-      memberships.map((membership) => membership.playerId).toSet();
-  return players.where((player) => !memberIds.contains(player.id)).toList();
-});
+      final players = await ref.watch(playerListProvider.future);
+      final memberships = await ref.watch(
+        rosterMembersProvider(rosterId).future,
+      );
+      final memberIds =
+          memberships.map((membership) => membership.playerId).toSet();
+      return players.where((player) => !memberIds.contains(player.id)).toList();
+    });
 
-final activeTeamIdForPlayerProvider =
-    FutureProvider.family<String?, String>((ref, playerId) async {
-  final memberships =
-      await ref.watch(rosterMembershipListProvider.future);
+final activeTeamIdForPlayerProvider = FutureProvider.family<String?, String>((
+  ref,
+  playerId,
+) async {
+  final memberships = await ref.watch(rosterMembershipListProvider.future);
   final rosters = await ref.watch(rosterListProvider.future);
-  final activeRosterIds = rosters
-      .where((roster) => roster.isCurrent)
-      .map((roster) => roster.id)
-      .toSet();
-  final membership = memberships
-      .where(
-        (item) =>
-            item.playerId == playerId &&
-            item.isCurrent &&
-            activeRosterIds.contains(item.rosterId),
-      )
-      .firstOrNull;
+  final activeRosterIds =
+      rosters
+          .where((roster) => roster.isCurrent)
+          .map((roster) => roster.id)
+          .toSet();
+  final membership =
+      memberships
+          .where(
+            (item) =>
+                item.playerId == playerId &&
+                item.isCurrent &&
+                activeRosterIds.contains(item.rosterId),
+          )
+          .firstOrNull;
   if (membership == null) return null;
   return rosters
       .where((roster) => roster.id == membership.rosterId)

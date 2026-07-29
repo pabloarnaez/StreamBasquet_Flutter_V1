@@ -4,16 +4,10 @@ import 'package:flutter/material.dart';
 class SBLogo extends StatelessWidget {
   final double size;
 
-  const SBLogo({
-    super.key,
-    this.size = 120,
-  });
+  const SBLogo({super.key, this.size = 120});
 
   @override
   Widget build(BuildContext context) {
-    return Icon(
-      Icons.sports_basketball,
-      size: size,
-    );
+    return Icon(Icons.sports_basketball, size: size);
   }
 }

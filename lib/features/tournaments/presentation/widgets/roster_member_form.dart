@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/form/sb_form_section.dart';
-import '../../../../shared/widgets/input/sb_input.dart';
+import '../../../../shared/widgets/inputs/sb_input.dart';
 import '../../../players/domain/entities/player.dart';
 import '../../domain/entities/roster_membership.dart';
 import '../../domain/enums/roster_membership_status.dart';
@@ -36,7 +36,9 @@ class _RosterMemberFormState extends State<RosterMemberForm> {
   void initState() {
     super.initState();
     final m = widget.membership;
-    _shirtNumberController = TextEditingController(text: m?.shirtNumber?.toString() ?? '');
+    _shirtNumberController = TextEditingController(
+      text: m?.shirtNumber?.toString() ?? '',
+    );
     _playerId = m?.playerId;
     _role = m?.role ?? RosterRole.player;
   }
@@ -57,15 +59,20 @@ class _RosterMemberFormState extends State<RosterMemberForm> {
     }
     final number = int.tryParse(_shirtNumberController.text);
     if (number != null && widget.existingShirtNumbers.contains(number)) {
-      if (widget.membership == null || widget.membership!.shirtNumber != number) {
+      if (widget.membership == null ||
+          widget.membership!.shirtNumber != number) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('El dorsal ya está asignado en este plantel')),
+          const SnackBar(
+            content: Text('El dorsal ya está asignado en este plantel'),
+          ),
         );
         return;
       }
     }
     final membership = RosterMembership(
-      id: widget.membership?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
+      id:
+          widget.membership?.id ??
+          DateTime.now().millisecondsSinceEpoch.toString(),
       rosterId: widget.membership?.rosterId ?? '',
       playerId: _playerId!,
       shirtNumber: number,
@@ -88,19 +95,26 @@ class _RosterMemberFormState extends State<RosterMemberForm> {
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [
           SBFormSection(
-            title: widget.membership != null ? 'Editar Miembro' : 'Agregar Jugador',
-            children: [
+            title:
+                widget.membership != null
+                    ? 'Editar Miembro'
+                    : 'Agregar Jugador',
+            child: Column(children: [
               DropdownButtonFormField<String>(
                 value: _playerId,
                 decoration: const InputDecoration(labelText: 'Jugador'),
-                items: widget.availablePlayers
-                    .map((p) => DropdownMenuItem(
-                          value: p.id,
-                          child: Text(p.person.fullName),
-                        ))
-                    .toList(),
+                items:
+                    widget.availablePlayers
+                        .map(
+                          (p) => DropdownMenuItem(
+                            value: p.id,
+                            child: Text(p.person.fullName),
+                          ),
+                        )
+                        .toList(),
                 onChanged: (v) => setState(() => _playerId = v),
-                validator: (v) => v == null ? 'Debe seleccionar un jugador' : null,
+                validator:
+                    (v) => v == null ? 'Debe seleccionar un jugador' : null,
               ),
               const SizedBox(height: AppSpacing.md),
               SBInput(
@@ -113,12 +127,19 @@ class _RosterMemberFormState extends State<RosterMemberForm> {
               DropdownButtonFormField<RosterRole>(
                 value: _role,
                 decoration: const InputDecoration(labelText: 'Rol'),
-                items: [RosterRole.player]
-                    .map((r) => DropdownMenuItem(value: r, child: Text(r.displayName)))
-                    .toList(),
-                onChanged: (v) => setState(() => _role = v ?? RosterRole.player),
+                items:
+                    [RosterRole.player]
+                        .map(
+                          (r) => DropdownMenuItem(
+                            value: r,
+                            child: Text(r.displayName),
+                          ),
+                        )
+                        .toList(),
+                onChanged:
+                    (v) => setState(() => _role = v ?? RosterRole.player),
               ),
-            ],
+            ]),
           ),
           const SizedBox(height: AppSpacing.lg),
           FilledButton.icon(

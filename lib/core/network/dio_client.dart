@@ -7,7 +7,11 @@ import 'interceptors/logger_interceptor.dart';
 import 'interceptors/retry_interceptor.dart';
 
 /// Crea un cliente HTTP configurado con interceptores reutilizables.
-Dio createDio({required String baseUrl, String? Function()? tokenGetter, bool enableLogging = true}) {
+Dio createDio({
+  required String baseUrl,
+  String? Function()? tokenGetter,
+  bool enableLogging = true,
+}) {
   final dio = Dio(
     BaseOptions(
       baseUrl: baseUrl,

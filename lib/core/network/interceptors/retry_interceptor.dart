@@ -3,7 +3,11 @@ import 'package:dio/dio.dart';
 /// Interceptor que reintenta peticiones temporales cuando el servidor falla.
 class RetryInterceptor extends Interceptor {
   /// Crea un interceptor de reintento.
-  RetryInterceptor({required this.dio, this.maxRetries = 2, this.delay = const Duration(milliseconds: 500)});
+  RetryInterceptor({
+    required this.dio,
+    this.maxRetries = 2,
+    this.delay = const Duration(milliseconds: 500),
+  });
 
   /// Cliente Dio al que se adjunta el interceptor.
   final Dio dio;

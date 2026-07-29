@@ -38,7 +38,10 @@ class SBInput extends StatelessWidget {
         hintText: hintText,
         prefixIcon: prefixIcon,
         suffixIcon: suffixIcon,
-        contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: AppSpacing.md),
+        contentPadding: const EdgeInsets.symmetric(
+          vertical: 16,
+          horizontal: AppSpacing.md,
+        ),
         border: OutlineInputBorder(borderRadius: AppRadius.small),
         focusedBorder: OutlineInputBorder(
           borderRadius: AppRadius.small,

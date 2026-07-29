@@ -19,7 +19,8 @@ class AppRoutes {
 
   static const String categoryNew = '/clubes/:clubId/categorias/new';
   static const String categoryDetail = '/clubes/:clubId/categorias/:categoryId';
-  static const String categoryEdit = '/clubes/:clubId/categorias/:categoryId/edit';
+  static const String categoryEdit =
+      '/clubes/:clubId/categorias/:categoryId/edit';
 
   static const String players = '/jugadores';
   static const String playerNew = '/jugadores/nuevo';
@@ -35,8 +36,12 @@ class AppRoutes {
   static const String seasonEdit = '/temporadas/:seasonId/editar';
 
   // ── Planteles (Rosters) ──
-  static const String rosters = '/clubes/:clubId/categorias/:categoryId/equipos/:teamId/planteles';
-  static const String rosterNew = '/clubes/:clubId/categorias/:categoryId/equipos/:teamId/planteles/nuevo';
-  static const String rosterDetail = '/clubes/:clubId/categorias/:categoryId/equipos/:teamId/planteles/:rosterId';
-  static const String rosterEdit = '/clubes/:clubId/categorias/:categoryId/equipos/:teamId/planteles/:rosterId/editar';
+  static const String rosters =
+      '/clubes/:clubId/categorias/:categoryId/equipos/:teamId/planteles';
+  static const String rosterNew =
+      '/clubes/:clubId/categorias/:categoryId/equipos/:teamId/planteles/nuevo';
+  static const String rosterDetail =
+      '/clubes/:clubId/categorias/:categoryId/equipos/:teamId/planteles/:rosterId';
+  static const String rosterEdit =
+      '/clubes/:clubId/categorias/:categoryId/equipos/:teamId/planteles/:rosterId/editar';
 }

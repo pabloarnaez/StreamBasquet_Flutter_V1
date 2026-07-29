@@ -44,5 +44,13 @@ class Team extends Equatable {
   }
 
   @override
-  List<Object?> get props => [id, name, clubId, categoryId, logoUrl, shortName, branch];
+  List<Object?> get props => [
+    id,
+    name,
+    clubId,
+    categoryId,
+    logoUrl,
+    shortName,
+    branch,
+  ];
 }

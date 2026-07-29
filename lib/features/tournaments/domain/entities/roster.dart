@@ -3,7 +3,7 @@ import 'package:equatable/equatable.dart';
 import '../enums/roster_status.dart';
 
 class Roster extends Equatable {
-  const Roster({
+  Roster({
     required this.id,
     required this.teamId,
     required this.seasonId,
@@ -12,8 +12,8 @@ class Roster extends Equatable {
     this.isActive = true,
     DateTime? createdAt,
     DateTime? updatedAt,
-  })  : createdAt = createdAt ?? DateTime.now(),
-        updatedAt = updatedAt ?? DateTime.now();
+  }) : createdAt = createdAt ?? DateTime.now(),
+       updatedAt = updatedAt ?? DateTime.now();
 
   final String id;
   final String teamId;
@@ -37,8 +37,12 @@ class Roster extends Equatable {
       name: json['name']?.toString() ?? '',
       status: RosterStatus.fromString(json['status']?.toString()),
       isActive: json['isActive'] as bool? ?? true,
-      createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '') ?? DateTime.now(),
-      updatedAt: DateTime.tryParse(json['updatedAt']?.toString() ?? '') ?? DateTime.now(),
+      createdAt:
+          DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
+          DateTime.now(),
+      updatedAt:
+          DateTime.tryParse(json['updatedAt']?.toString() ?? '') ??
+          DateTime.now(),
     );
   }
 
@@ -78,5 +82,14 @@ class Roster extends Equatable {
   }
 
   @override
-  List<Object?> get props => [id, teamId, seasonId, name, status, isActive, createdAt, updatedAt];
+  List<Object?> get props => [
+    id,
+    teamId,
+    seasonId,
+    name,
+    status,
+    isActive,
+    createdAt,
+    updatedAt,
+  ];
 }

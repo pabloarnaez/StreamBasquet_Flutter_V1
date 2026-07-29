@@ -33,10 +33,11 @@ class TeamDetailPage extends ConsumerWidget {
     final rostersAsync = ref.watch(rostersByTeamProvider(teamId));
 
     return teamsAsync.when(
-      loading: () => const SBScaffold(
-        appBar: SBAppBar(title: Text('Detalle del Equipo')),
-        body: Center(child: CircularProgressIndicator()),
-      ),
+      loading:
+          () => const SBScaffold(
+            appBar: SBAppBar(title: Text('Detalle del Equipo')),
+            body: Center(child: CircularProgressIndicator()),
+          ),
       error: (error, _) => _messageScaffold(context, 'Error: $error'),
       data: (teams) {
         final team = teams.where((item) => item.id == teamId).firstOrNull;
@@ -45,9 +46,10 @@ class TeamDetailPage extends ConsumerWidget {
         }
         final club = clubs.where((item) => item.id == clubId).firstOrNull;
         final resolvedCategoryId = team.categoryId ?? categoryId;
-        final category = categories
-            .where((item) => item.id == resolvedCategoryId)
-            .firstOrNull;
+        final category =
+            categories
+                .where((item) => item.id == resolvedCategoryId)
+                .firstOrNull;
 
         return SBScaffold(
           appBar: SBAppBar(
@@ -60,10 +62,11 @@ class TeamDetailPage extends ConsumerWidget {
               IconButton(
                 tooltip: 'Editar equipo',
                 icon: const Icon(Icons.edit),
-                onPressed: () => context.push(
-                  '/clubes/$clubId/categorias/$resolvedCategoryId/'
-                  'equipos/$teamId/edit',
-                ),
+                onPressed:
+                    () => context.push(
+                      '/clubes/$clubId/categorias/$resolvedCategoryId/'
+                      'equipos/$teamId/edit',
+                    ),
               ),
             ],
           ),
@@ -80,16 +83,13 @@ class TeamDetailPage extends ConsumerWidget {
                       child: Icon(
                         Icons.people_alt,
                         size: 36,
-                        color:
-                            Theme.of(context).colorScheme.onPrimaryContainer,
+                        color: Theme.of(context).colorScheme.onPrimaryContainer,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
                     Text(
                       team.name,
-                      style: Theme.of(context)
-                          .textTheme
-                          .headlineSmall
+                      style: Theme.of(context).textTheme.headlineSmall
                           ?.copyWith(fontWeight: FontWeight.bold),
                     ),
                     if (team.shortName != null) Text(team.shortName!),
@@ -103,10 +103,9 @@ class TeamDetailPage extends ConsumerWidget {
                   children: [
                     Text(
                       'Información',
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w600),
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     _InfoRow(label: 'Club', value: club?.name ?? 'Sin club'),
@@ -125,10 +124,9 @@ class TeamDetailPage extends ConsumerWidget {
                   Expanded(
                     child: Text(
                       'Planteles',
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w600),
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                   TextButton.icon(
@@ -139,8 +137,7 @@ class TeamDetailPage extends ConsumerWidget {
                 ],
               ),
               rostersAsync.when(
-                loading: () =>
-                    const Center(child: CircularProgressIndicator()),
+                loading: () => const Center(child: CircularProgressIndicator()),
                 error: (error, _) => Text('Error: $error'),
                 data: (rosters) {
                   if (rosters.isEmpty) {
@@ -158,23 +155,24 @@ class TeamDetailPage extends ConsumerWidget {
                   }
                   return Column(
                     children: [
-                      ...rosters.take(3).map(
+                      ...rosters
+                          .take(3)
+                          .map(
                             (roster) => Padding(
                               padding: const EdgeInsets.only(
                                 bottom: AppSpacing.sm,
                               ),
                               child: SBCard(
                                 child: InkWell(
-                                  onTap: () => context.push(
-                                    '$_rostersPath/${roster.id}',
-                                  ),
+                                  onTap:
+                                      () => context.push(
+                                        '$_rostersPath/${roster.id}',
+                                      ),
                                   child: ListTile(
                                     leading: const Icon(Icons.groups),
                                     title: Text(roster.name),
-                                    subtitle:
-                                        Text(roster.status.displayName),
-                                    trailing:
-                                        const Icon(Icons.chevron_right),
+                                    subtitle: Text(roster.status.displayName),
+                                    trailing: const Icon(Icons.chevron_right),
                                   ),
                                 ),
                               ),
@@ -193,21 +191,22 @@ class TeamDetailPage extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.lg),
               OutlinedButton.icon(
-                onPressed: () => SBConfirmDialog.show(
-                  context,
-                  title: 'Eliminar Equipo',
-                  message:
-                      '¿Estás seguro de eliminar "${team.name}"? Esta acción '
-                      'no se puede deshacer.',
-                  confirmLabel: 'Eliminar',
-                  confirmColor: Colors.red,
-                  onConfirm: () async {
-                    await ref
-                        .read(teamListProvider.notifier)
-                        .deleteTeam(teamId);
-                    if (context.mounted) context.pop();
-                  },
-                ),
+                onPressed:
+                    () => SBConfirmDialog.show(
+                      context,
+                      title: 'Eliminar Equipo',
+                      message:
+                          '¿Estás seguro de eliminar "${team.name}"? Esta acción '
+                          'no se puede deshacer.',
+                      confirmLabel: 'Eliminar',
+                      confirmColor: Colors.red,
+                      onConfirm: () async {
+                        await ref
+                            .read(teamListProvider.notifier)
+                            .deleteTeam(teamId);
+                        if (context.mounted) context.pop();
+                      },
+                    ),
                 icon: const Icon(Icons.delete_outline, color: Colors.red),
                 label: const Text(
                   'Eliminar Equipo',

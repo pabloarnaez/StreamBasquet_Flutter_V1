@@ -27,7 +27,9 @@ class AppConfig {
   final bool enableCrashlytics;
 
   /// Devuelve la instancia actual cargada desde el entorno de compilación.
-  static AppConfig get current => _fromEnvironment(const String.fromEnvironment('ENV', defaultValue: 'development'));
+  static AppConfig get current => _fromEnvironment(
+    const String.fromEnvironment('ENV', defaultValue: 'development'),
+  );
 
   /// Construye una configuración a partir del valor del entorno.
   static AppConfig _fromEnvironment(String value) {

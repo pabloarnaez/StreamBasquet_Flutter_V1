@@ -9,7 +9,10 @@ class LoginUseCase {
   final AuthRepository repository;
 
   /// Ejecuta el inicio de sesión con las credenciales provistas.
-  Future<dynamic> call({required String email, required String password}) async {
+  Future<dynamic> call({
+    required String email,
+    required String password,
+  }) async {
     return repository.login(email: email, password: password);
   }
 }

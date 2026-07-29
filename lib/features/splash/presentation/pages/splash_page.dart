@@ -19,12 +19,9 @@ class _SplashPageState extends State<SplashPage> {
   @override
   void initState() {
     super.initState();
-    Future.delayed(
-      const Duration(seconds: 2),
-      () {
-        context.go(AppRoutes.login);
-      },
-    );
+    Future.delayed(const Duration(seconds: 2), () {
+      context.go(AppRoutes.login);
+    });
   }
 
   @override
@@ -38,10 +35,7 @@ class _SplashPageState extends State<SplashPage> {
             SizedBox(height: 24),
             Text(
               'Stream Básquet',
-              style: TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
             ),
             SizedBox(height: 32),
             SBLoading(),

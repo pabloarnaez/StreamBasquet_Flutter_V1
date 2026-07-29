@@ -47,10 +47,11 @@ class _EquiposPageState extends ConsumerState<EquiposPage> {
           Expanded(
             child: teamsAsync.when(
               loading: () => const SBLoading(),
-              error: (e, _) => SBEmptyState(
-                icon: Icons.error_outline,
-                message: 'Error al cargar equipos: $e',
-              ),
+              error:
+                  (e, _) => SBEmptyState(
+                    icon: Icons.error_outline,
+                    message: 'Error al cargar equipos: $e',
+                  ),
               data: (teams) {
                 if (teams.isEmpty) {
                   return const SBEmptyState(
@@ -59,13 +60,19 @@ class _EquiposPageState extends ConsumerState<EquiposPage> {
                   );
                 }
                 final clubs = clubsAsync.valueOrNull ?? [];
-                final filtered = _query.isEmpty
-                    ? teams
-                    : teams
-                        .where((t) =>
-                            t.name.toLowerCase().contains(_query) ||
-                            (t.shortName?.toLowerCase().contains(_query) ?? false))
-                        .toList();
+                final filtered =
+                    _query.isEmpty
+                        ? teams
+                        : teams
+                            .where(
+                              (t) =>
+                                  t.name.toLowerCase().contains(_query) ||
+                                  (t.shortName?.toLowerCase().contains(
+                                        _query,
+                                      ) ??
+                                      false),
+                            )
+                            .toList();
                 if (filtered.isEmpty) {
                   return const SBEmptyState(
                     icon: Icons.search_off,
@@ -90,8 +97,11 @@ class _EquiposPageState extends ConsumerState<EquiposPage> {
                             const SizedBox(height: AppSpacing.xs),
                             Row(
                               children: [
-                                Icon(Icons.groups,
-                                    size: 16, color: Theme.of(context).disabledColor),
+                                Icon(
+                                  Icons.groups,
+                                  size: 16,
+                                  color: Theme.of(context).disabledColor,
+                                ),
                                 const SizedBox(width: AppSpacing.xxs),
                                 Text(
                                   club?.name ?? 'Sin club',
@@ -123,9 +133,9 @@ class _EquiposPageState extends ConsumerState<EquiposPage> {
   dynamic clubById(List<dynamic> clubs, String? clubId) {
     try {
       return clubs.cast<dynamic>().firstWhere(
-            (c) => c.id == clubId,
-            orElse: () => null,
-          );
+        (c) => c.id == clubId,
+        orElse: () => null,
+      );
     } catch (_) {
       return null;
     }

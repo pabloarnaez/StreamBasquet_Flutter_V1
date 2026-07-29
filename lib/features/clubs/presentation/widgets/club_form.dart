@@ -25,9 +25,13 @@ class ClubFormState extends State<ClubForm> {
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.initialClub?.name);
-    _shortNameController = TextEditingController(text: widget.initialClub?.shortName);
+    _shortNameController = TextEditingController(
+      text: widget.initialClub?.shortName,
+    );
     _cityController = TextEditingController(text: widget.initialClub?.city);
-    _countryController = TextEditingController(text: widget.initialClub?.country);
+    _countryController = TextEditingController(
+      text: widget.initialClub?.country,
+    );
   }
 
   @override
@@ -42,11 +46,22 @@ class ClubFormState extends State<ClubForm> {
   Club? save() {
     if (!_formKey.currentState!.validate()) return null;
     return Club(
-      id: widget.initialClub?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
+      id:
+          widget.initialClub?.id ??
+          DateTime.now().millisecondsSinceEpoch.toString(),
       name: _nameController.text.trim(),
-      shortName: _shortNameController.text.trim().isEmpty ? null : _shortNameController.text.trim(),
-      city: _cityController.text.trim().isEmpty ? null : _cityController.text.trim(),
-      country: _countryController.text.trim().isEmpty ? null : _countryController.text.trim(),
+      shortName:
+          _shortNameController.text.trim().isEmpty
+              ? null
+              : _shortNameController.text.trim(),
+      city:
+          _cityController.text.trim().isEmpty
+              ? null
+              : _cityController.text.trim(),
+      country:
+          _countryController.text.trim().isEmpty
+              ? null
+              : _countryController.text.trim(),
     );
   }
 
@@ -67,7 +82,8 @@ class ClubFormState extends State<ClubForm> {
                   label: 'Nombre del club',
                   hintText: 'Ej: Stream Básquet Club',
                   validator: (v) {
-                    if (v == null || v.trim().isEmpty) return 'El nombre es obligatorio';
+                    if (v == null || v.trim().isEmpty)
+                      return 'El nombre es obligatorio';
                     if (v.trim().length < 2) return 'Mínimo 2 caracteres';
                     return null;
                   },

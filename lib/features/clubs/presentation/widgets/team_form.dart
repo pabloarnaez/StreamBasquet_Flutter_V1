@@ -24,7 +24,9 @@ class TeamFormState extends State<TeamForm> {
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.initialTeam?.name);
-    _shortNameController = TextEditingController(text: widget.initialTeam?.shortName);
+    _shortNameController = TextEditingController(
+      text: widget.initialTeam?.shortName,
+    );
     _branchController = TextEditingController(text: widget.initialTeam?.branch);
   }
 
@@ -39,12 +41,20 @@ class TeamFormState extends State<TeamForm> {
   Team? save(String clubId, String? categoryId) {
     if (!_formKey.currentState!.validate()) return null;
     return Team(
-      id: widget.initialTeam?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
+      id:
+          widget.initialTeam?.id ??
+          DateTime.now().millisecondsSinceEpoch.toString(),
       name: _nameController.text.trim(),
       clubId: clubId,
       categoryId: categoryId ?? widget.initialTeam?.categoryId,
-      shortName: _shortNameController.text.trim().isEmpty ? null : _shortNameController.text.trim(),
-      branch: _branchController.text.trim().isEmpty ? null : _branchController.text.trim(),
+      shortName:
+          _shortNameController.text.trim().isEmpty
+              ? null
+              : _shortNameController.text.trim(),
+      branch:
+          _branchController.text.trim().isEmpty
+              ? null
+              : _branchController.text.trim(),
     );
   }
 
@@ -65,7 +75,8 @@ class TeamFormState extends State<TeamForm> {
                   label: 'Nombre del equipo',
                   hintText: 'Ej: Primera División',
                   validator: (v) {
-                    if (v == null || v.trim().isEmpty) return 'El nombre es obligatorio';
+                    if (v == null || v.trim().isEmpty)
+                      return 'El nombre es obligatorio';
                     if (v.trim().length < 2) return 'Mínimo 2 caracteres';
                     return null;
                   },

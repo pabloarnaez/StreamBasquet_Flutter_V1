@@ -44,12 +44,9 @@ class PlayerFormState extends State<PlayerForm> {
     final p = widget.initialPlayer;
     _firstNameController = TextEditingController(text: p?.person.firstName);
     _lastNameController = TextEditingController(text: p?.person.lastName);
-    _numberController =
-        TextEditingController(text: p?.number?.toString());
-    _heightController =
-        TextEditingController(text: p?.height?.toString());
-    _weightController =
-        TextEditingController(text: p?.weight?.toString());
+    _numberController = TextEditingController(text: p?.number?.toString());
+    _heightController = TextEditingController(text: p?.height?.toString());
+    _weightController = TextEditingController(text: p?.weight?.toString());
     _documentController = TextEditingController(text: p?.person.document);
     _nationalityController = TextEditingController(text: p?.person.nationality);
     _sportsLicenseController = TextEditingController(text: p?.sportsLicense);
@@ -73,7 +70,8 @@ class PlayerFormState extends State<PlayerForm> {
 
   Player? save() {
     if (!_formKey.currentState!.validate()) return null;
-    final id = widget.initialPlayer?.id ??
+    final id =
+        widget.initialPlayer?.id ??
         DateTime.now().millisecondsSinceEpoch.toString();
     final personId = widget.initialPlayer?.person.id ?? '${id}_person';
     return Player(
@@ -82,21 +80,24 @@ class PlayerFormState extends State<PlayerForm> {
         id: personId,
         firstName: _firstNameController.text.trim(),
         lastName: _lastNameController.text.trim(),
-        document: _documentController.text.trim().isEmpty
-            ? null
-            : _documentController.text.trim(),
-        nationality: _nationalityController.text.trim().isEmpty
-            ? null
-            : _nationalityController.text.trim(),
+        document:
+            _documentController.text.trim().isEmpty
+                ? null
+                : _documentController.text.trim(),
+        nationality:
+            _nationalityController.text.trim().isEmpty
+                ? null
+                : _nationalityController.text.trim(),
       ),
       number: int.tryParse(_numberController.text.trim()),
       position: _selectedPosition,
       height: double.tryParse(_heightController.text.trim()),
       weight: double.tryParse(_weightController.text.trim()),
       dominantHand: _selectedHand,
-      sportsLicense: _sportsLicenseController.text.trim().isEmpty
-          ? null
-          : _sportsLicenseController.text.trim(),
+      sportsLicense:
+          _sportsLicenseController.text.trim().isEmpty
+              ? null
+              : _sportsLicenseController.text.trim(),
       teamId: _selectedTeamId,
     );
   }
@@ -118,7 +119,8 @@ class PlayerFormState extends State<PlayerForm> {
                   label: 'Nombre',
                   hintText: 'Ej: Lionel',
                   validator: (v) {
-                    if (v == null || v.trim().isEmpty) return 'El nombre es obligatorio';
+                    if (v == null || v.trim().isEmpty)
+                      return 'El nombre es obligatorio';
                     return null;
                   },
                 ),
@@ -128,7 +130,8 @@ class PlayerFormState extends State<PlayerForm> {
                   label: 'Apellido',
                   hintText: 'Ej: Pérez',
                   validator: (v) {
-                    if (v == null || v.trim().isEmpty) return 'El apellido es obligatorio';
+                    if (v == null || v.trim().isEmpty)
+                      return 'El apellido es obligatorio';
                     return null;
                   },
                 ),
@@ -167,12 +170,16 @@ class PlayerFormState extends State<PlayerForm> {
                     border: OutlineInputBorder(),
                   ),
                   items: [
-                    const DropdownMenuItem(value: null, child: Text('Seleccionar...')),
-                    ...PlayerPosition.values
-                        .map((p) => DropdownMenuItem(
-                              value: p,
-                              child: Text(p.displayName),
-                            )),
+                    const DropdownMenuItem(
+                      value: null,
+                      child: Text('Seleccionar...'),
+                    ),
+                    ...PlayerPosition.values.map(
+                      (p) => DropdownMenuItem(
+                        value: p,
+                        child: Text(p.displayName),
+                      ),
+                    ),
                   ],
                   onChanged: (v) => setState(() => _selectedPosition = v),
                 ),
@@ -206,12 +213,16 @@ class PlayerFormState extends State<PlayerForm> {
                     border: OutlineInputBorder(),
                   ),
                   items: [
-                    const DropdownMenuItem(value: null, child: Text('Seleccionar...')),
-                    ...DominantHand.values
-                        .map((h) => DropdownMenuItem(
-                              value: h,
-                              child: Text(h.displayName),
-                            )),
+                    const DropdownMenuItem(
+                      value: null,
+                      child: Text('Seleccionar...'),
+                    ),
+                    ...DominantHand.values.map(
+                      (h) => DropdownMenuItem(
+                        value: h,
+                        child: Text(h.displayName),
+                      ),
+                    ),
                   ],
                   onChanged: (v) => setState(() => _selectedHand = v),
                 ),
@@ -228,7 +239,7 @@ class PlayerFormState extends State<PlayerForm> {
           SBFormSection(
             title: 'Asignación',
             description: 'Equipo al que pertenece el jugador',
-            child:             DropdownButtonFormField<String?>(
+            child: DropdownButtonFormField<String?>(
               initialValue: _selectedTeamId,
               decoration: const InputDecoration(
                 labelText: 'Equipo',
@@ -236,10 +247,9 @@ class PlayerFormState extends State<PlayerForm> {
               ),
               items: [
                 const DropdownMenuItem(value: null, child: Text('Sin equipo')),
-                ...widget.teams.map((t) => DropdownMenuItem(
-                      value: t.id,
-                      child: Text(t.name),
-                    )),
+                ...widget.teams.map(
+                  (t) => DropdownMenuItem(value: t.id, child: Text(t.name)),
+                ),
               ],
               onChanged: (v) => setState(() => _selectedTeamId = v),
             ),
