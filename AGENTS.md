@@ -73,3 +73,68 @@ Todo cambio debe respetar:
 ## Fuente de verdad
 
 Para pertenencia de jugadores a equipos y temporadas, `RosterMembership` es la fuente de verdad. `Player.teamId` es legacy y solo se conserva por compatibilidad transitoria.
+
+## Protocolo permanente de coordinación y cierre
+
+Esta sección fue autorizada por el Product Owner y prevalece sobre cualquier
+regla anterior incompatible respecto de commits, pushes e integración.
+
+### Punto canónico
+
+- Checkout compartido: `E:\StreamBasquet_Flutter_V1`.
+- Rama de integración: `develop/mvp-v0.2`.
+- El checkout canónico representa el último estado integrado y validado.
+- Ningún agente funcional implementa directamente allí cuando existe trabajo
+  paralelo. Cada tarea usa una rama y un worktree propio.
+
+### Antes de cada tarea
+
+1. Leer `AGENTS.md`, `GIT_WORKFLOW.md` y
+   `docs/coordination/ACTIVE_TASKS.md`.
+2. Ejecutar `git fetch --prune`, `git status`, `git branch --show-current`,
+   `git log --oneline -5` y `git worktree list`.
+3. Confirmar que la base contiene el último
+   `origin/develop/mvp-v0.2`.
+4. Registrar responsable, rama, worktree, base, alcance y archivos de riesgo.
+5. No modificar módulos o archivos reservados por otro agente sin coordinación
+   explícita.
+
+### Durante la tarea
+
+- Trabajar únicamente en la rama/worktree registrada.
+- Mantener cambios compartidos pequeños.
+- Declarar como riesgos `app_router.dart`, `app_shell.dart`, ThemeData, barrels
+  y documentación maestra cuando corresponda.
+- Consultar nuevamente el registro antes de tocar un archivo compartido.
+- La integración sobre el checkout canónico se serializa: solo un agente puede
+  integrarlo a la vez.
+
+### Después de cada tarea
+
+1. Ejecutar format, analyze, tests y controles Git.
+2. Corregir todos los fallos aplicables.
+3. Excluir `.dart_tool/`, `build/`, archivos IDE, logs y temporales.
+4. Crear un commit final usando Conventional Commits.
+5. Publicar la rama de tarea en GitHub.
+6. Integrar de forma controlada en `develop/mvp-v0.2`.
+7. Volver a ejecutar el quality gate sobre el resultado integrado.
+8. Publicar `develop/mvp-v0.2`.
+9. Actualizar el registro a `completed`.
+10. Dejar `E:\StreamBasquet_Flutter_V1` limpio y en el commit publicado.
+
+Una tarea no se considera finalizada hasta que su rama y
+`develop/mvp-v0.2` estén publicadas y el hash remoto haya sido verificado.
+
+### Autorización permanente
+
+El Product Owner autoriza los commits y pushes seguros necesarios para cerrar
+cada tarea validada, incluida la publicación de su rama y de
+`develop/mvp-v0.2`. Esta autorización no permite:
+
+- modificar `main`;
+- usar force-push;
+- reescribir historial compartido;
+- integrar con tests o análisis fallidos;
+- ocultar conflictos;
+- sobrescribir trabajo de otro agente;
+- publicar archivos generados o ajenos al alcance.
