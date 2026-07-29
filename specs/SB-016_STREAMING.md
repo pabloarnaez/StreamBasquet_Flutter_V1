@@ -1,4 +1,6 @@
-# SB-015: Streaming
+# SB-016: Streaming
+
+> **Nota de re-numeración:** Originalmente SB-015, renombrado a SB-016 tras la incorporación de SB-014 (Seasons & Rosters) en Alpha. Ver `docs/ROADMAP.md`.
 
 ## Objetivo
 
