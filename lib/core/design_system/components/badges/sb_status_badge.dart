@@ -31,6 +31,7 @@ class SbStatusBadge extends StatelessWidget {
     final color = _toneColor(Theme.of(context).colorScheme);
     return Semantics(
       label: 'Estado: $label',
+      excludeSemantics: true,
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: color.withValues(alpha: 0.12),

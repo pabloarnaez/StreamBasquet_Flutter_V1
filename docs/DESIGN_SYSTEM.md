@@ -893,4 +893,14 @@ if (reduceMotion) {
 
 *Este documento es la fuente única de verdad para el sistema de diseño. Cualquier discrepancia entre este documento y el código debe resolverse actualizando el código para que coincida con este documento.*
 
+## 14. Implementación DS-001
+
+La API funcional vive en `lib/core/design_system/` y se consume mediante
+`design_system.dart`. `AppTheme` delega en `SbTheme` para conservar
+compatibilidad. El catálogo interno está disponible en
+`/internal/design-system` y no aparece en la navegación principal.
+
+La referencia operativa y el plan de migración viven en
+`docs/design-system/`.
+
 *Stream Básquet — 2026*

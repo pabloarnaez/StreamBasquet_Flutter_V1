@@ -18,6 +18,7 @@ class SbSectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      key: const ValueKey('sb-section-header'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
@@ -71,6 +72,7 @@ class SbResponsiveContainer extends StatelessWidget {
       builder: (context, constraints) {
         return Center(
           child: ConstrainedBox(
+            key: const ValueKey('sb-responsive-content'),
             constraints: BoxConstraints(maxWidth: maxWidth),
             child: Padding(
               padding: padding ?? _responsivePadding(constraints.maxWidth),

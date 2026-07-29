@@ -75,6 +75,8 @@ Pendiente para MVP:
 
 ### Estado de la documentación
 
+- DS-001: design system funcional en `lib/core/design_system/`, catálogo
+  interno `/internal/design-system` y migración incremental documentada.
 - `docs/ROADMAP.md`: actualizado con SB-016 completado y Beta re-numerado.
 - `docs/DECISION_LOG.md`: 43 ADRs registrados.
 - `docs/DOMAIN_MODEL.md`: Season ✅, Match ✅ implementado.

@@ -629,6 +629,19 @@ Cada decisión registra:
 
 ---
 
+### DL-047: Design System semántico con adopción incremental
+
+| Campo | Valor |
+|-------|-------|
+| **Fecha** | 2026-07-29 |
+| **Contexto** | Los widgets compartidos y tokens legacy necesitaban una API coherente sin bloquear el desarrollo ni migrar pantallas completas. |
+| **Decisión** | Crear `lib/core/design_system/` con tokens semánticos, temas Material 3, componentes base y catálogo interno. Mantener `AppTheme` como fachada compatible y migrar consumidores de forma incremental. |
+| **Consecuencias** | (+) API tipada, light/dark, accesibilidad y adopción segura. (-) Convivencia temporal con `lib/core/theme` y `lib/shared/widgets`. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | DS-001 |
+
+---
+
 ## Resumen de Decisiones
 
 | DL | Título | Sprint | Estado |
@@ -679,6 +692,7 @@ Cada decisión registra:
 | 044 | Match con estado tipado y reglas centralizadas | SB-016 | ✅ |
 | 045 | Reprogramación postponed → scheduled | SB-016 | ✅ |
 | 046 | Validación temporada completada en provider | SB-016 | ✅ |
+| 047 | Design System semántico con adopción incremental | DS-001 | ✅ |
 
 ---
 

@@ -5,7 +5,7 @@ class AppRoutes {
   static const String login = '/login';
   static const String home = '/home';
   static const String dashboard = '/dashboard';
-  static const String designSystem = '/design-system';
+  static const String designSystem = '/internal/design-system';
 
   static const String inicio = '/inicio';
   static const String clubes = '/clubes';
