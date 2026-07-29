@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 
+import '../design_system/catalog/design_system_catalog_page.dart';
 import '../../features/authentication/presentation/pages/login_page.dart';
 import '../../features/clubs/presentation/pages/category_detail_page.dart';
 import '../../features/clubs/presentation/pages/category_form_page.dart';
@@ -44,6 +45,10 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.dashboard,
       redirect: (context, state) => AppRoutes.inicio,
+    ),
+    GoRoute(
+      path: AppRoutes.designSystem,
+      builder: (context, state) => const DesignSystemCatalogPage(),
     ),
     StatefulShellRoute.indexedStack(
       builder:
