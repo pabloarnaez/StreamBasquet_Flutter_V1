@@ -61,13 +61,19 @@ GitHub Actions
 
 ---
 
-## Gobernanza de IA
+## AI Development Governance
 
-Este repositorio incluye un sistema de gobernanza para que agentes de IA (OpenCode, DeepSeek, etc.) trabajen de forma consistente. Ver:
+Este repositorio incluye un sistema de gobernanza para que agentes de IA (OpenCode, DeepSeek, etc.) trabajen de forma consistente.
 
-- `AGENTS.md` — reglas obligatorias para agentes
-- `docs/AI_GOVERNANCE_INDEX.md` — índice de gobernanza
-- Todo el paquete en `AGENTS.md`, `AI_MEMORY.md`, `ARCHITECTURE_RULES.md`, `CODE_STYLE.md`, `DEFINITION_OF_DONE.md`, `DEVELOPMENT_WORKFLOW.md`, `DOCUMENTATION_RULES.md`, `GIT_WORKFLOW.md`, `PRODUCT_CONTEXT.md`, `PROJECT_GOVERNANCE.md`, `SPRINT_TEMPLATE.md`
+| Archivo | Propósito |
+|---------|-----------|
+| `AGENTS.md` | Reglas obligatorias de comportamiento para todo agente que opere en el repositorio |
+| `PRODUCT_CONTEXT.md` | Visión del producto, problema que resuelve, MVP y usuarios |
+| `DEVELOPMENT_WORKFLOW.md` | Flujo de trabajo por sprint: preparación, implementación, validación, documentación, cierre |
+| `ARCHITECTURE_RULES.md` | Stack técnico, capas, bounded contexts y reglas de arquitectura |
+| `DEFINITION_OF_DONE.md` | Criterios de producto, código, tests, UX, documentación y Git para cerrar un sprint |
+| `AI_MEMORY.md` | Memoria persistente del proyecto: decisiones consolidadas, estado y pendientes |
+| `docs/AI_GOVERNANCE_INDEX.md` | Índice completo con orden de lectura y procedimientos |
 
 ---
 

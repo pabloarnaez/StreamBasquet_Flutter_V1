@@ -37,11 +37,24 @@ Completado:
 - Season.
 - Roster.
 - RosterMembership.
-- Reglas críticas y tests.
+- Reglas críticas y tests (9 tests unitarios).
+- SB-014 (Seasons & Rosters).
+- SB-015 (Hardening: deprecated fixes, dead code removal, governance pack).
+
+Estado de verificación al cierre de SB-015:
+
+- `flutter analyze`: 0 errors, 0 warnings, 34 infos.
+- `flutter test`: 9/9 passed.
+- Ramas: `feature/sb-006-seasons-rosters`. Sin merge a `main`.
+
+Fuente de verdad de pertenencia:
+
+- `RosterMembership` es la fuente de verdad para jugador ↔ equipo ↔ temporada.
+- `Player.teamId` permanece como campo legacy por compatibilidad transitoria. No se usa en consultas nuevas de planteles.
 
 Pendiente para MVP:
 
-- Match.
+- Match (próximo sprint funcional: SB-016).
 - Convocation.
 - Control Table.
 - GameEvent.
@@ -51,13 +64,22 @@ Pendiente para MVP:
 ### Fuera del MVP inicial
 
 - backend definitivo;
-- auth completa;
+- auth completa (SB-008, pendiente);
 - permisos completos;
-- Drift;
+- Drift (SB-007, fuera de alcance);
 - sincronización multi-dispositivo;
 - elegibilidad avanzada;
 - streaming profesional;
 - estadísticas avanzadas.
+
+### Estado de la documentación
+
+- `docs/ROADMAP.md`: actualizado con SB-014 real y Beta re-numerado.
+- `docs/DECISION_LOG.md`: 39 ADRs registrados.
+- `docs/DOMAIN_MODEL.md`: Season ✅ implementado.
+- `docs/MVP_SUCCESS_CRITERIA.md`: 5/17 + 1 parcial.
+- `CURRENT_PROJECT_STATE.md`: v2.0 actualizado.
+- Gobernanza IA: 12 archivos en raíz + índices en `docs/`.
 
 ### Reglas para futuros agentes
 

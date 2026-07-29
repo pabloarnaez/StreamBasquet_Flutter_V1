@@ -256,23 +256,18 @@ Ver `docs/SB-015_REPORT.md` para detalles.
 11. ✅ docs/AI_GOVERNANCE_INDEX.md creado
 12. ✅ docs/SB-015_REPORT.md generado
 
-## 14. Sprint: SB-015 — Documentación, Correcciones y Preparación (Completado)
+## 15. Gobernanza para agentes IA
 
-SB-015 fue un sprint de consolidación post-SB-014. No implementó nuevas features; limpió deuda técnica y actualizó la documentación estratégica.
+| Aspecto | Detalle |
+|---------|---------|
+| **Fecha de incorporación** | 2026-07-28 |
+| **Archivos creados** | 12 en raíz + `docs/AI_GOVERNANCE_INDEX.md` + `docs/AI_GOVERNANCE_INSTALLATION_REPORT.md` |
+| **Fuente operativa principal** | `AGENTS.md` — todo agente debe leerlo antes de modificar cualquier archivo |
+| **Memoria persistente** | `AI_MEMORY.md` — contiene decisiones consolidadas, estado completado y pendientes |
+| **Plantilla oficial** | `SPRINT_TEMPLATE.md` — debe usarse al abrir todo nuevo sprint |
+| **Regla** | Los agentes deben leer esta estructura completa antes de cada sprint, siguiendo el orden definido en `docs/AI_GOVERNANCE_INDEX.md` |
 
-**Resultados clave:**
-1. ✅ Corregidos 2 deprecated `withOpacity` → `.withValues(alpha:)`
-2. ✅ Eliminado `home_page.dart` (dead code, sin imports activos)
-3. ✅ `dart format .` — 16 archivos formateados
-4. ✅ `flutter analyze` — 0 errors, 0 warnings (34 infos pre-existentes)
-5. ✅ `flutter test` — 9/9 tests pasando
-6. ✅ ROADMAP.md actualizado: SB-014 agregado, sprint Beta re-numerado
-7. ✅ DECISION_LOG.md: 3 ADRs agregados (DL-037, DL-038, DL-039)
-8. ✅ DOMAIN_MODEL.md: Season marcado como ✅ Implementado
-9. ✅ MVP_SUCCESS_CRITERIA.md: MVP-06 ✅, MVP-09 ⚡, progreso 5/17 + 1 parcial
-10. ✅ docs/SB-015_REPORT.md generado
-
-## 15. Sprint Recomendado: SB-016 — Match CRUD
+## 16. Sprint Recomendado: SB-016 — Match CRUD
 
 **Objetivo:** Implementar CRUD completo de partidos (Match) para habilitar la creación, edición y visualización de partidos entre equipos, cerrando el ciclo de gestión deportiva básica.
 
