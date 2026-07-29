@@ -1,5 +1,9 @@
 # SB-018 — Mesa de Control Readiness
 
+> INT-001 integrado localmente: Mesa de Control debe consumir exclusivamente
+> convocatorias `locked`, preservando roster, equipo, dorsal y capitán del
+> snapshot. No debe recalcular pertenencia mediante `Player.teamId`.
+
 ## Dependencias disponibles
 
 - Match con estados tipados.
