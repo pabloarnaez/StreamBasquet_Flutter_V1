@@ -6,6 +6,7 @@ import 'package:stream_basquet/features/control_table/data/repositories/control_
 import 'package:stream_basquet/features/control_table/domain/entities/control_table_models.dart';
 import 'package:stream_basquet/features/control_table/domain/exceptions/control_table_exception.dart';
 import 'package:stream_basquet/features/control_table/domain/services/clock_source.dart';
+import 'package:stream_basquet/features/matches/presentation/providers/match_providers.dart';
 
 class _FakeClock implements ClockSource {
   _FakeClock(this.value);
@@ -96,6 +97,25 @@ void main() {
       throwsA(isA<ControlTableException>()),
     );
     expect(await repository.getByMatchId(''), isNull);
+  });
+
+  test('ID de partido inexistente no crea datos al abrir la URL', () async {
+    final missingContainer = ProviderContainer(
+      overrides: [
+        controlTableRepositoryProvider.overrideWithValue(repository),
+        clockSourceProvider.overrideWithValue(clock),
+        matchByIdProvider.overrideWith((ref, matchId) async => null),
+      ],
+    );
+    addTearDown(missingContainer.dispose);
+    final provider = controlTableControllerProvider('missing-match');
+    missingContainer.listen(provider, (_, _) {});
+
+    await expectLater(
+      missingContainer.read(provider.future),
+      throwsA(isA<ControlTableException>()),
+    );
+    expect(await repository.getByMatchId('missing-match'), isNull);
   });
 }
 

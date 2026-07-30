@@ -325,3 +325,13 @@ Flutter queda pendiente de ejecución en un entorno con el SDK disponible.
 ---
 
 *Este documento es un snapshot del estado actual del proyecto. Se actualiza al inicio de cada sprint.*
+
+## 18. SB-019 — Live Match Events
+
+- Proyección pública inmutable desde `ControlTableSession` y `MatchEvent`.
+- Snapshot conserva nombres y dorsales capturados por SB-018; no consulta
+  roster vivo ni `Player.teamId`.
+- Reconciliación por `sourceSequence`, secuencia pública compacta, deduplicación
+  y detección de gaps.
+- Pantalla de solo lectura en `/partidos/:matchId/en-vivo`.
+- Persistencia remota y WebSocket continúan fuera de alcance.

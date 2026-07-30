@@ -92,6 +92,7 @@ class ControlTableService {
   }
 
   ControlTableSession tick(ControlTableSession session) {
+    _ensureMutable(session);
     if (session.clock.status != GameClockStatus.running) return session;
     final now = clockSource.now();
     final startedAt = session.clock.lastStartedAt;
@@ -333,21 +334,12 @@ class ControlTableService {
 
   ControlTableSession undoLastEvent(ControlTableSession session) {
     _ensureMutable(session);
-    final target = session.events.lastWhere(
-      (event) => event.reversible,
-      orElse:
-          () =>
-              throw const ControlTableException(
-                'No hay un evento reversible disponible.',
-              ),
-    );
-    if (session.events.any(
-      (event) =>
-          event.type == MatchEventType.eventUndone &&
-          event.metadata['eventId'] == target.id,
-    )) {
-      throw const ControlTableException('El último evento ya fue deshecho.');
+    if (session.events.isEmpty || !session.events.last.reversible) {
+      throw const ControlTableException(
+        'El último evento no se puede deshacer de forma segura.',
+      );
     }
+    final target = session.events.last;
     var restored = session;
     switch (target.type) {
       case MatchEventType.scoreAdded:

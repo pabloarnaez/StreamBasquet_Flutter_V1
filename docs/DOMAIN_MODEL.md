@@ -1201,3 +1201,12 @@ La sesión contiene dos `ControlTableTeam`, cada uno derivado de una
 RosterMembership no se consulta después de crear la sesión. GameClock se
 calcula mediante una fuente de tiempo inyectable. Una sesión `finished` no
 admite mutaciones.
+## Live Match Events (SB-019)
+
+`LiveMatchFeed` agrega un `PublicMatchSnapshot` y una secuencia inmutable de
+`PublicMatchEvent`. Cada evento conserva `sourceEventId` y `sourceSequence` del
+`MatchEvent` autoritativo, además de una `publicSequence` compacta.
+
+`PublicTeamState` contiene nombres, jugadores y dorsales copiados desde el
+snapshot de Mesa de Control. No existe relación de lectura con roster vivo.
+El modelo público no referencia controllers ni operaciones mutables.

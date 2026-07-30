@@ -81,6 +81,31 @@ void main() {
 
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('posesión no desborda y responde en ancho móvil', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    var selected = PossessionSide.none;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: PossessionControls(
+            disabled: false,
+            value: selected,
+            onChanged: (value) => selected = value,
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Local'));
+    await tester.pump();
+
+    expect(selected, PossessionSide.home);
+    expect(tester.takeException(), isNull);
+  });
 }
 
 ControlTableSession _session() {

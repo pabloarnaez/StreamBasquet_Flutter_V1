@@ -723,3 +723,16 @@ Cada decisión registra:
 | **Consecuencias** | (+) Operación reproducible y auditable. (-) Persistencia y sincronización quedan pendientes. |
 | **Estado** | Aceptada |
 | **Sprint** | SB-018 |
+
+---
+
+### DL-049: Eventos públicos como proyección reconciliable
+
+| Campo | Valor |
+|---|---|
+| **Fecha** | 2026-07-29 |
+| **Contexto** | Clientes públicos necesitan marcador y eventos sin acceder a mutaciones operativas. |
+| **Decisión** | Proyectar MatchEvent a PublicMatchEvent, conservar sourceSequence, asignar publicSequence compacta y recuperar gaps mediante rebuild. Finished cierra el feed. |
+| **Consecuencias** | (+) Separación y trazabilidad. (+) Adaptable a backend remoto. (-) El transporte y la persistencia siguen pendientes. |
+| **Estado** | Aceptada |
+| **Sprint** | SB-019 |

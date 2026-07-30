@@ -17,3 +17,9 @@
 SB-018 Mesa de Control queda implementado en v0.2 Match Operations. El próximo
 incremento recomendado es SB-019 Live Match Events, condicionado por
 `docs/SB-019_LIVE_MATCH_EVENTS_READINESS.md`.
+
+# Actualización SB-019
+
+SB-019 Live Match Events implementa snapshot y feed público en memoria, con
+reconciliación y vista responsive. El siguiente incremento es SB-020 Remote
+Sync, condicionado por `docs/SB-020_REMOTE_SYNC_READINESS.md`.

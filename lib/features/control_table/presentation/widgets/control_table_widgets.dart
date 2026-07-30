@@ -258,16 +258,45 @@ class PossessionControls extends StatelessWidget {
   final ValueChanged<PossessionSide> onChanged;
 
   @override
-  Widget build(BuildContext context) => SegmentedButton<PossessionSide>(
-    segments: const [
-      ButtonSegment(value: PossessionSide.home, label: Text('Local')),
-      ButtonSegment(value: PossessionSide.none, label: Text('Sin posesión')),
-      ButtonSegment(value: PossessionSide.away, label: Text('Visitante')),
-    ],
-    selected: {value},
-    onSelectionChanged:
-        disabled ? null : (selection) => onChanged(selection.first),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      if (constraints.maxWidth < 480) {
+        return Wrap(
+          spacing: SbSpacing.sm,
+          runSpacing: SbSpacing.sm,
+          children:
+              PossessionSide.values
+                  .map(
+                    (side) => ChoiceChip(
+                      label: Text(_label(side)),
+                      selected: side == value,
+                      onSelected: disabled ? null : (_) => onChanged(side),
+                    ),
+                  )
+                  .toList(),
+        );
+      }
+      return SegmentedButton<PossessionSide>(
+        segments: const [
+          ButtonSegment(value: PossessionSide.home, label: Text('Local')),
+          ButtonSegment(
+            value: PossessionSide.none,
+            label: Text('Sin posesión'),
+          ),
+          ButtonSegment(value: PossessionSide.away, label: Text('Visitante')),
+        ],
+        selected: {value},
+        onSelectionChanged:
+            disabled ? null : (selection) => onChanged(selection.first),
+      );
+    },
   );
+
+  String _label(PossessionSide side) => switch (side) {
+    PossessionSide.home => 'Local',
+    PossessionSide.none => 'Sin posesión',
+    PossessionSide.away => 'Visitante',
+  };
 }
 
 class MatchEventLog extends StatelessWidget {
