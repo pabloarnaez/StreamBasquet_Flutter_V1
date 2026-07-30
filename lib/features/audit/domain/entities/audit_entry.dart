@@ -1,0 +1,69 @@
+import 'package:equatable/equatable.dart';
+
+class AuditEntry extends Equatable {
+  AuditEntry({
+    required this.id,
+    required this.organizationId,
+    this.userId,
+    required this.action,
+    required this.resourceType,
+    this.resourceId,
+    this.details = const {},
+    this.ipAddress,
+    this.userAgent,
+    DateTime? createdAt,
+  }) : createdAt = createdAt ?? DateTime.now();
+
+  final String id;
+  final String organizationId;
+  final String? userId;
+  final String action;
+  final String resourceType;
+  final String? resourceId;
+  final Map<String, dynamic> details;
+  final String? ipAddress;
+  final String? userAgent;
+  final DateTime createdAt;
+
+  factory AuditEntry.fromJson(Map<String, dynamic> json) => AuditEntry(
+        id: json['id']?.toString() ?? '',
+        organizationId: json['organizationId']?.toString() ?? '',
+        userId: json['userId']?.toString(),
+        action: json['action']?.toString() ?? '',
+        resourceType: json['resourceType']?.toString() ?? '',
+        resourceId: json['resourceId']?.toString(),
+        details: json['details'] is Map
+            ? json['details'] as Map<String, dynamic>
+            : {},
+        ipAddress: json['ipAddress']?.toString(),
+        userAgent: json['userAgent']?.toString(),
+        createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'organizationId': organizationId,
+        'userId': userId,
+        'action': action,
+        'resourceType': resourceType,
+        'resourceId': resourceId,
+        'details': details,
+        'ipAddress': ipAddress,
+        'userAgent': userAgent,
+        'createdAt': createdAt.toIso8601String(),
+      };
+
+  @override
+  List<Object?> get props => [
+        id,
+        organizationId,
+        userId,
+        action,
+        resourceType,
+        resourceId,
+        details,
+        ipAddress,
+        userAgent,
+        createdAt,
+      ];
+}

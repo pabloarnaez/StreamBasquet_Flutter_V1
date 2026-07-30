@@ -693,6 +693,13 @@ Cada decisión registra:
 | 045 | Reprogramación postponed → scheduled | SB-016 | ✅ |
 | 046 | Validación temporada completada en provider | SB-016 | ✅ |
 | 047 | Design System semántico con adopción incremental | DS-001 | ✅ |
+| 048 | Mesa de Control basada en snapshots y eventos | SB-018 | ✅ |
+| 049 | Eventos públicos como proyección reconciliable | SB-019 | ✅ |
+| 050 | Remote Sync como proyección idempotente con outbox | SB-020 | ✅ |
+| 051 | Adopción de Master Plan MVP v1.0 | SB-020 | ✅ |
+| 052 | Supabase como backend con RLS multi-tenant | SB-021 | ✅ |
+| 053 | Auditoría centralizada como feature independiente | SB-021 | ✅ |
+| 054 | SQL versionado como fuente de verdad del schema | SB-021 | ✅ |
 
 ---
 
@@ -736,7 +743,10 @@ Cada decisión registra:
 | **Consecuencias** | (+) Separación y trazabilidad. (+) Adaptable a backend remoto. (-) El transporte y la persistencia siguen pendientes. |
 | **Estado** | Aceptada |
 | **Sprint** | SB-019 |
-# DL-050: Remote Sync como proyección idempotente con outbox
+
+---
+
+### DL-050: Remote Sync como proyección idempotente con outbox
 
 | Campo | Valor |
 |---|---|
@@ -746,3 +756,55 @@ Cada decisión registra:
 | **Consecuencias** | (+) Recuperación offline e idempotencia testeable. (+) Backend futuro desacoplado. (-) Persistencia y transporte actuales son simulados. |
 | **Estado** | Aceptada |
 | **Sprint** | SB-020 |
+
+---
+
+### DL-051: Adopción de Master Plan MVP v1.0
+
+| Campo | Valor |
+|---|---|
+| **Fecha** | 2026-07-30 |
+| **Contexto** | El proyecto completó 20 sprints sin un documento único de visión, alcance y roadmap del MVP. |
+| **Decisión** | Crear `docs/MASTER_PLAN_V1.md` como documento rector. Todo sprint futuro debe referenciarlo. |
+| **Consecuencias** | (+) Visión unificada. (-) Documentación adicional a mantener. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-020 |
+
+---
+
+### DL-052: Supabase como backend con RLS multi-tenant
+
+| Campo | Valor |
+|---|---|
+| **Fecha** | 2026-07-30 |
+| **Contexto** | El MVP requiere persistencia, autenticación y tenant isolation. La arquitectura actual usa datasources en memoria. |
+| **Decisión** | Adoptar Supabase (PostgreSQL, Auth, RLS) como backend. Crear migraciones SQL versionadas, RLS por `organization_id`, y datasources Supabase intercambiables con Memory. |
+| **Consecuencias** | (+) Schema versionado. (+) RLS nativo. (+) Datasources intercambiables según entorno. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-021 |
+
+---
+
+### DL-053: Auditoría centralizada como feature independiente
+
+| Campo | Valor |
+|---|---|
+| **Fecha** | 2026-07-30 |
+| **Contexto** | No existía registro centralizado de acciones administrativas. |
+| **Decisión** | Crear feature `audit` con AuditEntry, repositorio abstracto, datasources Memory (dev) y Supabase (prod). |
+| **Consecuencias** | (+) Trazabilidad completa. (-) Overhead en operaciones de alta frecuencia. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-021 |
+
+---
+
+### DL-054: SQL versionado como fuente de verdad del schema
+
+| Campo | Valor |
+|---|---|
+| **Fecha** | 2026-07-30 |
+| **Contexto** | Las entidades Dart definen el modelo sin una representación única de base de datos. |
+| **Decisión** | Las migraciones SQL en `supabase/migrations/` son la fuente de verdad del schema. Versionadas por timestamp, idempotentes. |
+| **Consecuencias** | (+) Schema portable y explícito. (+) Entidades Dart deben reflejar migraciones. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-021 |
