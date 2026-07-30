@@ -26,44 +26,43 @@ class AuditEntry extends Equatable {
   final DateTime createdAt;
 
   factory AuditEntry.fromJson(Map<String, dynamic> json) => AuditEntry(
-        id: json['id']?.toString() ?? '',
-        organizationId: json['organizationId']?.toString() ?? '',
-        userId: json['userId']?.toString(),
-        action: json['action']?.toString() ?? '',
-        resourceType: json['resourceType']?.toString() ?? '',
-        resourceId: json['resourceId']?.toString(),
-        details: json['details'] is Map
-            ? json['details'] as Map<String, dynamic>
-            : {},
-        ipAddress: json['ipAddress']?.toString(),
-        userAgent: json['userAgent']?.toString(),
-        createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),
-      );
+    id: json['id']?.toString() ?? '',
+    organizationId: json['organizationId']?.toString() ?? '',
+    userId: json['userId']?.toString(),
+    action: json['action']?.toString() ?? '',
+    resourceType: json['resourceType']?.toString() ?? '',
+    resourceId: json['resourceId']?.toString(),
+    details:
+        json['details'] is Map ? json['details'] as Map<String, dynamic> : {},
+    ipAddress: json['ipAddress']?.toString(),
+    userAgent: json['userAgent']?.toString(),
+    createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),
+  );
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'organizationId': organizationId,
-        'userId': userId,
-        'action': action,
-        'resourceType': resourceType,
-        'resourceId': resourceId,
-        'details': details,
-        'ipAddress': ipAddress,
-        'userAgent': userAgent,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'organizationId': organizationId,
+    'userId': userId,
+    'action': action,
+    'resourceType': resourceType,
+    'resourceId': resourceId,
+    'details': details,
+    'ipAddress': ipAddress,
+    'userAgent': userAgent,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   @override
   List<Object?> get props => [
-        id,
-        organizationId,
-        userId,
-        action,
-        resourceType,
-        resourceId,
-        details,
-        ipAddress,
-        userAgent,
-        createdAt,
-      ];
+    id,
+    organizationId,
+    userId,
+    action,
+    resourceType,
+    resourceId,
+    details,
+    ipAddress,
+    userAgent,
+    createdAt,
+  ];
 }

@@ -808,3 +808,16 @@ Cada decisión registra:
 | **Consecuencias** | (+) Schema portable y explícito. (+) Entidades Dart deben reflejar migraciones. |
 | **Estado** | ✅ Aceptada |
 | **Sprint** | SB-021 |
+
+---
+
+### DL-055: Exclusión de supabase_flutter como dependencia directa
+
+| Campo | Valor |
+|---|---|
+| **Fecha** | 2026-07-30 |
+| **Contexto** | SB-021 crea infraestructura preparada para Supabase pero el SDK real (supabase_flutter) no está en pubspec.yaml. La arquitectura debe decidir si agregarlo ahora o mantener abstracciones. |
+| **Decisión** | **Opción A — sin dependencia**: la arquitectura compila sin supabase_flutter. Todos los contratos usan abstracciones propias (SupabaseClientProvider, SupabaseDatasourceHelper). El SDK se integrará en un sprint posterior cuando se requiera conexión productiva. Los datasources Memory son el backend por defecto en tests y desarrollo. |
+| **Consecuencias** | (+) Menor acoplamiento. (+) Tests sin SDK nativo. (+) Flexibilidad para cambiar de backend. (-) Implementaciones Supabase reales no funcionales hasta agregar SDK. (-) Migración futura requiere validación de compatibilidad. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-021 |

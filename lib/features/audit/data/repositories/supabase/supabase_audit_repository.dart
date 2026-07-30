@@ -13,14 +13,16 @@ class SupabaseAuditRepository implements AuditRepository {
   Future<void> record(AuditEntry entry) => _datasource.insert(entry);
 
   @override
-  Future<List<AuditEntry>> getByOrganization(String organizationId,
-      {int limit = 100, int offset = 0}) async {
+  Future<List<AuditEntry>> getByOrganization(
+    String organizationId, {
+    int limit = 100,
+    int offset = 0,
+  }) async {
     return _datasource.getAll(organizationId: organizationId);
   }
 
   @override
-  Future<List<AuditEntry>> getByAction(String action,
-      {int limit = 100}) async {
+  Future<List<AuditEntry>> getByAction(String action, {int limit = 100}) async {
     return _datasource.getByAction(action);
   }
 }

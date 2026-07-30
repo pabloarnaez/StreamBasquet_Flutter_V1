@@ -17,8 +17,10 @@ class SupabaseClientProvider {
   static Future<void> initialize() async {
     if (_initialized) return;
     if (!SupabaseConfig.hasValidConfig) {
-      debugPrint('[Supabase] Configuración no disponible. '
-          'Usando datasources en memoria.');
+      debugPrint(
+        '[Supabase] Configuración no disponible. '
+        'Usando datasources en memoria.',
+      );
       _initialized = true;
       return;
     }
