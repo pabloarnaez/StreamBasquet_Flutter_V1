@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/design_system/design_system.dart';
+import '../../../remote_sync/presentation/widgets/remote_sync_status_panel.dart';
 import '../../application/providers/live_match_providers.dart';
 import '../../domain/entities/live_match_models.dart';
 
@@ -34,7 +35,7 @@ class LiveMatchPage extends ConsumerWidget {
                       ref
                           .read(liveMatchControllerProvider(matchId).notifier)
                           .refresh(),
-              child: _LiveMatchContent(feed: value),
+              child: _LiveMatchContent(feed: value, matchId: matchId),
             ),
       ),
     );
@@ -42,8 +43,9 @@ class LiveMatchPage extends ConsumerWidget {
 }
 
 class _LiveMatchContent extends StatelessWidget {
-  const _LiveMatchContent({required this.feed});
+  const _LiveMatchContent({required this.feed, required this.matchId});
   final LiveMatchFeed feed;
+  final String matchId;
 
   @override
   Widget build(BuildContext context) {
@@ -66,6 +68,8 @@ class _LiveMatchContent extends StatelessWidget {
                         'Solo lectura · actualizado desde Mesa de Control',
                     action: _ConnectionBadge(status: feed.status),
                   ),
+                  const SizedBox(height: SbSpacing.sm),
+                  RemoteSyncStatusPanel(matchId: matchId),
                   const SizedBox(height: SbSpacing.lg),
                   if (desktop)
                     Row(

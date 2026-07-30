@@ -23,6 +23,7 @@ import '../../features/players/presentation/pages/player_detail_page.dart';
 import '../../features/players/presentation/pages/player_form_page.dart';
 import '../../features/players/presentation/pages/players_page.dart';
 import '../../features/profile/presentation/pages/perfil_page.dart';
+import '../../features/remote_sync/presentation/pages/remote_sync_diagnostics_page.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
 import '../../features/streaming/presentation/pages/streaming_page.dart';
 import '../../features/splash/presentation/pages/splash_page.dart';
@@ -53,6 +54,13 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.designSystem,
       builder: (context, state) => const DesignSystemCatalogPage(),
+    ),
+    GoRoute(
+      path: '/internal/remote-sync/:matchId',
+      builder:
+          (context, state) => RemoteSyncDiagnosticsPage(
+            matchId: state.pathParameters['matchId']!,
+          ),
     ),
     StatefulShellRoute.indexedStack(
       builder:

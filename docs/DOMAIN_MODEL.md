@@ -1210,3 +1210,13 @@ admite mutaciones.
 `PublicTeamState` contiene nombres, jugadores y dorsales copiados desde el
 snapshot de Mesa de Control. No existe relación de lectura con roster vivo.
 El modelo público no referencia controllers ni operaciones mutables.
+# Remote Sync (SB-020)
+
+`RemoteSyncSession` mantiene estado de conexión, secuencias y pendientes.
+`SyncEnvelope` transporta un `PublicMatchEvent` o `PublicMatchSnapshot`
+serializado con schema `v1`. `PendingSyncOperation` preserva reintentos en
+outbox; `RemoteSyncCursor` registra la última secuencia aceptada y
+`SyncConflict` describe divergencias sin modificar el feed local.
+
+Remote Sync depende de `LiveMatchRepository`, no de `ControlTableSession`,
+`Roster` ni `RosterMembership`.

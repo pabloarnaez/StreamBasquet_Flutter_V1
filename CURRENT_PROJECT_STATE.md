@@ -335,3 +335,15 @@ Flutter queda pendiente de ejecución en un entorno con el SDK disponible.
   y detección de gaps.
 - Pantalla de solo lectura en `/partidos/:matchId/en-vivo`.
 - Persistencia remota y WebSocket continúan fuera de alcance.
+# Actualización SB-020 — Remote Sync
+
+SB-020 agrega Remote Sync sobre el feed público de SB-019 mediante schema
+`v1`, outbox idempotente, cursor, reconciliación, retry determinista y un
+remoto simulado. El feed local continúa siendo la fuente de verdad y la Mesa
+de Control no recibe mutaciones desde sincronización.
+# Actualización SB-020 — Remote Sync
+
+SB-020 agrega Remote Sync sobre el feed público de SB-019 mediante schema
+`v1`, outbox idempotente, cursor, reconciliación, retry determinista y un
+remoto simulado. El feed local continúa siendo la fuente de verdad y la Mesa
+de Control no recibe mutaciones desde sincronización.

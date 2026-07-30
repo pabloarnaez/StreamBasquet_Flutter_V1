@@ -736,3 +736,13 @@ Cada decisión registra:
 | **Consecuencias** | (+) Separación y trazabilidad. (+) Adaptable a backend remoto. (-) El transporte y la persistencia siguen pendientes. |
 | **Estado** | Aceptada |
 | **Sprint** | SB-019 |
+# DL-050: Remote Sync como proyección idempotente con outbox
+
+| Campo | Valor |
+|---|---|
+| **Fecha** | 2026-07-30 |
+| **Contexto** | El feed público debe tolerar desconexiones y acks inciertos sin duplicar eventos ni modificar Mesa de Control. |
+| **Decisión** | Transportar únicamente la proyección de `LiveMatchRepository` mediante envelopes schema `v1`, identidad determinista, outbox, cursor y reconciliación. El remoto es derivado y reemplazable. |
+| **Consecuencias** | (+) Recuperación offline e idempotencia testeable. (+) Backend futuro desacoplado. (-) Persistencia y transporte actuales son simulados. |
+| **Estado** | Aceptada |
+| **Sprint** | SB-020 |

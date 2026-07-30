@@ -481,3 +481,8 @@ v3 ─────────────────────────�
 *Este documento es un documento vivo. Se actualiza al final de cada fase con lecciones aprendidas y ajustes en las estimaciones. Las fechas son estimadas y pueden variar según la disponibilidad de recursos y la complejidad encontrada.*
 
 *Stream Básquet — 2026*
+# Numeración MVP vigente
+
+SB-017 Convocatorias, SB-018 Mesa de Control, SB-019 Live Match Events,
+SB-020 Remote Sync y SB-021 Persistence/Backend. Las tablas históricas de este
+documento se conservan sin renombrar sus entradas.
