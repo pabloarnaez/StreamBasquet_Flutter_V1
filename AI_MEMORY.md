@@ -105,3 +105,11 @@ Pendiente para MVP:
 - sessionCreated y clockReset se reflejan en snapshot, no en el feed público.
 - La pantalla pública solo consume LiveMatchRepository y no expone mutaciones.
 - Finished cierra publicaciones posteriores; los gaps requieren rebuild.
+# Memoria agregada por SB-020
+
+- Remote Sync consume exclusivamente `LiveMatchRepository`; nunca reconstruye
+  el feed desde roster vivo ni modifica la Mesa de Control.
+- La identidad remota se deriva de forma determinista y la outbox conserva
+  operaciones offline.
+- Backend, persistencia durable, auth y seguridad quedan detrás de puertos para
+  SB-021.
