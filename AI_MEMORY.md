@@ -23,44 +23,44 @@
 - `Player.teamId` permanece temporalmente por compatibilidad.
 - Las bajas de membresía son lógicas.
 - Drift se posterga hasta estabilizar el dominio.
+- El producto será SaaS multi-tenant.
+- Flutter continuará como frontend.
+- Supabase es el backend objetivo (PostgreSQL, Auth, RLS).
+- SQL versionado es la fuente de verdad del schema.
+- Datasources intercambiables Memory ↔ Supabase según entorno.
+- Auditoría centralizada para operaciones críticas.
+- MVP prioriza web responsive.
+- Streaming, IA, estadísticas avanzadas quedan post-MVP.
 
 ### Estado conocido
 
-Completado:
+Completado e integrado en `develop/mvp-v0.2`:
 
-- App Shell.
-- Clubs CRUD.
-- Categories CRUD.
-- Teams CRUD.
-- Person y Player.
-- Players CRUD.
-- Season.
-- Roster.
-- RosterMembership.
-- Reglas críticas y tests (9 tests unitarios).
-- SB-014 (Seasons & Rosters).
-- SB-015 (Hardening: deprecated fixes, dead code removal, governance pack).
-- SB-016 (Match CRUD: entidad Match, MatchStatus enum, MatchRules, MatchRepository, 23 tests).
-- SB-017 (Convocatorias por partido y plantel, selección desde
-  RosterMembership, confirmación y bloqueo).
+- App Shell, Clubs, Categories, Teams, Person/Players, Season, Roster, RosterMembership.
+- SB-014 a SB-020 (Seasons → Matches → Convocations → DS → Control Table → Live Events → Remote Sync).
+- SB-021 (Persistence & Backend): migraciones SQL, datasources Supabase, auditoría.
 
-Estado de verificación al cierre de SB-016:
+Estado de verificación actual:
 
 - `flutter analyze`: 0 errors, 0 warnings, 39 infos.
-- `flutter test`: 35/35 passed (12 legacy + 23 match).
-- Rama: `feature/sb-016-matches`. Sin merge a `main`.
+- `flutter test`: 167+ tests pasando.
+- Rama: `feature/sb-021-persistence-backend`.
 
 Fuente de verdad de pertenencia:
 
 - `RosterMembership` es la fuente de verdad para jugador ↔ equipo ↔ temporada.
-- `Player.teamId` permanece como campo legacy por compatibilidad transitoria. No se usa en consultas nuevas de planteles.
+- `Player.teamId` permanece como campo legacy por compatibilidad transitoria.
 
-Pendiente para MVP:
+Fuente de verdad del schema de base de datos:
 
-- Control Table.
-- GameEvent.
-- Scoreboard.
-- Estadísticas mínimas.
+- `supabase/migrations/20260730000001_initial_schema.sql`
+
+Pendiente para MVP (SB-022 a SB-025):
+
+- SB-022 Autenticación y Autorización.
+- SB-023 Multi-tenant Organizations.
+- SB-024 Dashboard Institucional.
+- SB-025 Plataforma Web y Beta.
 
 ### Fuera del MVP inicial
 
