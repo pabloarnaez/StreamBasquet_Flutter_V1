@@ -23,48 +23,59 @@
 - `Player.teamId` permanece temporalmente por compatibilidad.
 - Las bajas de membresía son lógicas.
 - Drift se posterga hasta estabilizar el dominio.
+- El producto será SaaS multi-tenant.
+- Flutter continuará como frontend.
+- La infraestructura se mantendrá desacoplada del dominio.
+- Supabase es la alternativa recomendada para acelerar el MVP.
+- No se implementarán estadísticas avanzadas antes del MVP.
+- No se implementará streaming de video antes del MVP.
+- Cada tenant debe mantener aislamiento de datos.
+- El MVP prioriza web responsive.
+- El objetivo inmediato es completar SB-021 a SB-025.
 
 ### Estado conocido
 
-Completado:
+Completado e integrado en `develop/mvp-v0.2`:
 
-- App Shell.
-- Clubs CRUD.
-- Categories CRUD.
-- Teams CRUD.
-- Person y Player.
-- Players CRUD.
-- Season.
-- Roster.
-- RosterMembership.
-- Reglas críticas y tests (9 tests unitarios).
+- App Shell, Clubs, Categories, Teams, Person/Players, Season, Roster, RosterMembership.
 - SB-014 (Seasons & Rosters).
 - SB-015 (Hardening: deprecated fixes, dead code removal, governance pack).
-- SB-016 (Match CRUD: entidad Match, MatchStatus enum, MatchRules, MatchRepository, 23 tests).
-- SB-017 (Convocatorias por partido y plantel, selección desde
-  RosterMembership, confirmación y bloqueo).
+- SB-016 (Match CRUD: entidad Match, MatchStatus enum, MatchRules, 23 tests).
+- SB-017 (Convocatorias por partido y plantel).
+- DS-001 (Design System Foundations).
+- SB-018 (Control Table: sesiones, reloj, eventos, undo, finish inmutable).
+- SB-019 (Live Match Events: proyección pública, reconciliación, feed).
+- SB-020 (Remote Sync: outbox, cursor, reconciliación, remoto simulado).
 
-Estado de verificación al cierre de SB-016:
+Validación actual (develop/mvp-v0.2):
 
 - `flutter analyze`: 0 errors, 0 warnings, 39 infos.
-- `flutter test`: 35/35 passed (12 legacy + 23 match).
-- Rama: `feature/sb-016-matches`. Sin merge a `main`.
+- `flutter test`: 167/167 passed.
+- Rama: `develop/mvp-v0.2`. Publicado en origin.
 
 Fuente de verdad de pertenencia:
 
 - `RosterMembership` es la fuente de verdad para jugador ↔ equipo ↔ temporada.
 - `Player.teamId` permanece como campo legacy por compatibilidad transitoria. No se usa en consultas nuevas de planteles.
 
-Pendiente para MVP:
+Pendiente para MVP (según Master Plan V1):
 
-- Control Table.
-- GameEvent.
-- Scoreboard.
-- Estadísticas mínimas.
+- SB-021 Persistencia y Backend.
+- SB-022 Autenticación y Autorización.
+- SB-023 Multi-tenant Organizations.
+- SB-024 Dashboard Institucional.
+- SB-025 Plataforma Web y Beta.
 
-### Fuera del MVP inicial
+### Fuera del MVP inicial (según Master Plan V1)
 
-- backend definitivo;
+- streaming de video;
+- overlays avanzados;
+- estadísticas individuales completas;
+- quintetos y sustituciones automáticas;
+- IA, scouting, marketplace;
+- hardware dedicado;
+- app nativa (iOS/Android nativo);
+- pagos automáticos.
 - auth completa (SB-008, pendiente);
 - permisos completos;
 - Drift (SB-007, fuera de alcance);

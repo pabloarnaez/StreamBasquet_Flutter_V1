@@ -693,6 +693,14 @@ Cada decisión registra:
 | 045 | Reprogramación postponed → scheduled | SB-016 | ✅ |
 | 046 | Validación temporada completada en provider | SB-016 | ✅ |
 | 047 | Design System semántico con adopción incremental | DS-001 | ✅ |
+| 048 | Mesa de Control basada en snapshots y eventos | SB-018 | ✅ |
+| 049 | Eventos públicos como proyección reconciliable | SB-019 | ✅ |
+| 050 | Remote Sync como proyección idempotente con outbox | SB-020 | ✅ |
+| 051 | Adopción de Master Plan MVP v1.0 | SB-020 | ✅ |
+| 052 | Definición del alcance comercial MVP | SB-020 | ✅ |
+| 053 | Separación entre MVP y post-MVP | SB-020 | ✅ |
+| 054 | Estrategia multi-tenant con Supabase | SB-020 | ✅ |
+| 055 | Priorización web-first para MVP | SB-020 | ✅ |
 
 ---
 
@@ -736,7 +744,10 @@ Cada decisión registra:
 | **Consecuencias** | (+) Separación y trazabilidad. (+) Adaptable a backend remoto. (-) El transporte y la persistencia siguen pendientes. |
 | **Estado** | Aceptada |
 | **Sprint** | SB-019 |
-# DL-050: Remote Sync como proyección idempotente con outbox
+
+---
+
+### DL-050: Remote Sync como proyección idempotente con outbox
 
 | Campo | Valor |
 |---|---|
@@ -745,4 +756,69 @@ Cada decisión registra:
 | **Decisión** | Transportar únicamente la proyección de `LiveMatchRepository` mediante envelopes schema `v1`, identidad determinista, outbox, cursor y reconciliación. El remoto es derivado y reemplazable. |
 | **Consecuencias** | (+) Recuperación offline e idempotencia testeable. (+) Backend futuro desacoplado. (-) Persistencia y transporte actuales son simulados. |
 | **Estado** | Aceptada |
+| **Sprint** | SB-020 |
+
+---
+
+### DL-051: Adopción de Master Plan MVP v1.0
+
+| Campo | Valor |
+|---|---|
+| **Fecha** | 2026-07-30 |
+| **Contexto** | El proyecto había completado 20 sprints sin un documento único que definiera la visión completa del producto, el alcance del MVP, la estrategia de comercialización y el roadmap hacia el piloto. |
+| **Decisión** | Crear `docs/MASTER_PLAN_V1.md` como documento oficial de visión, alcance, arquitectura, modelo de datos, seguridad, offline, UX, métricas y roadmap. Todo sprint futuro debe referenciar este plan. |
+| **Consecuencias** | (+) Visión unificada para todos los agentes. (+) Roadmap claro hasta el piloto. (-) Documentación adicional que debe mantenerse actualizada. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-020 |
+
+---
+
+### DL-052: Definición del alcance comercial MVP
+
+| Campo | Valor |
+|---|---|
+| **Fecha** | 2026-07-30 |
+| **Contexto** | No existía una definición clara de quiénes serían los primeros clientes, qué plan comercial ofrecer ni cuándo se consideraría el MVP terminado. |
+| **Decisión** | Clientes iniciales: clubes, ligas pequeñas, torneos privados, colegios. Planes: piloto, club, liga. MVP terminado cuando una organización pueda completar el ciclo completo sin intervención técnica. |
+| **Consecuencias** | (+) Criterio objetivo de finalización de MVP. (+) Enfoque comercial definido. (-) Requiere validación con clientes reales. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-020 |
+
+---
+
+### DL-053: Separación entre MVP y post-MVP
+
+| Campo | Valor |
+|---|---|
+| **Fecha** | 2026-07-30 |
+| **Contexto** | Funcionalidades como streaming de video, estadísticas avanzadas, IA, scouting y marketplace competían por prioridad con el core deportivo. |
+| **Decisión** | Excluir del MVP: streaming de video, overlays avanzados, estadísticas individuales completas, quintetos, sustituciones, IA, scouting, marketplace, hardware, app nativa y pagos automáticos. Estas funcionalidades se documentan como post-MVP. |
+| **Consecuencias** | (+) Enfoque en el core deportivo. (-) Expectativas diferidas para ciertos stakeholders. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-020 |
+
+---
+
+### DL-054: Estrategia multi-tenant con Supabase como backend recomendado
+
+| Campo | Valor |
+|---|---|
+| **Fecha** | 2026-07-30 |
+| **Contexto** | El MVP requiere aislamiento de datos por organización, autenticación y persistencia. No hay backend ni base de datos implementados actualmente. |
+| **Decisión** | Adoptar arquitectura multi-tenant con `organization_id` en todas las tablas institucionales. Supabase (PostgreSQL, Auth, RLS, Realtime) es la alternativa recomendada para acelerar el MVP. NestJS + PostgreSQL + Docker queda como alternativa. |
+| **Consecuencias** | (+) Acelera desarrollo de backend. (+) RLS nativo para tenant isolation. (-) Vendor lock-in parcial con Supabase. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-020 |
+
+---
+
+### DL-055: Priorización web-first para MVP
+
+| Campo | Valor |
+|---|---|
+| **Fecha** | 2026-07-30 |
+| **Contexto** | Históricamente el proyecto priorizó mobile-first. El MVP necesita llegar a oficiales de mesa, entrenadores y administrativos que usarán la plataforma desde navegador. |
+| **Decisión** | El MVP prioriza web responsive como plataforma objetivo. Flutter web es el vehículo. La app nativa (iOS/Android nativo) queda post-MVP. |
+| **Consecuencias** | (+) Mayor alcance en escritorio. (+) Menos fragmentación de plataforma. (-) Flutter web tiene limitaciones en scroll y renderizado comparado con nativo. |
+| **Estado** | ✅ Aceptada |
 | **Sprint** | SB-020 |

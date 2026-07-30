@@ -1,20 +1,20 @@
 # Stream Básquet — Estado Actual del Proyecto
 
-> SB-018 agrega Mesa de Control sobre dos snapshots de convocatorias `locked`.
-> La sesión es única por partido, posee reloj determinista, eventos auditables,
-> undo limitado y estado `finished` inmutable.
+> Master Plan MVP v1.0 oficial incorporado. El proyecto avanza hacia SaaS
+> multi-tenant con backend, autenticación y web responsive. Sprints SB-016 a
+> SB-020 completados. Próximo: SB-021 Persistencia y Backend.
 
-**Fecha:** 2026-07-29  
-**Versión del documento:** 3.0  
-**Propósito:** Diagnóstico completo del proyecto. Actualizado durante SB-017 (Convocatorias).
+**Fecha:** 2026-07-30
+**Versión del documento:** 4.0
+**Propósito:** Diagnóstico completo del proyecto. Actualizado con Master Plan MVP v1.0.
 
 ---
 
 ## 1. Resumen Ejecutivo
 
-Stream Básquet es una plataforma Flutter para gestión integral del básquet (clubes, equipos, jugadores, partidos, estadísticas en vivo, streaming). Se encuentra en **Fase Alpha** (Q3 2026) con 10 sprints completados (SB-001 a SB-006 + SB-004.5 + SB-014 + SB-015 + SB-016), 2 pendientes (SB-007, SB-008).
+Stream Básquet es una plataforma SaaS para administrar, operar, registrar y publicar partidos de básquet, adaptable a clubes, asociaciones, federaciones, ligas, colegios y torneos privados. Se encuentra en **Fase Alpha** (Q3 2026) con sprints SB-001 a SB-020 completados e integrados en `develop/mvp-v0.2`.
 
-**Estado general:** El core arquitectónico está sólido. CRUD completo implementado para clubs, categorías, equipos, jugadores, temporadas, planteles y partidos. SB-016 implementó el módulo Match con 14 reglas de negocio, 6 estados con transiciones centralizadas, datasource en memoria, providers Riverpod y 35 tests unitarios (23 nuevos). 0 errores, 0 warnings, 35/35 tests pasando.
+**Estado general:** Dominio completo implementado: clubs, categorías, personas, jugadores, temporadas, planteles, partidos (14 reglas, 6 estados), convocatorias, Mesa de Control, Live Match Events y Remote Sync. Design System incorporado. 167 tests, 0 errores, 0 warnings. El Master Plan MVP v1.0 (`docs/MASTER_PLAN_V1.md`) establece la visión SaaS multi-tenant y el roadmap hacia el piloto.
 
 ---
 
@@ -143,16 +143,31 @@ Rutas standalone: /streaming/:id, /configuracion
 
 ---
 
-## 7. Pendientes (Sprints Alpha Restantes)
+## 7. Sprints Completados e Integrados (develop/mvp-v0.2)
 
-| Sprint | Prioridad | Dependencias | Esfuerzo estimado | Estado |
-|--------|-----------|-------------|-------------------|--------|
-| **SB-005: Players CRUD** | 🔴 Alta | SB-004.5 | 1 sprint | ✅ Completado |
-| **SB-014: Seasons & Rosters** | 🔴 Alta | SB-005 | 1 sprint | ✅ Completado |
-| **SB-015: Hardening** | 🟡 Media | SB-014 | 1 sprint | ✅ Completado |
-| **SB-016: Match CRUD** | 🔴 Alta | SB-014, SB-015 | 1 sprint | ✅ Completado |
-| **SB-007: Local Database** | 🟡 Media | SB-005, SB-014 (entities) | 2 sprints | 📝 Pendiente |
-| **SB-008: Auth** | 🔴 Alta | SB-003 | 2 sprints | 📝 Pendiente |
+| Sprint | Estado |
+|--------|--------|
+| SB-001 a SB-006 + SB-004.5 | ✅ Completados |
+| SB-014 Seasons & Rosters | ✅ Completado |
+| SB-015 Hardening | ✅ Completado |
+| SB-016 Match CRUD | ✅ Completado |
+| SB-017 Convocations | ✅ Completado |
+| DS-001 Design System | ✅ Completado |
+| SB-018 Control Table | ✅ Completado |
+| SB-019 Live Match Events | ✅ Completado |
+| SB-020 Remote Sync | ✅ Completado |
+
+## 7b. Roadmap hacia MVP (según Master Plan V1)
+
+| Sprint | Nombre | Duración est. | Dependencias |
+|--------|--------|---------------|-------------|
+| SB-021 | Persistencia y Backend | 5–8 días | SB-020 |
+| SB-022 | Autenticación y Autorización | 3–5 días | SB-021 |
+| SB-023 | Multi-tenant Organizations | 3–5 días | SB-022 |
+| SB-024 | Dashboard Institucional | 3–5 días | SB-023 |
+| SB-025 | Plataforma Web y Beta | 5–8 días | SB-024 |
+
+Estimación MVP piloto: **25–35 días efectivos**. Referencia: `docs/MASTER_PLAN_V1.md`
 
 ---
 
@@ -305,25 +320,6 @@ Ver `docs/SB-016_REPORT.md` para detalles.
 - Adopción incremental: no se migraron páginas ni reglas de negocio.
 - Tests específicos cubren temas, tokens, estados, responsive y catálogo.
 
-## 17. Sprint Recomendado: SB-017 — Convocatorias (MatchCall)
-
-**Objetivo:** Implementar el módulo de Convocatoria para seleccionar jugadores de un roster para un partido específico, cerrando el ciclo de preparación pre-partido.
-
-**Dependencias:** SB-016 (Match CRUD), SB-014 (RosterMembership)
-
-**Entregables esperados:**
-- Entidad MatchCall con estados (draft, confirmed, locked)
-- MatchCallEntry para jugadores convocados
-- Selección de jugadores desde RosterMembership activos
-- Reglas de negocio: no duplicados, no sin membresía, no locked, cupo máximo
-- UI en MatchDetailPage (reemplazar placeholder)
-- Tests unitarios para reglas de convocatoria
-
-**Estado:** Implementado en `feature/sb-017-convocations`. La validación
-Flutter queda pendiente de ejecución en un entorno con el SDK disponible.
-
----
-
 *Este documento es un snapshot del estado actual del proyecto. Se actualiza al inicio de cada sprint.*
 
 ## 18. SB-019 — Live Match Events
@@ -335,15 +331,21 @@ Flutter queda pendiente de ejecución en un entorno con el SDK disponible.
   y detección de gaps.
 - Pantalla de solo lectura en `/partidos/:matchId/en-vivo`.
 - Persistencia remota y WebSocket continúan fuera de alcance.
-# Actualización SB-020 — Remote Sync
 
-SB-020 agrega Remote Sync sobre el feed público de SB-019 mediante schema
-`v1`, outbox idempotente, cursor, reconciliación, retry determinista y un
-remoto simulado. El feed local continúa siendo la fuente de verdad y la Mesa
-de Control no recibe mutaciones desde sincronización.
-# Actualización SB-020 — Remote Sync
+## 19. SB-020 — Remote Sync
 
-SB-020 agrega Remote Sync sobre el feed público de SB-019 mediante schema
-`v1`, outbox idempotente, cursor, reconciliación, retry determinista y un
-remoto simulado. El feed local continúa siendo la fuente de verdad y la Mesa
-de Control no recibe mutaciones desde sincronización.
+- Remote Sync sobre feed público de SB-019 mediante schema `v1`.
+- Outbox idempotente, cursor, reconciliación, retry determinista.
+- Remoto simulado en memoria.
+- Feed local continúa como fuente de verdad.
+- Mesa de Control no recibe mutaciones desde sincronización.
+
+## 20. Master Plan MVP v1.0
+
+- Documento oficial: `docs/MASTER_PLAN_V1.md`
+- Visión: plataforma SaaS multi-tenant para gestión integral de básquet.
+- Backend recomendado: Supabase (PostgreSQL, Auth, RLS, Realtime).
+- MVP completo definido: registro → organización → usuarios → equipos → jugadores
+  → partido → convocatorias → Mesa de Control → publicación → finalización.
+- Roadmap restante: SB-021 a SB-025 (estimación 25–35 días).
+- Objetivo inmediato: SB-021 Persistencia y Backend.
