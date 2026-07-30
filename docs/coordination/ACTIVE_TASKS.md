@@ -26,15 +26,15 @@ Registro obligatorio antes y después de cada tarea.
 | Tarea | Responsable | Rama | Worktree | Base | Propiedad/alcance | Archivos de riesgo | Estado | Commit final | Validación |
 |---|---|---|---|---|---|---|---|---|---|---|
 | SB-018 Mesa de Control | Codex | `feature/sb-018-control-table` | `C:\Users\pablo\.codex\worktrees\26c2\StreamBasquet_Flutter_V1` | `cdb3aa3` | `lib/features/control_table/**`, tests y documentación SB-018 | `app_router.dart`, `match_detail_page.dart`, documentación maestra | completed | `ea49ae5` | 90/90; analyze 0 errores, 0 warnings |
-| SB-019 Live Match Events | Codex (integration) | `feature/sb-019-live-match-events` | — | `ea49ae5` | `lib/features/live_match_events/**`, tests SB-019 | `app_router.dart`, `match_detail_page.dart`, documentación maestra | integrating | — | — |
-| SB-020 Remote Sync | Codex (integration) | `feature/sb-020-remote-sync` | `C:\Users\pablo\.codex\worktrees\26c2\StreamBasquet_Flutter_V1` | SB-019 | `lib/features/remote_sync/**`, tests SB-020 | `app_router.dart`, `live_match_page.dart`, documentación maestra | integrating | — | — |
+| SB-019 Live Match Events | opencode | `feature/sb-019-live-match-events` | — | `ea49ae5` | `lib/features/live_match_events/**`, tests SB-019 | `app_router.dart`, `match_detail_page.dart`, documentación maestra | completed | merge into develop/mvp-v0.2 | 127 tests; analyze 0 errores, 0 warnings |
+| SB-020 Remote Sync | opencode | `feature/sb-020-remote-sync` | — | SB-019 | `lib/features/remote_sync/**`, tests SB-020 | `app_router.dart`, `live_match_page.dart`, documentación maestra | completed | merge into develop/mvp-v0.2 | 167 tests; analyze 0 errores, 0 warnings |
 
 ## Integración vigente
 
 - Checkout: `E:\StreamBasquet_Flutter_V1`
 - Rama: `develop/mvp-v0.2`
-- Último sprint integrado antes de este protocolo: `ea49ae5`
-- Integrador activo: opencode (SB-019 + SB-020)
+- Último sprint integrado: SB-020
+- Integrador activo: ninguno
 - Fecha: 2026-07-30
 
 ## Plantilla
