@@ -16,37 +16,56 @@ class LiveMatchMemoryDataSource {
   final Map<String, LiveMatchFeed> _feeds = {};
   final Map<String, StreamController<LiveMatchFeed?>> _controllers = {};
 
-  Future<PublicMatchSnapshot?> getSnapshot(String matchId) async =>
-      _feeds[matchId]?.snapshot;
+  Future<PublicMatchSnapshot?> getSnapshot(String matchId) async {
+    _validateMatchId(matchId);
+    final feed = _feeds[matchId];
+    return feed == null ? null : _copyFeed(feed).snapshot;
+  }
 
   Future<List<PublicMatchEvent>> getEventsAfter(
     String matchId,
     int sourceSequence,
-  ) async => List.unmodifiable(
-    (_feeds[matchId]?.events ?? const <PublicMatchEvent>[])
-        .where((event) => event.sourceSequence > sourceSequence)
-        .map(_copyEvent),
-  );
+  ) async {
+    _validateMatchId(matchId);
+    return List.unmodifiable(
+      (_feeds[matchId]?.events ?? const <PublicMatchEvent>[])
+          .where((event) => event.sourceSequence > sourceSequence)
+          .map(_copyEvent),
+    );
+  }
 
-  Stream<LiveMatchFeed?> watchFeed(String matchId) async* {
-    yield _feeds[matchId] == null ? null : _copyFeed(_feeds[matchId]!);
-    yield* _controller(matchId).stream;
+  Stream<LiveMatchFeed?> watchFeed(String matchId) {
+    _validateMatchId(matchId);
+    StreamSubscription<LiveMatchFeed?>? subscription;
+    late final StreamController<LiveMatchFeed?> output;
+    output = StreamController<LiveMatchFeed?>(
+      onListen: () {
+        subscription = _controller(matchId).stream.listen(
+          (feed) => output.add(feed == null ? null : _copyFeed(feed)),
+          onError: output.addError,
+          onDone: output.close,
+        );
+        final current = _feeds[matchId];
+        output.add(current == null ? null : _copyFeed(current));
+      },
+      onCancel: () => subscription?.cancel(),
+    );
+    return output.stream;
   }
 
   Future<LiveMatchFeed> rebuildFeed(ControlTableSession session) async {
+    _validateMatchId(session.matchId);
+    _validateSourceSequence(session);
     final current = _feeds[session.matchId];
-    if (current?.status == LiveMatchFeedStatus.finished &&
-        session.events.last.sequence > current!.snapshot.lastSourceSequence) {
-      throw const LiveMatchException('El feed finalizado está cerrado.');
-    }
-    _validateSourceSequence(session.events);
-    final events = <PublicMatchEvent>[];
-    final seenIds = <String>{};
-    final seenSequences = <int>{};
-    for (final source in session.events) {
-      if (!seenIds.add(source.id) || !seenSequences.add(source.sequence)) {
-        continue;
+    if (current?.status == LiveMatchFeedStatus.finished) {
+      if (session.events.last.sequence !=
+          current!.snapshot.lastSourceSequence) {
+        throw const LiveMatchException('El feed finalizado está cerrado.');
       }
+      return _copyFeed(current);
+    }
+    final events = <PublicMatchEvent>[];
+    for (final source in session.events) {
       final event = projector.project(source, events.length + 1);
       if (event != null) events.add(event);
     }
@@ -62,7 +81,12 @@ class LiveMatchMemoryDataSource {
     return _copyFeed(stored);
   }
 
-  void _validateSourceSequence(List<MatchEvent> events) {
+  void _validateSourceSequence(ControlTableSession session) {
+    final events = session.events;
+    if (events.isEmpty) {
+      throw const LiveMatchSequenceGapException(expected: 1, received: 0);
+    }
+    final seenIds = <String>{};
     for (var index = 0; index < events.length; index++) {
       final expected = index + 1;
       if (events[index].sequence != expected) {
@@ -71,6 +95,20 @@ class LiveMatchMemoryDataSource {
           received: events[index].sequence,
         );
       }
+      if (!seenIds.add(events[index].id)) {
+        throw LiveMatchDuplicateSourceException(events[index].id);
+      }
+      if (events[index].matchId != session.matchId) {
+        throw const LiveMatchException(
+          'El evento fuente pertenece a otro partido.',
+        );
+      }
+    }
+  }
+
+  void _validateMatchId(String matchId) {
+    if (matchId.trim().isEmpty) {
+      throw const LiveMatchException('ID de partido inválido.');
     }
   }
 

@@ -13,6 +13,43 @@ import 'package:stream_basquet/features/live_match_events/presentation/pages/liv
 import '../live_match_test_helper.dart';
 
 void main() {
+  for (final viewport in const [
+    (name: 'tablet', size: Size(800, 1000)),
+    (name: 'desktop', size: Size(1440, 1000)),
+  ]) {
+    testWidgets('${viewport.name} muestra marcador y feed sin overflow', (
+      tester,
+    ) async {
+      tester.view.physicalSize = viewport.size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final control = ControlTableRepositoryImpl(
+        ControlTableMemoryDataSource(),
+      );
+      await control.createOrGet(liveSession());
+      appRouter.go('/partidos/match/en-vivo');
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            controlTableRepositoryProvider.overrideWithValue(control),
+            liveMatchRepositoryProvider.overrideWithValue(
+              LiveMatchRepositoryImpl(LiveMatchMemoryDataSource()),
+            ),
+          ],
+          child: MaterialApp.router(routerConfig: appRouter),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Marcador público'), findsOneWidget);
+      expect(find.text('Últimos eventos'), findsOneWidget);
+      expect(find.byKey(const ValueKey('live-clock')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+  }
+
   testWidgets('ruta válida abre vista pública readonly a 320 sin overflow', (
     tester,
   ) async {

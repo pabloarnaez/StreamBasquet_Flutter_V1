@@ -13,3 +13,10 @@ class LiveMatchSequenceGapException extends LiveMatchException {
   final int expected;
   final int received;
 }
+
+class LiveMatchDuplicateSourceException extends LiveMatchException {
+  const LiveMatchDuplicateSourceException(this.sourceEventId)
+    : super('El evento fuente $sourceEventId está duplicado.');
+
+  final String sourceEventId;
+}

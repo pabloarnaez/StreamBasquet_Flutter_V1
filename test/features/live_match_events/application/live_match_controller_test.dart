@@ -89,4 +89,72 @@ void main() {
     );
     expect(await liveRepository.getSnapshot('missing'), isNull);
   });
+
+  test('initialize y subscribe concurrentes no duplican eventos', () async {
+    final provider = liveMatchControllerProvider('match');
+    container.listen(provider, (_, _) {});
+    await container.read(provider.future);
+    final controller = container.read(provider.notifier);
+
+    await Future.wait([
+      controller.initialize(),
+      controller.initialize(),
+      controller.subscribe(),
+      controller.subscribe(),
+    ]);
+    final updatedFeed = Completer<LiveMatchFeed>();
+    container.listen(provider, (_, next) {
+      final value = next.valueOrNull;
+      if (value?.snapshot.lastSourceSequence == 3 && !updatedFeed.isCompleted) {
+        updatedFeed.complete(value);
+      }
+    });
+    await controlRepository.save(
+      liveSession(
+        events: [
+          ...liveSession().events,
+          matchEvent(3, MatchEventType.clockPaused),
+        ],
+      ),
+    );
+    final feed = await updatedFeed.future;
+    expect(feed.events.map((event) => event.sourceSequence), [2, 3]);
+  });
+
+  test('gap reactivo expone estado sequenceGap y luego se recupera', () async {
+    final provider = liveMatchControllerProvider('match');
+    container.listen(provider, (_, _) {});
+    await container.read(provider.future);
+    final gap = Completer<LiveMatchFeed>();
+    final recovery = Completer<LiveMatchFeed>();
+    container.listen(provider, (_, next) {
+      final value = next.valueOrNull;
+      if (value?.status == LiveMatchFeedStatus.sequenceGap &&
+          !gap.isCompleted) {
+        gap.complete(value);
+      }
+      if (gap.isCompleted &&
+          value?.status == LiveMatchFeedStatus.live &&
+          !recovery.isCompleted) {
+        recovery.complete(value);
+      }
+    });
+    await controlRepository.save(
+      liveSession(
+        events: [
+          matchEvent(1, MatchEventType.sessionCreated),
+          matchEvent(3, MatchEventType.scoreAdded),
+        ],
+      ),
+    );
+    await gap.future;
+    expect(
+      container.read(provider).value!.status,
+      LiveMatchFeedStatus.sequenceGap,
+    );
+
+    await controlRepository.save(liveSession());
+    final recovered = await recovery.future;
+    expect(recovered.events, hasLength(1));
+  });
 }

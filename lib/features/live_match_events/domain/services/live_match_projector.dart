@@ -69,9 +69,10 @@ class LiveMatchProjector {
     );
     final status = switch (session.status) {
       ControlTableStatus.finished => LiveMatchFeedStatus.finished,
+      ControlTableStatus.ready ||
       ControlTableStatus.paused ||
       ControlTableStatus.periodEnded => LiveMatchFeedStatus.paused,
-      _ => LiveMatchFeedStatus.live,
+      ControlTableStatus.running => LiveMatchFeedStatus.live,
     };
     final possessionTeamId = switch (session.possession) {
       PossessionSide.home => session.homeTeam.teamId,

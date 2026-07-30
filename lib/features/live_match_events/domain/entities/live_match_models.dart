@@ -43,7 +43,7 @@ class PublicMatchEvent extends Equatable {
     this.playerId,
     this.value,
     this.status = PublicMatchEventStatus.published,
-  }) : payload = Map.unmodifiable(payload);
+  }) : payload = _freezeMap(payload);
 
   final String id;
   final String matchId;
@@ -78,6 +78,18 @@ class PublicMatchEvent extends Equatable {
     status,
   ];
 }
+
+Map<String, Object?> _freezeMap(Map<String, Object?> source) =>
+    Map.unmodifiable(
+      source.map((key, value) => MapEntry(key, _freezeValue(value))),
+    );
+
+Object? _freezeValue(Object? value) => switch (value) {
+  Map<String, Object?> map => _freezeMap(map),
+  List<Object?> list => List.unmodifiable(list.map(_freezeValue)),
+  Set<Object?> set => Set.unmodifiable(set.map(_freezeValue)),
+  _ => value,
+};
 
 class PublicPlayerSnapshot extends Equatable {
   const PublicPlayerSnapshot({
