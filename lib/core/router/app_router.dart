@@ -15,6 +15,7 @@ import '../../features/control_table/presentation/pages/control_table_page.dart'
 import '../../features/equipos/presentation/pages/equipos_page.dart';
 import '../../features/home/presentation/pages/inicio_page.dart';
 import '../../features/live/presentation/pages/en_vivo_page.dart';
+import '../../features/live_match_events/presentation/pages/live_match_page.dart';
 import '../../features/matches/presentation/pages/match_detail_page.dart';
 import '../../features/matches/presentation/pages/match_form_page.dart';
 import '../../features/matches/presentation/pages/match_list_page.dart';
@@ -282,6 +283,13 @@ final GoRouter appRouter = GoRouter(
                       path: 'mesa-control',
                       builder:
                           (context, state) => ControlTablePage(
+                            matchId: state.pathParameters['matchId']!,
+                          ),
+                    ),
+                    GoRoute(
+                      path: 'en-vivo',
+                      builder:
+                          (context, state) => LiveMatchPage(
                             matchId: state.pathParameters['matchId']!,
                           ),
                     ),

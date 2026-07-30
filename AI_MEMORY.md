@@ -97,3 +97,11 @@ Pendiente para MVP:
 - ControlTableSession es única por partido y `finished` es inmutable.
 - ClockSource permite reloj determinista y tests sin esperas reales.
 - Undo registra `eventUndone`; no elimina historial.
+
+# Memoria SB-019
+
+- MatchEvent interno es la fuente autoritativa; eventos públicos son proyecciones.
+- sourceSequence preserva trazabilidad; publicSequence es compacta y estable.
+- sessionCreated y clockReset se reflejan en snapshot, no en el feed público.
+- La pantalla pública solo consume LiveMatchRepository y no expone mutaciones.
+- Finished cierra publicaciones posteriores; los gaps requieren rebuild.

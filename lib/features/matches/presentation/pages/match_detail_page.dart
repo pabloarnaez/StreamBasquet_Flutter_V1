@@ -254,6 +254,14 @@ class MatchDetailPage extends ConsumerWidget {
                             ),
                       ),
                       const Divider(),
+                      ListTile(
+                        leading: const Icon(Icons.live_tv_outlined),
+                        title: const Text('Partido en vivo'),
+                        subtitle: const Text('Marcador y eventos públicos'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.push('/partidos/$matchId/en-vivo'),
+                      ),
+                      const Divider(),
                       _comingSoonItem(
                         context,
                         Icons.bar_chart,
