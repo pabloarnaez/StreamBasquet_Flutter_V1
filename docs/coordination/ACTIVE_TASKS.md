@@ -28,15 +28,16 @@ Registro obligatorio antes y después de cada tarea.
 | SB-018 Mesa de Control | Codex | `feature/sb-018-control-table` | `C:\Users\pablo\.codex\worktrees\26c2\StreamBasquet_Flutter_V1` | `cdb3aa3` | `lib/features/control_table/**`, tests y documentación SB-018 | `app_router.dart`, `match_detail_page.dart`, documentación maestra | completed | `ea49ae5` | 90/90; analyze 0 errores, 0 warnings |
 | SB-019 Live Match Events | opencode | `feature/sb-019-live-match-events` | — | `ea49ae5` | `lib/features/live_match_events/**`, tests SB-019 | `app_router.dart`, `match_detail_page.dart`, documentación maestra | completed | merge into develop/mvp-v0.2 | 127 tests; analyze 0 errores, 0 warnings |
 | SB-020 Remote Sync | opencode | `feature/sb-020-remote-sync` | — | SB-019 | `lib/features/remote_sync/**`, tests SB-020 | `app_router.dart`, `live_match_page.dart`, documentación maestra | completed | merge into develop/mvp-v0.2 | 167 tests; analyze 0 errores, 0 warnings |
-| SB-021 Persistence & Backend | opencode | `feature/sb-021-persistence-backend` | — | `develop/mvp-v0.2` | `lib/core/supabase/**`, `lib/features/audit/**`, `supabase/**`, datasources supabase por feature, docs SB-021 | `docs/DECISION_LOG.md`, `AI_MEMORY.md`, `pubspec.yaml` | completed | `1602291` | 179 tests; analyze 0 errores, 0 warnings |
+| SB-021 Persistence & Backend | opencode | `feature/sb-021-persistence-backend` | — | `develop/mvp-v0.2` | `lib/core/supabase/**`, `lib/features/audit/**`, `supabase/**`, datasources supabase por feature, docs SB-021 | `docs/DECISION_LOG.md`, `AI_MEMORY.md`, `pubspec.yaml` | completed | `39be270` (audit) + merge `b592084` | 179 tests; analyze 0 errores, 0 warnings |
 
 ## Integración vigente
 
 - Checkout: `E:\StreamBasquet_Flutter_V1`
 - Rama: `develop/mvp-v0.2`
-- Último sprint integrado: SB-021
+- Último sprint integrado: SB-021 (con auditoría 39be270)
+- Master Plan V1 integrado: `410201d`
 - Integrador activo: ninguno
-- Fecha: 2026-07-30
+- Fecha: 2026-07-31
 
 ## Plantilla
 

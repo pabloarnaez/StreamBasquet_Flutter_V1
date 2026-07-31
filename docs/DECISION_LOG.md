@@ -704,6 +704,7 @@ Cada decisión registra:
 | 056 | Supabase como backend con RLS multi-tenant | SB-021 | ✅ |
 | 057 | Auditoría centralizada como feature independiente | SB-021 | ✅ |
 | 058 | SQL versionado como fuente de verdad del schema | SB-021 | ✅ |
+| 059 | Exclusión de supabase_flutter como dependencia directa | SB-021 | ✅ |
 
 ---
 
@@ -867,7 +868,7 @@ Cada decisión registra:
 
 ---
 
-### DL-055: Exclusión de supabase_flutter como dependencia directa
+### DL-059: Exclusión de supabase_flutter como dependencia directa
 
 | Campo | Valor |
 |---|---|

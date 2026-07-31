@@ -12,7 +12,7 @@
 
 - [**AGENTS.md**](../AGENTS.md) — Reglas operativas para agentes de IA.
 - [**AI_MEMORY.md**](../AI_MEMORY.md) — Memoria persistente con decisiones consolidadas y estado conocido.
-- [**Decision Log**](DECISION_LOG.md) — Registro de todas las decisiones arquitectónicas y de producto (DL-001 a DL-058).
+- [**Decision Log**](DECISION_LOG.md) — Registro de todas las decisiones arquitectónicas y de producto (DL-001 a DL-059).
 - [**Coordinación Activa**](coordination/ACTIVE_TASKS.md) — Registro de tareas activas de múltiples agentes.
 
 ## Arquitectura y Desarrollo
