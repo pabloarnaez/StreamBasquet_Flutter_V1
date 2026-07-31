@@ -141,6 +141,7 @@ CREATE TABLE roles (
 
 CREATE TABLE permissions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   role_id UUID NOT NULL REFERENCES roles(id) ON DELETE CASCADE,
   resource TEXT NOT NULL,
   action TEXT NOT NULL,
@@ -466,6 +467,7 @@ CREATE INDEX idx_match_events_session ON match_events(session_id);
 
 CREATE TABLE public_match_snapshots (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   match_id UUID NOT NULL REFERENCES matches(id) UNIQUE,
   home_team_name TEXT NOT NULL,
   away_team_name TEXT NOT NULL,
@@ -484,6 +486,7 @@ CREATE INDEX idx_public_snapshots_match ON public_match_snapshots(match_id);
 
 CREATE TABLE public_match_events (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   match_id UUID NOT NULL REFERENCES matches(id),
   source_event_id UUID NOT NULL,
   source_sequence INTEGER NOT NULL,
@@ -551,6 +554,7 @@ CREATE INDEX idx_sync_conflicts_match ON sync_conflicts(match_id);
 
 CREATE TABLE remote_sync_sessions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   match_id UUID NOT NULL REFERENCES matches(id),
   status remote_sync_status NOT NULL DEFAULT 'idle',
   cursor_last_sequence INTEGER DEFAULT 0,
@@ -614,6 +618,7 @@ ALTER TABLE public_match_snapshots ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public_match_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sync_outbox ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sync_conflicts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE remote_sync_sessions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE audit_logs ENABLE ROW LEVEL SECURITY;
 
 -- Organization-level policies: users see only their organization's data
@@ -628,16 +633,21 @@ CREATE POLICY org_isolation_select ON organizations
   );
 
 -- Tenant isolation helper function
+-- SECURITY DEFINER so it can read memberships without RLS recursion:
+-- the memberships table itself has RLS policies that call this function.
 CREATE OR REPLACE FUNCTION auth.current_user_org_ids()
 RETURNS SETOF UUID
 LANGUAGE SQL
 STABLE
+SECURITY DEFINER
+SET search_path = public, auth
 AS $$
   SELECT organization_id FROM memberships
   WHERE user_id = auth.uid() AND is_active = true;
 $$;
 
--- Apply tenant isolation policies to all entity tables
+-- Apply tenant isolation policies to all entity tables.
+-- audit_logs is handled separately below (append-only).
 DO $$
 DECLARE
   tables TEXT[] := ARRAY[
@@ -647,7 +657,7 @@ DECLARE
     'matches', 'convocations', 'convocation_players',
     'control_table_sessions', 'control_table_players', 'match_events',
     'public_match_snapshots', 'public_match_events',
-    'sync_outbox', 'sync_conflicts', 'audit_logs'
+    'sync_outbox', 'sync_conflicts', 'remote_sync_sessions'
   ];
   t TEXT;
 BEGIN
@@ -679,17 +689,30 @@ BEGIN
 END;
 $$;
 
--- Public match snapshots and events: readable by anyone (for live scores)
+-- Public match snapshots and events: readable by anyone (for live scores).
+-- INSERT/UPDATE/DELETE remain tenant-isolated via the policies above.
 CREATE POLICY public_snapshots_select ON public_match_snapshots
   FOR SELECT USING (true);
 
 CREATE POLICY public_events_select ON public_match_events
   FOR SELECT USING (true);
 
--- Admin roles bypass RLS (managed at application level)
--- Super-admins can access all organizations
-CREATE POLICY admin_access ON organizations
-  FOR ALL USING (true);
+-- audit_logs is APPEND-ONLY: allow SELECT and INSERT for the tenant,
+-- but no UPDATE or DELETE from clients.
+CREATE POLICY audit_logs_tenant_select ON audit_logs
+  FOR SELECT USING (
+    organization_id IN (SELECT auth.current_user_org_ids())
+  );
+
+CREATE POLICY audit_logs_tenant_insert ON audit_logs
+  FOR INSERT WITH CHECK (
+    organization_id IN (SELECT auth.current_user_org_ids())
+  );
+
+-- NOTE: organization write/delete and role assignment are intentionally NOT
+-- granted here. Admin authorization requires real Auth + role checks, planned
+-- for SB-022/SB-023. Until then, institutional writes must go through a
+-- privileged path (e.g. migrations or a server-side service role).
 
 -- ============================================================
 -- TRIGGERS: updated_at

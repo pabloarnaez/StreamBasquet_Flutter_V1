@@ -71,13 +71,17 @@ remote_sync_sessions, audit_logs
 ## RLS implementado
 
 - Tenant isolation por `organization_id` en todas las tablas institucionales
-- Helper `auth.current_user_org_ids()` para políticas multi-tenant
-- Políticas SELECT, INSERT, UPDATE, DELETE por organization_id en cada tabla
+  (26 tablas con RLS habilitada, incluyendo `remote_sync_sessions`)
+- Helper `auth.current_user_org_ids()` con `SECURITY DEFINER` para políticas
+  multi-tenant sin recursión de RLS sobre `memberships`
+- Políticas SELECT, INSERT, UPDATE, DELETE por organization_id en 24 tablas
+  (generadas en bloque DO) + políticas explícitas
+- `audit_logs` es append-only: SOLO SELECT e INSERT por tenant, sin UPDATE/DELETE
 - Excepciones:
   - `public_match_snapshots` y `public_match_events`: SELECT público
-    `USING (true)` para live scores
-  - `organizations`: `FOR ALL USING (true)` — política preliminar que requiere
-    SB-022/SB-023 para acceso basado en roles reales
+    `USING (true)` para live scores (escrituras siguen tenant-isoladas)
+  - `organizations`: solo lectura por membresía (`org_isolation_select`);
+    escritura y roles administrados quedan pendientes de SB-022/SB-023
 - Trigger `update_updated_at_column()` en todas las tablas con updated_at
 
 ## Validación
@@ -116,9 +120,11 @@ remote_sync_sessions, audit_logs
 - Datasources Supabase son scaffold con métodos placeholder
 - Control Table datasource Supabase tiene implementación parcial
 - Remote Sync datasources Supabase pendientes de migrar
-- Política RLS `admin_access` en `organizations` es `USING (true)` — requiere
-  autenticación real (SB-022/SB-023) para restringir
+- Escritura institucional (organizaciones, roles, membresías) requiere
+  autenticación real y path privilegiado (SB-022/SB-023)
 - Tests de integración con base PostgreSQL real no implementados
+- FKs cross-tenant sin restricción compuesta (riesgo SB-023): p. ej. `teams.club_id`
+  no valida que club y team pertenezcan a la misma organización
 
 ## Riesgos SB-022 (Auth)
 

@@ -61,10 +61,20 @@ supabase/migrations/
 
 Every tenant-isolated table has RLS policies for SELECT, INSERT, UPDATE, DELETE
 based on `organization_id`. A helper function `auth.current_user_org_ids()`
-returns the organizations the authenticated user belongs to.
+returns the organizations the authenticated user belongs to. The helper is
+`SECURITY DEFINER` with a fixed `search_path` to avoid RLS recursion on
+`memberships`.
 
 Public match data (snapshots and events) has unrestricted SELECT access for
-live score viewing.
+live score viewing; writes remain tenant-isolated.
+
+`audit_logs` is append-only: SELECT and INSERT for the tenant, no UPDATE/DELETE
+from clients.
+
+Institutional writes (organizations, roles, memberships) are intentionally not
+granted to authenticated clients until SB-022/SB-023 provides real Auth and
+role checks. They must go through a privileged path (migrations or a server-side
+service role).
 
 ## Datasource Strategy
 
@@ -97,8 +107,11 @@ appropriate datasource implementation.
 |----------|-------------|----------|
 | SUPABASE_URL | Supabase project URL | Yes |
 | SUPABASE_ANON_KEY | Anonymous API key | Yes |
-| SUPABASE_SERVICE_ROLE_KEY | Service role key (admin) | Yes |
 | APP_ENV | development / production | No |
+
+> **Seguridad:** la service role key NO se expone al cliente móvil. Solo se
+> usa en server-side (edge functions / migrations) para writes institucionales
+> pendientes de SB-022/SB-023.
 
 ## ER Model
 

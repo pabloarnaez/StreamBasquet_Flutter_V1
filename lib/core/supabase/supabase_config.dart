@@ -11,11 +11,6 @@ class SupabaseConfig {
     defaultValue: 'your-anon-key-here',
   );
 
-  static String get supabaseServiceRoleKey => const String.fromEnvironment(
-    'SUPABASE_SERVICE_ROLE_KEY',
-    defaultValue: 'your-service-role-key-here',
-  );
-
   static String get appEnv =>
       const String.fromEnvironment('APP_ENV', defaultValue: 'development');
 
