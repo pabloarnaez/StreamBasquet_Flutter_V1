@@ -23,5 +23,8 @@ build/
 Thumbs.db
 Desktop.ini
 
+# Environment
+.env
+
 # Test
 coverage/
