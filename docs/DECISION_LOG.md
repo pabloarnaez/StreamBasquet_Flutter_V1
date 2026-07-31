@@ -697,9 +697,13 @@ Cada decisión registra:
 | 049 | Eventos públicos como proyección reconciliable | SB-019 | ✅ |
 | 050 | Remote Sync como proyección idempotente con outbox | SB-020 | ✅ |
 | 051 | Adopción de Master Plan MVP v1.0 | SB-020 | ✅ |
-| 052 | Supabase como backend con RLS multi-tenant | SB-021 | ✅ |
-| 053 | Auditoría centralizada como feature independiente | SB-021 | ✅ |
-| 054 | SQL versionado como fuente de verdad del schema | SB-021 | ✅ |
+| 052 | Definición del alcance comercial MVP | SB-020 | ✅ |
+| 053 | Separación entre MVP y post-MVP | SB-020 | ✅ |
+| 054 | Estrategia multi-tenant con Supabase | SB-020 | ✅ |
+| 055 | Priorización web-first para MVP | SB-020 | ✅ |
+| 056 | Supabase como backend con RLS multi-tenant | SB-021 | ✅ |
+| 057 | Auditoría centralizada como feature independiente | SB-021 | ✅ |
+| 058 | SQL versionado como fuente de verdad del schema | SB-021 | ✅ |
 
 ---
 
@@ -764,15 +768,67 @@ Cada decisión registra:
 | Campo | Valor |
 |---|---|
 | **Fecha** | 2026-07-30 |
-| **Contexto** | El proyecto completó 20 sprints sin un documento único de visión, alcance y roadmap del MVP. |
-| **Decisión** | Crear `docs/MASTER_PLAN_V1.md` como documento rector. Todo sprint futuro debe referenciarlo. |
-| **Consecuencias** | (+) Visión unificada. (-) Documentación adicional a mantener. |
+| **Contexto** | El proyecto había completado 20 sprints sin un documento único que definiera la visión completa del producto, el alcance del MVP, la estrategia de comercialización y el roadmap hacia el piloto. |
+| **Decisión** | Crear `docs/MASTER_PLAN_V1.md` como documento oficial de visión, alcance, arquitectura, modelo de datos, seguridad, offline, UX, métricas y roadmap. Todo sprint futuro debe referenciar este plan. |
+| **Consecuencias** | (+) Visión unificada para todos los agentes. (+) Roadmap claro hasta el piloto. (-) Documentación adicional que debe mantenerse actualizada. |
 | **Estado** | ✅ Aceptada |
 | **Sprint** | SB-020 |
 
 ---
 
-### DL-052: Supabase como backend con RLS multi-tenant
+### DL-052: Definición del alcance comercial MVP
+
+| Campo | Valor |
+|---|---|
+| **Fecha** | 2026-07-30 |
+| **Contexto** | No existía una definición clara de quiénes serían los primeros clientes, qué plan comercial ofrecer ni cuándo se consideraría el MVP terminado. |
+| **Decisión** | Clientes iniciales: clubes, ligas pequeñas, torneos privados, colegios. Planes: piloto, club, liga. MVP terminado cuando una organización pueda completar el ciclo completo sin intervención técnica. |
+| **Consecuencias** | (+) Criterio objetivo de finalización de MVP. (+) Enfoque comercial definido. (-) Requiere validación con clientes reales. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-020 |
+
+---
+
+### DL-053: Separación entre MVP y post-MVP
+
+| Campo | Valor |
+|---|---|
+| **Fecha** | 2026-07-30 |
+| **Contexto** | Funcionalidades como streaming de video, estadísticas avanzadas, IA, scouting y marketplace competían por prioridad con el core deportivo. |
+| **Decisión** | Excluir del MVP: streaming de video, overlays avanzados, estadísticas individuales completas, quintetos, sustituciones, IA, scouting, marketplace, hardware, app nativa y pagos automáticos. Estas funcionalidades se documentan como post-MVP. |
+| **Consecuencias** | (+) Enfoque en el core deportivo. (-) Expectativas diferidas para ciertos stakeholders. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-020 |
+
+---
+
+### DL-054: Estrategia multi-tenant con Supabase como backend recomendado
+
+| Campo | Valor |
+|---|---|
+| **Fecha** | 2026-07-30 |
+| **Contexto** | El MVP requiere aislamiento de datos por organización, autenticación y persistencia. No hay backend ni base de datos implementados actualmente. |
+| **Decisión** | Adoptar arquitectura multi-tenant con `organization_id` en todas las tablas institucionales. Supabase (PostgreSQL, Auth, RLS, Realtime) es la alternativa recomendada para acelerar el MVP. NestJS + PostgreSQL + Docker queda como alternativa. |
+| **Consecuencias** | (+) Acelera desarrollo de backend. (+) RLS nativo para tenant isolation. (-) Vendor lock-in parcial con Supabase. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-020 |
+
+---
+
+### DL-055: Priorización web-first para MVP
+
+| Campo | Valor |
+|---|---|
+| **Fecha** | 2026-07-30 |
+| **Contexto** | Históricamente el proyecto priorizó mobile-first. El MVP necesita llegar a oficiales de mesa, entrenadores y administrativos que usarán la plataforma desde navegador. |
+| **Decisión** | El MVP prioriza web responsive como plataforma objetivo. Flutter web es el vehículo. La app nativa (iOS/Android nativo) queda post-MVP. |
+| **Consecuencias** | (+) Mayor alcance en escritorio. (+) Menos fragmentación de plataforma. (-) Flutter web tiene limitaciones en scroll y renderizado comparado con nativo. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-020 |
+
+---
+
+### DL-056: Supabase como backend con RLS multi-tenant
 
 | Campo | Valor |
 |---|---|
@@ -785,7 +841,7 @@ Cada decisión registra:
 
 ---
 
-### DL-053: Auditoría centralizada como feature independiente
+### DL-057: Auditoría centralizada como feature independiente
 
 | Campo | Valor |
 |---|---|
@@ -798,7 +854,7 @@ Cada decisión registra:
 
 ---
 
-### DL-054: SQL versionado como fuente de verdad del schema
+### DL-058: SQL versionado como fuente de verdad del schema
 
 | Campo | Valor |
 |---|---|

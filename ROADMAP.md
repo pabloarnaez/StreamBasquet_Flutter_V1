@@ -1,25 +1,29 @@
-# Roadmap
+# Roadmap — Stream Básquet MVP v1.0
 
-## Fase 1
+## MVP v1.0 Master Plan
 
-- Definir MVP y alcance inicial.
-- Establecer arquitectura base y estructura de documentación.
+Referencia oficial: `docs/MASTER_PLAN_V1.md`
 
-## Fase 2
+Completado e integrado en `develop/mvp-v0.2`:
 
-- Implementar funcionalidades clave de producto.
-- Preparar integración continua y despliegues.
-- ✅ SB-017 Convocatorias: dominio, selección, confirmación, bloqueo e
-  integración con partidos.
-- Próximo: SB-018 Mesa de Control, consumiendo convocatorias bloqueadas.
-# Actualización SB-018
+| Sprint | Nombre | Estado |
+|--------|--------|--------|
+| SB-017 | Convocations | ✅ |
+| DS-001 | Design System Foundations | ✅ |
+| SB-018 | Control Table | ✅ |
+| SB-019 | Live Match Events | ✅ |
+| SB-020 | Remote Sync | ✅ |
+| SB-021 | Persistence Backend | ✅ |
 
-SB-018 Mesa de Control queda implementado en v0.2 Match Operations. El próximo
-incremento recomendado es SB-019 Live Match Events, condicionado por
-`docs/SB-019_LIVE_MATCH_EVENTS_READINESS.md`.
+Roadmap restante:
 
-# Actualización SB-019
+| Sprint | Nombre | Prioridad | Dependencias | Duración est. |
+|--------|--------|-----------|-------------|---------------|
+| SB-022 | Authentication and Authorization | 🔴 Alta | SB-021 | 3–5 días |
+| SB-023 | Multi-tenant Organizations | 🔴 Alta | SB-022 | 3–5 días |
+| SB-024 | Institutional Dashboard | 🟡 Media | SB-023 | 3–5 días |
+| SB-025 | Web Platform and Closed Beta | 🔴 Alta | SB-024 | 5–8 días |
 
-SB-019 Live Match Events implementa snapshot y feed público en memoria, con
-reconciliación y vista responsive. El siguiente incremento es SB-020 Remote
-Sync, condicionado por `docs/SB-020_REMOTE_SYNC_READINESS.md`.
+Estimación MVP piloto: **25–35 días efectivos** desde SB-020.
+
+Para el detalle completo de visión, alcance, arquitectura, modelo de datos, seguridad, offline, UX, métricas y definición de MVP terminado, consultar el documento oficial `docs/MASTER_PLAN_V1.md`.

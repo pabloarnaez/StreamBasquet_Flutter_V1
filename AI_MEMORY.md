@@ -25,26 +25,37 @@
 - Drift se posterga hasta estabilizar el dominio.
 - El producto será SaaS multi-tenant.
 - Flutter continuará como frontend.
-- Supabase es el backend objetivo (PostgreSQL, Auth, RLS).
+- La infraestructura se mantendrá desacoplada del dominio.
+- Supabase es el backend objetivo (PostgreSQL, Auth, RLS) — alternativa recomendada.
 - SQL versionado es la fuente de verdad del schema.
 - Datasources intercambiables Memory ↔ Supabase según entorno.
 - Auditoría centralizada para operaciones críticas.
-- MVP prioriza web responsive.
-- Streaming, IA, estadísticas avanzadas quedan post-MVP.
+- Cada tenant debe mantener aislamiento de datos.
+- El MVP prioriza web responsive.
+- No se implementarán streaming de video ni estadísticas avanzadas antes del MVP.
+- El objetivo inmediato es completar SB-022 a SB-025.
 
 ### Estado conocido
 
 Completado e integrado en `develop/mvp-v0.2`:
 
 - App Shell, Clubs, Categories, Teams, Person/Players, Season, Roster, RosterMembership.
-- SB-014 a SB-020 (Seasons → Matches → Convocations → DS → Control Table → Live Events → Remote Sync).
-- SB-021 (Persistence & Backend): migraciones SQL, datasources Supabase, auditoría.
+- SB-014 (Seasons & Rosters).
+- SB-015 (Hardening: deprecated fixes, dead code removal, governance pack).
+- SB-016 (Match CRUD: entidad Match, MatchStatus enum, MatchRules, 23 tests).
+- SB-017 (Convocatorias por partido y plantel).
+- DS-001 (Design System Foundations).
+- SB-018 (Control Table: sesiones, reloj, eventos, undo, finish inmutable).
+- SB-019 (Live Match Events: proyección pública, reconciliación, feed).
+- SB-020 (Remote Sync: outbox, cursor, reconciliación, remoto simulado).
+- SB-021 (Persistence & Backend): migraciones SQL versionadas, datasources
+  Supabase, auditoría centralizada.
 
-Estado de verificación actual:
+Validación actual (develop/mvp-v0.2):
 
-- `flutter analyze`: 0 errors, 0 warnings, 39 infos.
-- `flutter test`: 167+ tests pasando.
-- Rama: `feature/sb-021-persistence-backend`.
+- `flutter analyze`: 0 errors, 0 warnings, 40 infos.
+- `flutter test`: 179/179 passed.
+- Rama: `develop/mvp-v0.2`. Publicado en origin.
 
 Fuente de verdad de pertenencia:
 
@@ -55,16 +66,23 @@ Fuente de verdad del schema de base de datos:
 
 - `supabase/migrations/20260730000001_initial_schema.sql`
 
-Pendiente para MVP (SB-022 a SB-025):
+Pendiente para MVP (según Master Plan V1):
 
 - SB-022 Autenticación y Autorización.
 - SB-023 Multi-tenant Organizations.
 - SB-024 Dashboard Institucional.
 - SB-025 Plataforma Web y Beta.
 
-### Fuera del MVP inicial
+### Fuera del MVP inicial (según Master Plan V1)
 
-- backend definitivo;
+- streaming de video;
+- overlays avanzados;
+- estadísticas individuales completas;
+- quintetos y sustituciones automáticas;
+- IA, scouting, marketplace;
+- hardware dedicado;
+- app nativa (iOS/Android nativo);
+- pagos automáticos.
 - auth completa (SB-008, pendiente);
 - permisos completos;
 - Drift (SB-007, fuera de alcance);
