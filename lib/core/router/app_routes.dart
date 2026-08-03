@@ -14,6 +14,12 @@ class AppRoutes {
   static const String enVivo = '/en-vivo';
   static const String perfil = '/perfil';
 
+  static const String forgotPassword = '/forgot-password';
+  static const String sessionExpired = '/session-expired';
+  static const String forbidden = '/forbidden';
+  static const String organizationAccessRequired =
+      '/organization-access-required';
+
   static const String clubNew = '/clubes/new';
   static const String clubDetail = '/clubes/:id';
   static const String clubEdit = '/clubes/:id/edit';

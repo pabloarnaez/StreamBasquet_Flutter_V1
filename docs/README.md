@@ -44,6 +44,7 @@
 - [SB-021 Audit Report](reports/SB-021_AUDIT_REPORT.md)
 - [SB-021 Integration Report](reports/SB-021_INTEGRATION_REPORT.md)
 - [SB-021 Backend Architecture](architecture/SB021_BACKEND_ARCHITECTURE.md)
+- [SB-022 Report](reports/SB-022_REPORT.md)
 
 ## Producto
 

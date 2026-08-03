@@ -1,27 +1,34 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/router/app_routes.dart';
-import '../../../../shared/widgets/logo/sb_logo.dart';
+import '../../../authentication/application/controllers/auth_controller.dart';
 import '../../../../shared/widgets/loading/sb_loading.dart';
+import '../../../../shared/widgets/logo/sb_logo.dart';
 
 /// Splash screen displayed on application launch.
 ///
-/// Shows branding and automatically navigates to the login screen.
-class SplashPage extends StatefulWidget {
+/// Restaura la sesión persistida y deja que el router redirija según el estado
+/// de autenticación.
+class SplashPage extends ConsumerStatefulWidget {
   const SplashPage({super.key});
 
   @override
-  State<SplashPage> createState() => _SplashPageState();
+  ConsumerState<SplashPage> createState() => _SplashPageState();
 }
 
-class _SplashPageState extends State<SplashPage> {
+class _SplashPageState extends ConsumerState<SplashPage> {
+  bool _restoreStarted = false;
+
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(seconds: 2), () {
-      context.go(AppRoutes.login);
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _restore());
+  }
+
+  Future<void> _restore() async {
+    if (_restoreStarted) return;
+    _restoreStarted = true;
+    await ref.read(authControllerProvider.notifier).restoreSession();
   }
 
   @override

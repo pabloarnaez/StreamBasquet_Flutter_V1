@@ -705,6 +705,9 @@ Cada decisión registra:
 | 057 | Auditoría centralizada como feature independiente | SB-021 | ✅ |
 | 058 | SQL versionado como fuente de verdad del schema | SB-021 | ✅ |
 | 059 | Exclusión de supabase_flutter como dependencia directa | SB-021 | ✅ |
+| 060 | Auth como feature tipada sin SDK de Supabase | SB-022 | ✅ |
+| 061 | Autorización deny-by-default con matriz roles → permisos | SB-022 | ✅ |
+| 062 | Guard de rutas centralizado y testeable | SB-022 | ✅ |
 
 ---
 
@@ -868,7 +871,42 @@ Cada decisión registra:
 
 ---
 
-### DL-059: Exclusión de supabase_flutter como dependencia directa
+### DL-060: Auth como feature tipada sin SDK de Supabase
+
+| Campo | Valor |
+|---|---|
+| **Fecha** | 2026-07-31 |
+| **Contexto** | El MVP requiere autenticación (login, logout, sesiones) pero se mantiene DL-059 (sin supabase_flutter). |
+| **Decisión** | Crear la feature `authentication` con dominio tipado (AuthUser, AuthSession, UserProfile, AuthStatus, SessionStatus, AuthFailureType, AuthException), contrato AuthRepository, datasources Memory (por defecto) y Supabase (vía RemoteAuthClient abstraído, sin SDK), aplicación (AuthController, providers, auditoría de acceso) y presentación (login, forgot password, session expired). |
+| **Consecuencias** | (+) Errores tipados para UI. (+) Tests sin SDK. (+) Swap a Supabase real sin cambiar dominio. (-) Integración productiva del SDK queda pendiente. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-022 |
+
+---
+
+### DL-061: Autorización deny-by-default con matriz roles → permisos
+
+| Campo | Valor |
+|---|---|
+| **Fecha** | 2026-07-31 |
+| **Contexto** | No existía modelo de roles ni permisos; la operación usaba datos legados de `Player.teamId`. |
+| **Decisión** | Crear la feature `authorization`: catálogo central de permisos (~36), 8 roles de sistema, matriz explícita rol → permisos con política deny-by-default, AuthorizationService, repositorios de dominio y datasources Memory. `super_admin` se trata como bypass en los guards, no en la matriz. `OrganizationMembership` es la fuente de verdad de la relación usuario ↔ organización (RosterMembership sigue siendo fuente de verdad para pertenencia deportiva). |
+| **Consecuencias** | (+) Permisos explícitos y testeables. (+) Guards sin lógica en widgets. (-) Datasources Memory requieren migración a Supabase en SB-023. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-022 |
+
+---
+
+### DL-062: Guard de rutas centralizado y testeable
+
+| Campo | Valor |
+|---|---|
+| **Fecha** | 2026-07-31 |
+| **Contexto** | El router no protegía rutas; la navegación dependía de cada página. |
+| **Decisión** | Implementar `resolveAuthRedirect` como función pura en `auth_redirect.dart` (rutas públicas, estado de auth, organización activa y permisos por ruta), usar `routerRefresh` como `refreshListenable`, un `routerContainer` global (ProviderContainer) y `UncontrolledProviderScope` en `main.dart`. |
+| **Consecuencias** | (+) Redirect testeable y sin estado. (+) UI se refresca al cambiar auth/organización. (-) Las páginas que abren con router en tests requieren el container global. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-022 |
 
 | Campo | Valor |
 |---|---|
