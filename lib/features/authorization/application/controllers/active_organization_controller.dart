@@ -18,6 +18,8 @@ import 'active_organization_state.dart';
 /// los roles vigentes en ella. Los guards del router y la UI consumen este
 /// estado para decidir acceso.
 class ActiveOrganizationController extends Notifier<ActiveOrganizationState> {
+  int _operationVersion = 0;
+
   @override
   ActiveOrganizationState build() {
     return const ActiveOrganizationState();
@@ -31,12 +33,15 @@ class ActiveOrganizationController extends Notifier<ActiveOrganizationState> {
 
   /// Carga las membresías de [userId] y resuelve el contexto multi-tenant.
   Future<void> loadMemberships(String userId) async {
+    final operationVersion = ++_operationVersion;
     state = state.copyWith(isLoading: true, clearError: true);
     final memberships = await _membershipRepository.getByUser(userId);
+    if (operationVersion != _operationVersion) return;
     final resolution = await _tenantContextService.resolveForUser(
       userId: userId,
       memberships: memberships,
     );
+    if (operationVersion != _operationVersion) return;
     state = ActiveOrganizationState(
       memberships: memberships,
       activeOrganizationId: resolution.selectedOrganizationId,
@@ -47,22 +52,29 @@ class ActiveOrganizationController extends Notifier<ActiveOrganizationState> {
       error: resolution.context.error,
       isLoading: false,
     );
-    await _reloadRoles();
+    await _reloadRoles(operationVersion);
   }
 
   /// Selecciona una organización activa por [organizationId].
   Future<void> selectOrganization(String organizationId) async {
-    state = state.copyWith(
+    final operationVersion = ++_operationVersion;
+    final memberships = state.memberships;
+    final organizations = state.organizations;
+    final userId = state.activeMembership?.userId;
+    state = ActiveOrganizationState(
+      memberships: memberships,
+      organizations: organizations,
       isLoading: true,
-      activeOrganizationId: organizationId,
-      clearError: true,
+      accessStatus: OrganizationAccessStatus.loading,
     );
     final resolution = await _tenantContextService.resolveForUser(
-      userId: state.activeMembership?.userId ?? '',
-      memberships: state.memberships,
+      userId: userId ?? '',
+      memberships: memberships,
       preferredOrganizationId: organizationId,
     );
-    state = state.copyWith(
+    if (operationVersion != _operationVersion) return;
+    state = ActiveOrganizationState(
+      memberships: memberships,
       activeOrganizationId: resolution.selectedOrganizationId,
       organizations: resolution.organizations,
       activeOrganization: resolution.context.organization,
@@ -71,7 +83,7 @@ class ActiveOrganizationController extends Notifier<ActiveOrganizationState> {
       error: resolution.context.error,
       isLoading: false,
     );
-    await _reloadRoles();
+    await _reloadRoles(operationVersion);
   }
 
   /// Cambia la organización activa (alias de [selectOrganization]).
@@ -84,6 +96,7 @@ class ActiveOrganizationController extends Notifier<ActiveOrganizationState> {
 
   /// Limpia el contexto (p. ej. al cerrar sesión).
   void clear() {
+    _operationVersion++;
     state = const ActiveOrganizationState();
   }
 
@@ -92,11 +105,18 @@ class ActiveOrganizationController extends Notifier<ActiveOrganizationState> {
     required Organization organization,
     required OrganizationSettings settings,
   }) async {
-    state = state.copyWith(isLoading: true, clearError: true);
+    final operationVersion = ++_operationVersion;
+    state = ActiveOrganizationState(
+      memberships: state.memberships,
+      organizations: state.organizations,
+      isLoading: true,
+      accessStatus: OrganizationAccessStatus.loading,
+    );
     await _tenantContextService.createOrganization(
       organization: organization,
       settings: settings,
     );
+    if (operationVersion != _operationVersion) return;
     final memberships = state.memberships;
     state = ActiveOrganizationState(
       memberships: memberships,
@@ -107,10 +127,10 @@ class ActiveOrganizationController extends Notifier<ActiveOrganizationState> {
       accessStatus: OrganizationAccessStatus.active,
       isLoading: false,
     );
-    await _reloadRoles();
+    await _reloadRoles(operationVersion);
   }
 
-  Future<void> _reloadRoles() async {
+  Future<void> _reloadRoles(int operationVersion) async {
     final activeMembership = state.activeMembership;
     if (activeMembership == null) {
       state = state.copyWith(roles: const []);
@@ -119,6 +139,7 @@ class ActiveOrganizationController extends Notifier<ActiveOrganizationState> {
     final roles = <Role>[];
     for (final roleId in activeMembership.roleIds) {
       final role = await _roleRepository.getByCode(roleId);
+      if (operationVersion != _operationVersion) return;
       if (role != null) roles.add(role);
     }
     state = state.copyWith(roles: roles);

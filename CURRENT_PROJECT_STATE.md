@@ -353,3 +353,5 @@ Ver `docs/SB-016_REPORT.md` para detalles.
 # Actualización SB-023 (2026-08-03)
 
 SB-023 incorpora soporte multi-tenant en aplicación con backend Memory, contexto activo, navegación, branding/módulos básicos y migración Supabase preparada. La validación remota de RLS queda pendiente antes de producción. Próximo sprint: SB-024 Dashboard.
+
+La auditoría independiente posterior clasificó SB-023 como **NO-GO**: deben cerrarse repositorios globales, creación atómica, FKs y autorización RLS antes de integrar o iniciar SB-024.

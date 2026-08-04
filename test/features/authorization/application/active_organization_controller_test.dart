@@ -46,7 +46,12 @@ void main() {
       final initial = container.read(activeOrganizationControllerProvider);
       expect(initial.activeOrganizationId, 'org-a');
 
-      await controller().switchOrganization('org-b');
+      final switching = controller().switchOrganization('org-b');
+      final loading = container.read(activeOrganizationControllerProvider);
+      expect(loading.isLoading, isTrue);
+      expect(loading.activeOrganizationId, isNull);
+      expect(loading.activeOrganization, isNull);
+      await switching;
       final after = container.read(activeOrganizationControllerProvider);
       expect(after.activeOrganizationId, 'org-b');
       expect(after.activeOrganization?.slug, 'liga-litoral');

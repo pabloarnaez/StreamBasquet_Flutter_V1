@@ -57,7 +57,19 @@ class TenantContextService {
       );
     }
 
-    final activeMemberships = memberships.where((m) => m.isActive).toList();
+    final userMemberships =
+        memberships.where((membership) => membership.userId == userId).toList();
+    if (userMemberships.isEmpty) {
+      return TenantContextResolution(
+        context: const OrganizationContext(
+          accessStatus: OrganizationAccessStatus.accessDenied,
+          error: 'Las membresías no pertenecen al usuario autenticado.',
+        ),
+      );
+    }
+
+    final activeMemberships =
+        userMemberships.where((membership) => membership.isActive).toList();
     if (activeMemberships.isEmpty) {
       return TenantContextResolution(
         context: const OrganizationContext(

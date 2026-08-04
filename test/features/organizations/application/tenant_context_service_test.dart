@@ -115,6 +115,21 @@ void main() {
   }
 
   group('TenantContextService.resolveForUser', () {
+    test('niega memberships pertenecientes a otro usuario', () async {
+      final service = buildService();
+      final resolution = await service.resolveForUser(
+        userId: 'u-1',
+        memberships: [
+          membership(id: 'm-1', userId: 'u-2', organizationId: 'org-a'),
+        ],
+      );
+      expect(
+        resolution.context.accessStatus,
+        OrganizationAccessStatus.accessDenied,
+      );
+      expect(resolution.context.organization, isNull);
+    });
+
     test('sin membresías devuelve noOrganizations', () async {
       final service = buildService();
       final resolution = await service.resolveForUser(

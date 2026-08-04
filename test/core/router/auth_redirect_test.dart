@@ -95,6 +95,14 @@ void main() {
         ),
         AppRoutes.login,
       );
+      expect(
+        resolveAuthRedirect(
+          authState: unauthenticated,
+          orgState: noOrg,
+          path: AppRoutes.dashboard,
+        ),
+        AppRoutes.login,
+      );
     });
 
     test('requiere organización para rutas protegidas', () {
@@ -168,6 +176,7 @@ void main() {
   group('requiresOrganization', () {
     test('identifica rutas protegidas', () {
       expect(requiresOrganization(AppRoutes.inicio), isTrue);
+      expect(requiresOrganization(AppRoutes.dashboard), isTrue);
       expect(requiresOrganization('${AppRoutes.clubes}/1'), isTrue);
       expect(requiresOrganization(AppRoutes.login), isFalse);
       expect(requiresOrganization(AppRoutes.splash), isFalse);

@@ -15,9 +15,6 @@ const Set<String> publicPaths = {
   AppRoutes.sessionExpired,
   AppRoutes.forbidden,
   AppRoutes.organizationAccessRequired,
-  AppRoutes.dashboard,
-  AppRoutes.designSystem,
-  '/internal/remote-sync',
 };
 
 /// Rutas de gestión de organizaciones: exigen autenticación pero no una
@@ -37,6 +34,7 @@ bool requiresOrganization(String path) {
   }
   if (path.startsWith('/streaming/')) return false;
   return path.startsWith(AppRoutes.inicio) ||
+      path.startsWith(AppRoutes.dashboard) ||
       path.startsWith(AppRoutes.clubes) ||
       path.startsWith(AppRoutes.equipos) ||
       path.startsWith(AppRoutes.players) ||

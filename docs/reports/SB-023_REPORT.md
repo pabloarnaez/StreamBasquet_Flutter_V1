@@ -1,5 +1,9 @@
 # Reporte SB-023
 
+> **Estado posterior a auditoría:** NO-GO para integración. Consultar
+> `SB-023_AUDIT_REPORT.md`. La suite funcional no cubre todavía todas las
+> fronteras tenant-aware, la creación atómica ni el hardening RLS completo.
+
 ## Entregado
 
 Modelo Organization/Settings, slug validator, repositorios y datasources Memory, contexto tenant-aware, controller/providers Riverpod, rutas y páginas de organización, propagación de `organizationId`, reglas cross-tenant, mocks A/B, migración RLS incremental y tests de dominio/data/provider/router/UI/SQL.
