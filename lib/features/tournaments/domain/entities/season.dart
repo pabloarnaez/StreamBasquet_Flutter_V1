@@ -10,6 +10,7 @@ class Season extends Equatable {
     required this.endDate,
     this.status = SeasonStatus.draft,
     this.isActive = true,
+    this.organizationId,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) : createdAt = createdAt ?? DateTime.now(),
@@ -21,6 +22,7 @@ class Season extends Equatable {
   final DateTime endDate;
   final SeasonStatus status;
   final bool isActive;
+  final String? organizationId;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -51,6 +53,7 @@ class Season extends Equatable {
           DateTime.now(),
       status: SeasonStatus.fromString(json['status']?.toString()),
       isActive: json['isActive'] as bool? ?? true,
+      organizationId: json['organizationId']?.toString(),
       createdAt:
           DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
           DateTime.now(),
@@ -68,6 +71,7 @@ class Season extends Equatable {
       'endDate': endDate.toIso8601String(),
       'status': status.name,
       'isActive': isActive,
+      'organizationId': organizationId,
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt.toIso8601String(),
     };
@@ -80,6 +84,7 @@ class Season extends Equatable {
     DateTime? endDate,
     SeasonStatus? status,
     bool? isActive,
+    String? organizationId,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -90,6 +95,7 @@ class Season extends Equatable {
       endDate: endDate ?? this.endDate,
       status: status ?? this.status,
       isActive: isActive ?? this.isActive,
+      organizationId: organizationId ?? this.organizationId,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -103,6 +109,7 @@ class Season extends Equatable {
     endDate,
     status,
     isActive,
+    organizationId,
     createdAt,
     updatedAt,
   ];

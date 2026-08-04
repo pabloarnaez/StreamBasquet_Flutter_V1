@@ -9,6 +9,7 @@ final List<Team> mockTeams = [
     shortName: 'SBC 1ra',
     logoUrl: null,
     branch: 'Masculino',
+    organizationId: 'org-a',
   ),
   const Team(
     id: '2',
@@ -18,6 +19,7 @@ final List<Team> mockTeams = [
     shortName: 'SBC U21',
     logoUrl: null,
     branch: 'Masculino',
+    organizationId: 'org-a',
   ),
   const Team(
     id: '3',
@@ -27,6 +29,7 @@ final List<Team> mockTeams = [
     shortName: 'CABA 1ra',
     logoUrl: null,
     branch: 'Masculino',
+    organizationId: 'org-a',
   ),
   const Team(
     id: '4',
@@ -36,6 +39,7 @@ final List<Team> mockTeams = [
     shortName: 'ADC 1ra',
     logoUrl: null,
     branch: 'Femenino',
+    organizationId: 'org-b',
   ),
   const Team(
     id: '5',
@@ -45,6 +49,7 @@ final List<Team> mockTeams = [
     shortName: 'CSDR 1ra',
     logoUrl: null,
     branch: 'Masculino',
+    organizationId: 'org-b',
   ),
   const Team(
     id: '6',
@@ -54,5 +59,6 @@ final List<Team> mockTeams = [
     shortName: 'SMB 1ra',
     logoUrl: null,
     branch: 'Masculino',
+    organizationId: 'org-b',
   ),
 ];

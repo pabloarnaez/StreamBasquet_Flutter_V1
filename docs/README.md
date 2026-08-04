@@ -58,3 +58,6 @@
 - [User Flows SB-020](product/UserFlows/SB020_REMOTE_SYNC_FLOW.md)
 - [Acceptance Criteria SB-019](product/AcceptanceCriteria/SB019_ACCEPTANCE_CRITERIA.md)
 - [Acceptance Criteria SB-020](product/AcceptanceCriteria/SB020_ACCEPTANCE_CRITERIA.md)
+# Documentación SB-023
+
+Consultar `product/PRD/PRD_SB023_MULTI_TENANT.md`, `architecture/SB023_MULTI_TENANT_ARCHITECTURE.md` y `reports/SB-023_REPORT.md`. Estado: aplicación/Memory funcional; despliegue y validación Supabase remotos pendientes.

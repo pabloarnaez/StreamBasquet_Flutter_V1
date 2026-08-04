@@ -1,0 +1,67 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:stream_basquet/features/authorization/application/controllers/active_organization_controller.dart';
+import 'package:stream_basquet/features/authorization/application/providers/authorization_providers.dart';
+import 'package:stream_basquet/features/authorization/domain/catalog/role_catalog.dart';
+import 'package:stream_basquet/features/organizations/data/mocks/mock_tenant_memberships.dart';
+import 'package:stream_basquet/features/organizations/domain/enums/organization_access_status.dart';
+
+void main() {
+  late ProviderContainer container;
+
+  setUp(() {
+    container = ProviderContainer();
+  });
+
+  tearDown(() => container.dispose());
+
+  ActiveOrganizationController controller() =>
+      container.read(activeOrganizationControllerProvider.notifier);
+
+  group('ActiveOrganizationController multi-tenant (SB-023)', () {
+    test('usuario sin membresías queda en noOrganizations', () async {
+      await controller().loadMemberships(MockTenantUsers.noOrg);
+      final state = container.read(activeOrganizationControllerProvider);
+      expect(state.accessStatus, OrganizationAccessStatus.noOrganizations);
+      expect(state.hasActiveOrganization, isFalse);
+      expect(state.organizations, isEmpty);
+    });
+
+    test('usuario con membresía activa resuelve organización y rol', () async {
+      await controller().loadMemberships(MockTenantUsers.organizationAdmin);
+      final state = container.read(activeOrganizationControllerProvider);
+      expect(state.accessStatus, OrganizationAccessStatus.active);
+      expect(state.activeOrganizationId, 'org-a');
+      expect(state.activeOrganization?.slug, 'asociacion-capital');
+      expect(
+        state.roles.map((r) => r.code),
+        contains(SystemRoleCode.organizationAdmin),
+      );
+      expect(state.activeOrganizationSettings, isNotNull);
+    });
+
+    test('switchOrganization cambia de tenant y recalcula roles', () async {
+      await controller().loadMemberships(MockTenantUsers.multiTenant);
+      final initial = container.read(activeOrganizationControllerProvider);
+      expect(initial.activeOrganizationId, 'org-a');
+
+      await controller().switchOrganization('org-b');
+      final after = container.read(activeOrganizationControllerProvider);
+      expect(after.activeOrganizationId, 'org-b');
+      expect(after.activeOrganization?.slug, 'liga-litoral');
+      expect(
+        after.roles.map((r) => r.code),
+        contains(SystemRoleCode.tableOfficial),
+      );
+    });
+
+    test('clear limpia el contexto', () async {
+      await controller().loadMemberships(MockTenantUsers.organizationAdmin);
+      controller().clear();
+      final state = container.read(activeOrganizationControllerProvider);
+      expect(state.hasActiveOrganization, isFalse);
+      expect(state.organizations, isEmpty);
+    });
+  });
+}

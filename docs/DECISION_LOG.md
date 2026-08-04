@@ -916,3 +916,6 @@ Cada decisión registra:
 | **Consecuencias** | (+) Menor acoplamiento. (+) Tests sin SDK nativo. (+) Flexibilidad para cambiar de backend. (-) Implementaciones Supabase reales no funcionales hasta agregar SDK. (-) Migración futura requiere validación de compatibilidad. |
 | **Estado** | ✅ Aceptada |
 | **Sprint** | SB-021 |
+# DL-056 — Aislamiento multi-tenant deny-by-default
+
+Se adopta `OrganizationMembership` como autorización del tenant activo, `organizationId` explícito en recursos institucionales, validación central cross-tenant y RLS/FKs compuestas como barrera final. No existe fallback silencioso a otro tenant. La validación en Supabase remoto queda como gate operativo previo a producción.

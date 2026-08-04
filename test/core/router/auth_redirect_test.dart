@@ -7,6 +7,9 @@ import 'package:stream_basquet/features/authentication/domain/enums/auth_status.
 import 'package:stream_basquet/features/authorization/application/controllers/active_organization_state.dart';
 import 'package:stream_basquet/features/authorization/domain/catalog/role_catalog.dart';
 import 'package:stream_basquet/features/authorization/domain/entities/role.dart';
+import 'package:stream_basquet/features/organizations/domain/entities/organization.dart';
+import 'package:stream_basquet/features/organizations/domain/enums/organization_access_status.dart';
+import 'package:stream_basquet/features/organizations/domain/enums/organization_status.dart';
 
 void main() {
   const unauthenticated = AuthState(status: AuthStatus.unauthenticated);
@@ -169,6 +172,84 @@ void main() {
       expect(requiresOrganization(AppRoutes.login), isFalse);
       expect(requiresOrganization(AppRoutes.splash), isFalse);
     });
+  });
+
+  group('redirects multi-tenant (SB-023)', () {
+    const archivedOrg = Organization(
+      id: 'org-archived',
+      name: 'Archivada',
+      slug: 'org-archived',
+      status: OrganizationStatus.archived,
+    );
+
+    test('organización archivada redirige a organizationArchived', () {
+      const state = ActiveOrganizationState(
+        memberships: [],
+        activeOrganizationId: 'org-archived',
+        roles: [],
+        activeOrganization: archivedOrg,
+        accessStatus: OrganizationAccessStatus.organizationArchived,
+      );
+      expect(
+        resolveAuthRedirect(
+          authState: authenticated,
+          orgState: state,
+          path: AppRoutes.inicio,
+        ),
+        AppRoutes.organizationArchived,
+      );
+    });
+
+    test('acceso denegado redirige a organizationDenied', () {
+      const state = ActiveOrganizationState(
+        memberships: [],
+        activeOrganizationId: 'org-b',
+        roles: [],
+        accessStatus: OrganizationAccessStatus.accessDenied,
+      );
+      expect(
+        resolveAuthRedirect(
+          authState: authenticated,
+          orgState: state,
+          path: AppRoutes.clubes,
+        ),
+        AppRoutes.organizationDenied,
+      );
+    });
+
+    test('rutas de organizaciones no exigen organización activa', () {
+      for (final path in [
+        AppRoutes.organizations,
+        '${AppRoutes.organizations}/new',
+        AppRoutes.organizationSettings,
+        AppRoutes.organizationArchived,
+        AppRoutes.organizationDenied,
+      ]) {
+        expect(
+          resolveAuthRedirect(
+            authState: authenticated,
+            orgState: noOrg,
+            path: path,
+          ),
+          isNull,
+          reason: 'path $path debería pasar sin org activa',
+        );
+      }
+    });
+
+    test(
+      'sin org activa y estado activo redirige a organizationAccessRequired',
+      () {
+        expect(
+          resolveAuthRedirect(
+            authState: authenticated,
+            orgState: noOrg,
+            path: AppRoutes.inicio,
+          ),
+          AppRoutes.organizationAccessRequired,
+        );
+      },
+    );
   });
 
   group('requiredPermissionFor', () {

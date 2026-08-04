@@ -43,6 +43,7 @@ class PublicMatchEvent extends Equatable {
     this.playerId,
     this.value,
     this.status = PublicMatchEventStatus.published,
+    this.organizationId,
   }) : payload = _freezeMap(payload);
 
   final String id;
@@ -59,6 +60,7 @@ class PublicMatchEvent extends Equatable {
   final DateTime occurredAt;
   final Map<String, Object?> payload;
   final PublicMatchEventStatus status;
+  final String? organizationId;
 
   @override
   List<Object?> get props => [
@@ -76,6 +78,7 @@ class PublicMatchEvent extends Equatable {
     occurredAt,
     payload,
     status,
+    organizationId,
   ];
 }
 

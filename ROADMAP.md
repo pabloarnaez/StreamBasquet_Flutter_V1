@@ -27,3 +27,6 @@ Roadmap restante:
 Estimación MVP piloto: **25–35 días efectivos** desde SB-020.
 
 Para el detalle completo de visión, alcance, arquitectura, modelo de datos, seguridad, offline, UX, métricas y definición de MVP terminado, consultar el documento oficial `docs/MASTER_PLAN_V1.md`.
+# Estado SB-023
+
+Multi-tenant Organizations implementado en aplicación y preparado en SQL. Siguiente: SB-024 Dashboard, condicionado a validar RLS remotamente.

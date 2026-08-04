@@ -8,6 +8,7 @@ final List<Club> mockClubs = [
     logoUrl: null,
     city: 'Buenos Aires',
     country: 'Argentina',
+    organizationId: 'org-a',
   ),
   const Club(
     id: '2',
@@ -16,6 +17,7 @@ final List<Club> mockClubs = [
     logoUrl: null,
     city: 'Buenos Aires',
     country: 'Argentina',
+    organizationId: 'org-a',
   ),
   const Club(
     id: '3',
@@ -24,6 +26,7 @@ final List<Club> mockClubs = [
     logoUrl: null,
     city: 'Córdoba',
     country: 'Argentina',
+    organizationId: 'org-b',
   ),
   const Club(
     id: '4',
@@ -32,6 +35,7 @@ final List<Club> mockClubs = [
     logoUrl: null,
     city: 'Rosario',
     country: 'Argentina',
+    organizationId: 'org-b',
   ),
   const Club(
     id: '5',
@@ -40,5 +44,6 @@ final List<Club> mockClubs = [
     logoUrl: null,
     city: 'Mendoza',
     country: 'Argentina',
+    organizationId: 'org-b',
   ),
 ];

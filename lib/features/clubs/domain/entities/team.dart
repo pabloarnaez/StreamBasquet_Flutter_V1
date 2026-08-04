@@ -9,6 +9,7 @@ class Team extends Equatable {
     this.logoUrl,
     this.shortName,
     this.branch,
+    this.organizationId,
   });
 
   final String id;
@@ -18,6 +19,7 @@ class Team extends Equatable {
   final String? logoUrl;
   final String? shortName;
   final String? branch;
+  final String? organizationId;
 
   factory Team.fromJson(Map<String, dynamic> json) {
     return Team(
@@ -28,6 +30,7 @@ class Team extends Equatable {
       logoUrl: json['logoUrl']?.toString(),
       shortName: json['shortName']?.toString(),
       branch: json['branch']?.toString(),
+      organizationId: json['organizationId']?.toString(),
     );
   }
 
@@ -40,6 +43,7 @@ class Team extends Equatable {
       'logoUrl': logoUrl,
       'shortName': shortName,
       'branch': branch,
+      'organizationId': organizationId,
     };
   }
 
@@ -52,5 +56,6 @@ class Team extends Equatable {
     logoUrl,
     shortName,
     branch,
+    organizationId,
   ];
 }

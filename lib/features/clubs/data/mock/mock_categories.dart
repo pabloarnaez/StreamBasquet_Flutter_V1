@@ -10,6 +10,7 @@ final List<Category> mockCategories = [
     ageMax: 99,
     displayOrder: 1,
     isActive: true,
+    organizationId: 'org-a',
   ),
   const Category(
     id: 'cat-2',
@@ -20,6 +21,7 @@ final List<Category> mockCategories = [
     ageMax: 21,
     displayOrder: 2,
     isActive: true,
+    organizationId: 'org-a',
   ),
   const Category(
     id: 'cat-3',
@@ -30,6 +32,7 @@ final List<Category> mockCategories = [
     ageMax: 19,
     displayOrder: 3,
     isActive: true,
+    organizationId: 'org-a',
   ),
   const Category(
     id: 'cat-4',
@@ -40,6 +43,7 @@ final List<Category> mockCategories = [
     ageMax: 99,
     displayOrder: 1,
     isActive: true,
+    organizationId: 'org-a',
   ),
   const Category(
     id: 'cat-5',
@@ -50,6 +54,7 @@ final List<Category> mockCategories = [
     ageMax: 99,
     displayOrder: 1,
     isActive: true,
+    organizationId: 'org-b',
   ),
   const Category(
     id: 'cat-6',
@@ -60,6 +65,7 @@ final List<Category> mockCategories = [
     ageMax: 99,
     displayOrder: 1,
     isActive: true,
+    organizationId: 'org-b',
   ),
   const Category(
     id: 'cat-7',
@@ -70,5 +76,6 @@ final List<Category> mockCategories = [
     ageMax: 99,
     displayOrder: 1,
     isActive: true,
+    organizationId: 'org-b',
   ),
 ];

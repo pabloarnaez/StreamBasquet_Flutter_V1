@@ -25,6 +25,11 @@ import '../../features/live_match_events/presentation/pages/live_match_page.dart
 import '../../features/matches/presentation/pages/match_detail_page.dart';
 import '../../features/matches/presentation/pages/match_form_page.dart';
 import '../../features/matches/presentation/pages/match_list_page.dart';
+import '../../features/organizations/presentation/pages/organization_archived_page.dart';
+import '../../features/organizations/presentation/pages/organization_denied_page.dart';
+import '../../features/organizations/presentation/pages/organization_form_page.dart';
+import '../../features/organizations/presentation/pages/organization_settings_page.dart';
+import '../../features/organizations/presentation/pages/organizations_page.dart';
 import '../../features/players/presentation/pages/player_detail_page.dart';
 import '../../features/players/presentation/pages/player_form_page.dart';
 import '../../features/players/presentation/pages/players_page.dart';
@@ -80,6 +85,26 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.organizationAccessRequired,
       builder: (context, state) => const OrganizationAccessRequiredPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.organizations,
+      builder: (context, state) => const OrganizationsPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.organizationNew,
+      builder: (context, state) => const OrganizationFormPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.organizationSettings,
+      builder: (context, state) => const OrganizationSettingsPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.organizationArchived,
+      builder: (context, state) => const OrganizationArchivedPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.organizationDenied,
+      builder: (context, state) => const OrganizationDeniedPage(),
     ),
     GoRoute(
       path: AppRoutes.dashboard,

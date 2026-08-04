@@ -1,5 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../organizations/application/providers/organization_providers.dart';
+import '../../../organizations/application/services/tenant_context_service.dart';
+import '../../../organizations/domain/entities/organization.dart';
+import '../../../organizations/domain/entities/organization_settings.dart';
+import '../../../organizations/domain/enums/organization_access_status.dart';
 import '../../domain/entities/role.dart';
 import '../../domain/repositories/membership_repository.dart';
 import '../../domain/repositories/role_repository.dart';
@@ -8,9 +13,10 @@ import 'active_organization_state.dart';
 
 /// Controlador del contexto de organización activa.
 ///
-/// Carga las membresías del usuario autenticado, permite seleccionar una
-/// organización activa y expone los roles vigentes en ella. Los guards del
-/// router y la UI consumen este estado para decidir acceso.
+/// Carga las membresías del usuario autenticado, resuelve el contexto
+/// multi-tenant (organización activa, settings y estado de acceso) y expone
+/// los roles vigentes en ella. Los guards del router y la UI consumen este
+/// estado para decidir acceso.
 class ActiveOrganizationController extends Notifier<ActiveOrganizationState> {
   @override
   ActiveOrganizationState build() {
@@ -20,19 +26,25 @@ class ActiveOrganizationController extends Notifier<ActiveOrganizationState> {
   MembershipRepository get _membershipRepository =>
       ref.read(membershipRepositoryProvider);
   RoleRepository get _roleRepository => ref.read(roleRepositoryProvider);
+  TenantContextService get _tenantContextService =>
+      ref.read(tenantContextServiceProvider);
 
-  /// Carga las membresías de [userId] y selecciona la primera activa.
+  /// Carga las membresías de [userId] y resuelve el contexto multi-tenant.
   Future<void> loadMemberships(String userId) async {
-    state = state.copyWith(isLoading: true);
+    state = state.copyWith(isLoading: true, clearError: true);
     final memberships = await _membershipRepository.getByUser(userId);
-    final active =
-        memberships
-            .where((m) => m.isActive)
-            .map((m) => m.organizationId)
-            .firstOrNull;
+    final resolution = await _tenantContextService.resolveForUser(
+      userId: userId,
+      memberships: memberships,
+    );
     state = ActiveOrganizationState(
       memberships: memberships,
-      activeOrganizationId: active,
+      activeOrganizationId: resolution.selectedOrganizationId,
+      organizations: resolution.organizations,
+      activeOrganization: resolution.context.organization,
+      activeOrganizationSettings: resolution.context.settings,
+      accessStatus: resolution.context.accessStatus,
+      error: resolution.context.error,
       isLoading: false,
     );
     await _reloadRoles();
@@ -40,12 +52,62 @@ class ActiveOrganizationController extends Notifier<ActiveOrganizationState> {
 
   /// Selecciona una organización activa por [organizationId].
   Future<void> selectOrganization(String organizationId) async {
-    state = state.copyWith(activeOrganizationId: organizationId);
+    state = state.copyWith(
+      isLoading: true,
+      activeOrganizationId: organizationId,
+      clearError: true,
+    );
+    final resolution = await _tenantContextService.resolveForUser(
+      userId: state.activeMembership?.userId ?? '',
+      memberships: state.memberships,
+      preferredOrganizationId: organizationId,
+    );
+    state = state.copyWith(
+      activeOrganizationId: resolution.selectedOrganizationId,
+      organizations: resolution.organizations,
+      activeOrganization: resolution.context.organization,
+      activeOrganizationSettings: resolution.context.settings,
+      accessStatus: resolution.context.accessStatus,
+      error: resolution.context.error,
+      isLoading: false,
+    );
     await _reloadRoles();
   }
 
-  Future<void> refreshMemberships(String userId) async {
-    await loadMemberships(userId);
+  /// Cambia la organización activa (alias de [selectOrganization]).
+  Future<void> switchOrganization(String organizationId) {
+    return selectOrganization(organizationId);
+  }
+
+  /// Refresca el contexto desde cero.
+  Future<void> refresh(String userId) => loadMemberships(userId);
+
+  /// Limpia el contexto (p. ej. al cerrar sesión).
+  void clear() {
+    state = const ActiveOrganizationState();
+  }
+
+  /// Crea una organización nueva y la activa como contexto.
+  Future<void> createOrganization({
+    required Organization organization,
+    required OrganizationSettings settings,
+  }) async {
+    state = state.copyWith(isLoading: true, clearError: true);
+    await _tenantContextService.createOrganization(
+      organization: organization,
+      settings: settings,
+    );
+    final memberships = state.memberships;
+    state = ActiveOrganizationState(
+      memberships: memberships,
+      activeOrganizationId: organization.id,
+      organizations: [organization],
+      activeOrganization: organization,
+      activeOrganizationSettings: settings,
+      accessStatus: OrganizationAccessStatus.active,
+      isLoading: false,
+    );
+    await _reloadRoles();
   }
 
   Future<void> _reloadRoles() async {
@@ -60,12 +122,5 @@ class ActiveOrganizationController extends Notifier<ActiveOrganizationState> {
       if (role != null) roles.add(role);
     }
     state = state.copyWith(roles: roles);
-  }
-}
-
-extension _FirstOrNull<T> on Iterable<T> {
-  T? get firstOrNull {
-    final iterator = this.iterator;
-    return iterator.moveNext() ? iterator.current : null;
   }
 }

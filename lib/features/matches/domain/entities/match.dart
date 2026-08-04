@@ -14,6 +14,7 @@ class Match extends Equatable {
     this.round,
     this.matchNumber,
     this.notes,
+    this.organizationId,
     DateTime? createdAt,
     DateTime? updatedAt,
     this.cancelledAt,
@@ -31,6 +32,7 @@ class Match extends Equatable {
   final int? round;
   final int? matchNumber;
   final String? notes;
+  final String? organizationId;
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? cancelledAt;
@@ -73,6 +75,7 @@ class Match extends Equatable {
               ? int.tryParse(json['matchNumber'].toString())
               : null,
       notes: json['notes']?.toString(),
+      organizationId: json['organizationId']?.toString(),
       createdAt:
           DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
           DateTime.now(),
@@ -99,6 +102,7 @@ class Match extends Equatable {
       'round': round,
       'matchNumber': matchNumber,
       'notes': notes,
+      'organizationId': organizationId,
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt.toIso8601String(),
       'cancelledAt': cancelledAt?.toIso8601String(),
@@ -117,6 +121,7 @@ class Match extends Equatable {
     int? round,
     int? matchNumber,
     String? notes,
+    String? organizationId,
     DateTime? createdAt,
     DateTime? updatedAt,
     DateTime? cancelledAt,
@@ -133,6 +138,7 @@ class Match extends Equatable {
       round: round ?? this.round,
       matchNumber: matchNumber ?? this.matchNumber,
       notes: notes ?? this.notes,
+      organizationId: organizationId ?? this.organizationId,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       cancelledAt: cancelledAt ?? this.cancelledAt,
@@ -152,6 +158,7 @@ class Match extends Equatable {
     round,
     matchNumber,
     notes,
+    organizationId,
     createdAt,
     updatedAt,
     cancelledAt,

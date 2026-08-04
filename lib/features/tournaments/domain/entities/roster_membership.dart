@@ -14,6 +14,7 @@ class RosterMembership extends Equatable {
     this.leftAt,
     this.status = RosterMembershipStatus.active,
     this.isActive = true,
+    this.organizationId,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) : createdAt = createdAt ?? DateTime.now(),
@@ -28,6 +29,7 @@ class RosterMembership extends Equatable {
   final DateTime? leftAt;
   final RosterMembershipStatus status;
   final bool isActive;
+  final String? organizationId;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -78,6 +80,7 @@ class RosterMembership extends Equatable {
               : null,
       status: RosterMembershipStatus.fromString(json['status']?.toString()),
       isActive: json['isActive'] as bool? ?? true,
+      organizationId: json['organizationId']?.toString(),
       createdAt:
           DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
           DateTime.now(),
@@ -98,6 +101,7 @@ class RosterMembership extends Equatable {
       'leftAt': leftAt?.toIso8601String(),
       'status': status.name,
       'isActive': isActive,
+      'organizationId': organizationId,
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt.toIso8601String(),
     };
@@ -113,6 +117,7 @@ class RosterMembership extends Equatable {
     DateTime? leftAt,
     RosterMembershipStatus? status,
     bool? isActive,
+    String? organizationId,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -126,6 +131,7 @@ class RosterMembership extends Equatable {
       leftAt: leftAt ?? this.leftAt,
       status: status ?? this.status,
       isActive: isActive ?? this.isActive,
+      organizationId: organizationId ?? this.organizationId,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -142,6 +148,7 @@ class RosterMembership extends Equatable {
     leftAt,
     status,
     isActive,
+    organizationId,
     createdAt,
     updatedAt,
   ];

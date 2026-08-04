@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../organizations/data/mocks/mock_tenant_memberships.dart';
 import '../../data/datasources/memory/memory_membership_datasource.dart';
 import '../../data/datasources/memory/memory_permission_datasource.dart';
 import '../../data/datasources/memory/memory_role_datasource.dart';
@@ -16,7 +17,7 @@ import '../controllers/active_organization_controller.dart';
 import '../controllers/active_organization_state.dart';
 
 final memoryMembershipDatasourceProvider = Provider<MemoryMembershipDatasource>(
-  (ref) => MemoryMembershipDatasource(),
+  (ref) => MemoryMembershipDatasource()..seed(mockTenantMemberships),
 );
 
 final memoryRoleDatasourceProvider = Provider<MemoryRoleDatasource>(
@@ -63,4 +64,29 @@ final activePermissionsProvider = Provider<Set<String>>((ref) {
   final matrix = ref.watch(authorizationMatrixProvider);
   final roleCodes = orgState.roles.map((r) => r.code);
   return matrix.permissionsForRoles(roleCodes);
+});
+
+/// Organización activa resuelta (tenant).
+final activeOrganizationProvider = Provider((ref) {
+  return ref.watch(activeOrganizationControllerProvider).activeOrganization;
+});
+
+/// Configuración de la organización activa.
+final activeOrganizationSettingsProvider = Provider((ref) {
+  return ref
+      .watch(activeOrganizationControllerProvider)
+      .activeOrganizationSettings;
+});
+
+/// Módulos habilitados en la organización activa (multi-tenant).
+final activeModulesProvider = Provider((ref) {
+  return ref
+      .watch(activeOrganizationControllerProvider)
+      .activeOrganizationSettings
+      ?.modules;
+});
+
+/// Estado de acceso al contexto multi-tenant.
+final organizationAccessStatusProvider = Provider((ref) {
+  return ref.watch(activeOrganizationControllerProvider).accessStatus;
 });

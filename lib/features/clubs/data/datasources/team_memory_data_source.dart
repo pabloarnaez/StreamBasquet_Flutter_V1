@@ -10,6 +10,12 @@ class TeamMemoryDataSource {
 
   Future<List<Team>> getAll() async => List.unmodifiable(_teams);
 
+  Future<List<Team>> getByOrganization(String organizationId) async {
+    return List.unmodifiable(
+      _teams.where((t) => t.organizationId == organizationId),
+    );
+  }
+
   Future<Team?> getById(String id) async {
     for (final team in _teams) {
       if (team.id == id) return team;

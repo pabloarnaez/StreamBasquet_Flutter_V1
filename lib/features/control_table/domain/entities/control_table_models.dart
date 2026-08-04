@@ -217,6 +217,7 @@ class ControlTableSession extends Equatable {
     required this.createdAt,
     required this.updatedAt,
     this.finishedAt,
+    this.organizationId,
   }) : events = List.unmodifiable(events);
 
   final String id;
@@ -232,6 +233,7 @@ class ControlTableSession extends Equatable {
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? finishedAt;
+  final String? organizationId;
 
   bool get isFinished => status == ControlTableStatus.finished;
 
@@ -246,6 +248,7 @@ class ControlTableSession extends Equatable {
     List<MatchEvent>? events,
     DateTime? updatedAt,
     DateTime? finishedAt,
+    String? organizationId,
   }) => ControlTableSession(
     id: id,
     matchId: matchId,
@@ -260,6 +263,7 @@ class ControlTableSession extends Equatable {
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     finishedAt: finishedAt ?? this.finishedAt,
+    organizationId: organizationId ?? this.organizationId,
   );
 
   @override
@@ -277,5 +281,6 @@ class ControlTableSession extends Equatable {
     createdAt,
     updatedAt,
     finishedAt,
+    organizationId,
   ];
 }

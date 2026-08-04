@@ -10,6 +10,7 @@ class Category extends Equatable {
     this.ageMax,
     this.displayOrder,
     this.isActive = true,
+    this.organizationId,
   });
 
   final String id;
@@ -20,6 +21,7 @@ class Category extends Equatable {
   final int? ageMax;
   final int? displayOrder;
   final bool isActive;
+  final String? organizationId;
 
   factory Category.fromJson(Map<String, dynamic> json) {
     return Category(
@@ -31,6 +33,7 @@ class Category extends Equatable {
       ageMax: json['ageMax'] as int?,
       displayOrder: json['displayOrder'] as int?,
       isActive: json['isActive'] as bool? ?? true,
+      organizationId: json['organizationId']?.toString(),
     );
   }
 
@@ -44,6 +47,7 @@ class Category extends Equatable {
       'ageMax': ageMax,
       'displayOrder': displayOrder,
       'isActive': isActive,
+      'organizationId': organizationId,
     };
   }
 
@@ -57,5 +61,6 @@ class Category extends Equatable {
     ageMax,
     displayOrder,
     isActive,
+    organizationId,
   ];
 }

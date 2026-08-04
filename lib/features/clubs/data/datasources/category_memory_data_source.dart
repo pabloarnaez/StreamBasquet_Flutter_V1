@@ -10,6 +10,12 @@ class CategoryMemoryDataSource {
 
   Future<List<Category>> getAll() async => List.unmodifiable(_categories);
 
+  Future<List<Category>> getByOrganization(String organizationId) async {
+    return List.unmodifiable(
+      _categories.where((c) => c.organizationId == organizationId),
+    );
+  }
+
   Future<Category?> getById(String id) async {
     for (final cat in _categories) {
       if (cat.id == id) return cat;

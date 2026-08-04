@@ -22,6 +22,7 @@ final List<Player> mockPlayers = [
     dominantHand: DominantHand.derecha,
     status: PlayerStatus.activo,
     teamId: '1',
+    organizationId: 'org-a',
   ),
   const Player(
     id: '2',
@@ -40,6 +41,7 @@ final List<Player> mockPlayers = [
     dominantHand: DominantHand.derecha,
     status: PlayerStatus.activo,
     teamId: '1',
+    organizationId: 'org-a',
   ),
   const Player(
     id: '3',
@@ -58,6 +60,7 @@ final List<Player> mockPlayers = [
     dominantHand: DominantHand.izquierda,
     status: PlayerStatus.activo,
     teamId: '1',
+    organizationId: 'org-a',
   ),
   const Player(
     id: '4',
@@ -76,6 +79,7 @@ final List<Player> mockPlayers = [
     dominantHand: DominantHand.derecha,
     status: PlayerStatus.activo,
     teamId: '1',
+    organizationId: 'org-a',
   ),
   const Player(
     id: '5',
@@ -94,6 +98,7 @@ final List<Player> mockPlayers = [
     dominantHand: DominantHand.derecha,
     status: PlayerStatus.activo,
     teamId: '1',
+    organizationId: 'org-a',
   ),
   const Player(
     id: '6',
@@ -112,6 +117,7 @@ final List<Player> mockPlayers = [
     dominantHand: DominantHand.derecha,
     status: PlayerStatus.lesionado,
     teamId: '3',
+    organizationId: 'org-a',
   ),
   const Player(
     id: '7',
@@ -130,6 +136,7 @@ final List<Player> mockPlayers = [
     dominantHand: DominantHand.izquierda,
     status: PlayerStatus.activo,
     teamId: '3',
+    organizationId: 'org-a',
   ),
   const Player(
     id: '8',
@@ -148,5 +155,6 @@ final List<Player> mockPlayers = [
     dominantHand: DominantHand.ambidiestro,
     status: PlayerStatus.activo,
     teamId: '4',
+    organizationId: 'org-b',
   ),
 ];

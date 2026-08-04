@@ -6,6 +6,12 @@ class ConvocationMemoryDataSource {
 
   Future<List<Convocation>> getAll() async => List.unmodifiable(_items);
 
+  Future<List<Convocation>> getByOrganization(String organizationId) async {
+    return List.unmodifiable(
+      _items.where((c) => c.organizationId == organizationId),
+    );
+  }
+
   Future<Convocation?> getById(String id) async =>
       _items.where((item) => item.id == id).firstOrNull;
 

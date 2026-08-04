@@ -4,6 +4,7 @@ import '../../features/authorization/application/controllers/active_organization
 import '../../features/authorization/domain/catalog/authorization_matrix.dart';
 import '../../features/authorization/domain/catalog/permission_catalog.dart';
 import '../../features/authorization/domain/catalog/role_catalog.dart';
+import '../../features/organizations/domain/enums/organization_access_status.dart';
 import 'app_routes.dart';
 
 /// Rutas accesibles sin autenticación.
@@ -17,6 +18,16 @@ const Set<String> publicPaths = {
   AppRoutes.dashboard,
   AppRoutes.designSystem,
   '/internal/remote-sync',
+};
+
+/// Rutas de gestión de organizaciones: exigen autenticación pero no una
+/// organización activa.
+const Set<String> organizationPaths = {
+  AppRoutes.organizations,
+  AppRoutes.organizationNew,
+  AppRoutes.organizationSettings,
+  AppRoutes.organizationArchived,
+  AppRoutes.organizationDenied,
 };
 
 /// Determina si una ruta exige una organización activa.
@@ -111,7 +122,18 @@ String? resolveAuthRedirect({
     (r) => r.code == SystemRoleCode.superAdmin,
   );
 
-  if (requiresOrganization(path) && !isSuperAdmin) {
+  final isOrganizationPath = organizationPaths.any(
+    (p) => p == path || path.startsWith('$p/'),
+  );
+
+  if (requiresOrganization(path) && !isSuperAdmin && !isOrganizationPath) {
+    if (orgState.accessStatus ==
+        OrganizationAccessStatus.organizationArchived) {
+      return AppRoutes.organizationArchived;
+    }
+    if (orgState.accessStatus == OrganizationAccessStatus.accessDenied) {
+      return AppRoutes.organizationDenied;
+    }
     if (!orgState.hasActiveOrganization) {
       return AppRoutes.organizationAccessRequired;
     }

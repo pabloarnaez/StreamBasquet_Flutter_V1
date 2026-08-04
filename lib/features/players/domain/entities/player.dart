@@ -17,6 +17,7 @@ class Player extends Equatable {
     this.medicalClearance,
     this.status = PlayerStatus.activo,
     this.teamId,
+    this.organizationId,
   });
 
   final String id;
@@ -36,6 +37,9 @@ class Player extends Equatable {
   /// es ahora [RosterMembership] (lib/features/tournaments/).
   /// Este campo se eliminará cuando toda la UI migre a RosterMembership.
   final String? teamId;
+
+  /// Organización (tenant) a la que pertenece el jugador.
+  final String? organizationId;
 
   factory Player.fromJson(Map<String, dynamic> json) {
     return Player(
@@ -64,6 +68,7 @@ class Player extends Equatable {
               : null,
       status: PlayerStatus.fromString(json['status']?.toString()),
       teamId: json['teamId']?.toString(),
+      organizationId: json['organizationId']?.toString(),
     );
   }
 
@@ -80,6 +85,7 @@ class Player extends Equatable {
       'medicalClearance': medicalClearance?.toIso8601String(),
       'status': status.name,
       'teamId': teamId,
+      'organizationId': organizationId,
     };
   }
 
@@ -95,6 +101,7 @@ class Player extends Equatable {
     DateTime? medicalClearance,
     PlayerStatus? status,
     String? teamId,
+    String? organizationId,
   }) {
     return Player(
       id: id ?? this.id,
@@ -108,6 +115,7 @@ class Player extends Equatable {
       medicalClearance: medicalClearance ?? this.medicalClearance,
       status: status ?? this.status,
       teamId: teamId ?? this.teamId,
+      organizationId: organizationId ?? this.organizationId,
     );
   }
 
@@ -124,5 +132,6 @@ class Player extends Equatable {
     medicalClearance,
     status,
     teamId,
+    organizationId,
   ];
 }

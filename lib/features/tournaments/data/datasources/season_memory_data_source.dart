@@ -12,6 +12,12 @@ class SeasonMemoryDataSource {
 
   Future<List<Season>> getAll() async => List.unmodifiable(_seasons);
 
+  Future<List<Season>> getByOrganization(String organizationId) async {
+    return List.unmodifiable(
+      _seasons.where((s) => s.organizationId == organizationId),
+    );
+  }
+
   Future<Season?> getById(String id) async {
     for (final season in _seasons) {
       if (season.id == id) return season;

@@ -10,6 +10,7 @@ class Club extends Equatable {
     this.logoUrl,
     this.city,
     this.country,
+    this.organizationId,
   });
 
   /// Identificador único del club.
@@ -17,6 +18,9 @@ class Club extends Equatable {
 
   /// Nombre del club.
   final String name;
+
+  /// Organización (tenant) a la que pertenece el club.
+  final String? organizationId;
 
   /// Nombre corto del club.
   final String? shortName;
@@ -39,6 +43,7 @@ class Club extends Equatable {
       logoUrl: json['logoUrl']?.toString(),
       city: json['city']?.toString(),
       country: json['country']?.toString(),
+      organizationId: json['organizationId']?.toString(),
     );
   }
 
@@ -51,9 +56,18 @@ class Club extends Equatable {
       'logoUrl': logoUrl,
       'city': city,
       'country': country,
+      'organizationId': organizationId,
     };
   }
 
   @override
-  List<Object?> get props => [id, name, shortName, logoUrl, city, country];
+  List<Object?> get props => [
+    id,
+    name,
+    shortName,
+    logoUrl,
+    city,
+    country,
+    organizationId,
+  ];
 }
