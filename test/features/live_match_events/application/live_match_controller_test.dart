@@ -25,7 +25,7 @@ void main() {
       ControlTableMemoryDataSource(),
     );
     liveRepository = LiveMatchRepositoryImpl(LiveMatchMemoryDataSource());
-    await controlRepository.createOrGet(liveSession());
+    await controlRepository.createOrGet('org-test', liveSession());
     container = ProviderContainer(
       overrides: [
         activeOrganizationIdProvider.overrideWithValue('org-test'),
@@ -56,7 +56,7 @@ void main() {
     expect(feed.status, LiveMatchFeedStatus.live);
   });
 
-  test('suscripción reacciona a eventos nuevos de Mesa de Control', () async {
+  test('suscripciÃ³n reacciona a eventos nuevos de Mesa de Control', () async {
     final provider = liveMatchControllerProvider('match');
     container.listen(provider, (_, _) {});
     final initial = await container.read(provider.future);
@@ -70,6 +70,7 @@ void main() {
       }
     });
     await controlRepository.save(
+      'org-test',
       liveSession(
         events: [
           ...liveSession().events,
@@ -112,6 +113,7 @@ void main() {
       }
     });
     await controlRepository.save(
+      'org-test',
       liveSession(
         events: [
           ...liveSession().events,
@@ -142,6 +144,7 @@ void main() {
       }
     });
     await controlRepository.save(
+      'org-test',
       liveSession(
         events: [
           matchEvent(1, MatchEventType.sessionCreated),
@@ -155,7 +158,7 @@ void main() {
       LiveMatchFeedStatus.sequenceGap,
     );
 
-    await controlRepository.save(liveSession());
+    await controlRepository.save('org-test', liveSession());
     final recovered = await recovery.future;
     expect(recovered.events, hasLength(1));
   });

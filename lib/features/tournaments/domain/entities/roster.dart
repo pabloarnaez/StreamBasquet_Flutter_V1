@@ -1,11 +1,12 @@
-import 'package:equatable/equatable.dart';
+﻿import 'package:equatable/equatable.dart';
+import '../../../../core/errors/tenant_exception.dart';
 
 import '../enums/roster_status.dart';
 
 class Roster extends Equatable {
   Roster({
     required this.id,
-    required this.organizationId,
+    required String organizationId,
     required this.teamId,
     required this.seasonId,
     required this.name,
@@ -13,8 +14,7 @@ class Roster extends Equatable {
     this.isActive = true,
     DateTime? createdAt,
     DateTime? updatedAt,
-  }) : assert(id != ''),
-       assert(organizationId != ''),
+  }) : organizationId = requireOrganizationId(organizationId),
        createdAt = createdAt ?? DateTime.now(),
        updatedAt = updatedAt ?? DateTime.now();
 
@@ -41,7 +41,7 @@ class Roster extends Equatable {
       name: json['name']?.toString() ?? '',
       status: RosterStatus.fromString(json['status']?.toString()),
       isActive: json['isActive'] as bool? ?? true,
-      organizationId: json['organizationId']?.toString() ?? '',
+      organizationId: organizationIdFromJson(json),
       createdAt:
           DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
           DateTime.now(),

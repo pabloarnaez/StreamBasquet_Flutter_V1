@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import '../../../../core/errors/tenant_exception.dart';
 
 enum RemoteSyncStatus {
   idle,
@@ -85,9 +86,9 @@ class SyncEnvelope extends Equatable {
 }
 
 class PendingSyncOperation extends Equatable {
-  const PendingSyncOperation({
+  PendingSyncOperation({
     required this.id,
-    required this.organizationId,
+    required String organizationId,
     required this.matchId,
     required this.type,
     required this.sourceSequence,
@@ -99,7 +100,7 @@ class PendingSyncOperation extends Equatable {
     this.lastAttemptAt,
     this.nextRetryAt,
     this.lastError,
-  }) : assert(organizationId != '');
+  }) : organizationId = requireOrganizationId(organizationId);
 
   final String id;
   final String organizationId;
@@ -182,14 +183,14 @@ class RemoteSyncCursor extends Equatable {
 
 class SyncConflict extends Equatable {
   SyncConflict({
-    required this.organizationId,
+    required String organizationId,
     required this.matchId,
     required this.localSequence,
     required this.remoteSequence,
     required this.type,
     required this.detectedAt,
     required Map<String, Object?> details,
-  }) : assert(organizationId != ''),
+  }) : organizationId = requireOrganizationId(organizationId),
        details = Map.unmodifiable(details);
   final String organizationId;
   final String matchId;
@@ -211,8 +212,8 @@ class SyncConflict extends Equatable {
 }
 
 class RemoteSyncSession extends Equatable {
-  const RemoteSyncSession({
-    required this.organizationId,
+  RemoteSyncSession({
+    required String organizationId,
     required this.matchId,
     required this.status,
     required this.localSourceSequence,
@@ -225,7 +226,7 @@ class RemoteSyncSession extends Equatable {
     this.lastAttemptAt,
     this.errorCode,
     this.closedAt,
-  }) : assert(organizationId != '');
+  }) : organizationId = requireOrganizationId(organizationId);
   final String organizationId;
   final String matchId;
   final RemoteSyncStatus status;

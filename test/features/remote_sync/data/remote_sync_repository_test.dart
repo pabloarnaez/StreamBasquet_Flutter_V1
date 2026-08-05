@@ -49,10 +49,16 @@ void main() {
     final second = await repository.initialize('org-test', 'match');
     expect(second, first);
     expect(first.status, RemoteSyncStatus.idle);
-    expect((await remote.fetchCursor('match')).lastAcceptedSourceSequence, 0);
+    expect(
+      (await remote.fetchCursor(
+        'org-test',
+        'match',
+      )).lastAcceptedSourceSequence,
+      0,
+    );
   });
 
-  test('rechaza cualquier operaciÃ³n solicitada desde otro tenant', () async {
+  test('rechaza cualquier operaciÃƒÂ³n solicitada desde otro tenant', () async {
     await createRepository();
     await expectLater(
       repository.initialize('org-other', 'match'),
@@ -64,27 +70,27 @@ void main() {
     );
   });
 
-  test('synchronize publica proyección y limpia outbox', () async {
+  test('synchronize publica proyecciÃ³n y limpia outbox', () async {
     await createRepository();
     final result = await repository.synchronize('org-test', 'match');
     expect(result.status, RemoteSyncStatus.synchronized);
     expect(result.remoteSourceSequence, 2);
     expect(await repository.pendingOperations('org-test', 'match'), isEmpty);
-    expect(await remote.fetchEventsAfter('match', 0), hasLength(1));
-    expect(await remote.fetchSnapshot('match'), isNotNull);
+    expect(await remote.fetchEventsAfter('org-test', 'match', 0), hasLength(1));
+    expect(await remote.fetchSnapshot('org-test', 'match'), isNotNull);
   });
 
-  test('doble worker comparte operación sin duplicar remoto', () async {
+  test('doble worker comparte operaciÃ³n sin duplicar remoto', () async {
     await createRepository();
     final results = await Future.wait([
       repository.synchronize('org-test', 'match'),
       repository.synchronize('org-test', 'match'),
     ]);
     expect(results[0], results[1]);
-    expect(await remote.fetchEventsAfter('match', 0), hasLength(1));
+    expect(await remote.fetchEventsAfter('org-test', 'match', 0), hasLength(1));
   });
 
-  test('offline conserva outbox lógica y volver online sincroniza', () async {
+  test('offline conserva outbox lÃ³gica y volver online sincroniza', () async {
     await createRepository();
     connectivity.setState(RemoteConnectionState.offline);
     remote.online = false;
@@ -106,7 +112,7 @@ void main() {
     clock.advance(const Duration(seconds: 1));
     final retry = await repository.retryPending('org-test', 'match');
     expect(retry.status, RemoteSyncStatus.synchronized);
-    expect(await remote.fetchEventsAfter('match', 0), hasLength(1));
+    expect(await remote.fetchEventsAfter('org-test', 'match', 0), hasLength(1));
   });
 
   test('error permanente no se reintenta', () async {
@@ -129,7 +135,7 @@ void main() {
     );
     final result = await repository.synchronize('org-test', 'match');
     expect(result.status, RemoteSyncStatus.finished);
-    final remoteState = await remote.watchRemoteFeed('match').first;
+    final remoteState = await remote.watchRemoteFeed('org-test', 'match').first;
     expect(remoteState.closed, isTrue);
     expect(remoteState.cursor.lastAcceptedSourceSequence, 3);
     expect(await repository.pendingOperations('org-test', 'match'), isEmpty);
@@ -139,7 +145,7 @@ void main() {
     'reconcile detecta conflicto de historial sin modificar local',
     () async {
       await createRepository();
-      await remote.connect('match');
+      await remote.connect('org-test', 'match');
       final original = eventEnvelope(2);
       final alteredPayload = Map<String, Object?>.from(original.payload)
         ..['sourceEventId'] = 'remote-other';
@@ -154,14 +160,14 @@ void main() {
         checksum: const StableChecksum().of(alteredPayload),
         idempotencyKey: 'remote-other',
       );
-      await remote.publishEvents([altered]);
+      await remote.publishEvents('org-test', [altered]);
       final result = await repository.reconcile('org-test', 'match');
       expect(result, SyncReconciliationResult.conflict);
       expect(await repository.conflicts('org-test', 'match'), hasLength(1));
     },
   );
 
-  test('observabilidad registra inicio, ack y recuperación', () async {
+  test('observabilidad registra inicio, ack y recuperaciÃ³n', () async {
     await createRepository();
     await repository.synchronize('org-test', 'match');
     final types = observability.entriesFor('match').map((entry) => entry.type);

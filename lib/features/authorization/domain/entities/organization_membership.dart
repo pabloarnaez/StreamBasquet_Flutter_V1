@@ -1,4 +1,5 @@
-import 'package:equatable/equatable.dart';
+﻿import 'package:equatable/equatable.dart';
+import '../../../../core/errors/tenant_exception.dart';
 
 import '../enums/membership_status.dart';
 
@@ -10,16 +11,14 @@ class OrganizationMembership extends Equatable {
   OrganizationMembership({
     required this.id,
     required this.userId,
-    required this.organizationId,
+    required String organizationId,
     Set<String> roleIds = const {},
     this.status = MembershipStatus.active,
     this.invitedAt,
     this.joinedAt,
     this.leftAt,
     DateTime? createdAt,
-  }) : assert(id != ''),
-       assert(userId != ''),
-       assert(organizationId != ''),
+  }) : organizationId = requireOrganizationId(organizationId),
        roleIds = Set.unmodifiable(roleIds),
        createdAt = createdAt ?? DateTime.now();
 

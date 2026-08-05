@@ -41,14 +41,14 @@ class ClubListNotifier extends AsyncNotifier<List<Club>> {
 
   Future<Club> createClub(Club club) async {
     final repo = ref.read(clubRepositoryProvider);
-    final created = await repo.create(club);
+    final created = await repo.create(_activeOrganizationId(), club);
     ref.invalidateSelf();
     return created;
   }
 
   Future<void> updateClub(Club club) async {
     final repo = ref.read(clubRepositoryProvider);
-    await repo.update(club);
+    await repo.update(_activeOrganizationId(), club);
     ref.invalidateSelf();
   }
 
@@ -80,14 +80,14 @@ class TeamListNotifier extends AsyncNotifier<List<Team>> {
 
   Future<Team> createTeam(Team team) async {
     final repo = ref.read(teamRepositoryProvider);
-    final created = await repo.create(team);
+    final created = await repo.create(_activeOrganizationId(), team);
     ref.invalidateSelf();
     return created;
   }
 
   Future<void> updateTeam(Team team) async {
     final repo = ref.read(teamRepositoryProvider);
-    await repo.update(team);
+    await repo.update(_activeOrganizationId(), team);
     ref.invalidateSelf();
   }
 
@@ -119,14 +119,14 @@ class CategoryListNotifier extends AsyncNotifier<List<Category>> {
 
   Future<Category> createCategory(Category category) async {
     final repo = ref.read(categoryRepositoryProvider);
-    final created = await repo.create(category);
+    final created = await repo.create(_activeOrganizationId(), category);
     ref.invalidateSelf();
     return created;
   }
 
   Future<void> updateCategory(Category category) async {
     final repo = ref.read(categoryRepositoryProvider);
-    await repo.update(category);
+    await repo.update(_activeOrganizationId(), category);
     ref.invalidateSelf();
   }
 

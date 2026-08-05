@@ -11,19 +11,19 @@ void main() {
   setUp(() => outbox = SyncOutboxMemoryDataSource(maxOperations: 10));
 
   test('enqueue deduplica por idempotency key', () async {
-    await outbox.enqueue(pendingOperation(2));
-    await outbox.enqueue(pendingOperation(2));
+    await outbox.enqueue('org-test', pendingOperation(2));
+    await outbox.enqueue('org-test', pendingOperation(2));
     expect(await outbox.getPending('org-test', 'match'), hasLength(1));
   });
 
   test('pending y contadores no filtran operaciones cross-tenant', () async {
-    await outbox.enqueue(pendingOperation(2));
+    await outbox.enqueue('org-test', pendingOperation(2));
     expect(await outbox.getPending('org-other', 'match'), isEmpty);
     expect(await outbox.watchPendingCount('org-other', 'match').first, 0);
   });
 
   test('transiciones pending sending succeeded y remove', () async {
-    final item = await outbox.enqueue(pendingOperation(2));
+    final item = await outbox.enqueue('org-test', pendingOperation(2));
     await outbox.markSending('org-test', item.id, DateTime.utc(2026));
     var pending = await outbox.getPending('org-test', 'match');
     expect(pending, isEmpty);
@@ -32,8 +32,8 @@ void main() {
     expect(await outbox.getPending('org-test', 'match'), isEmpty);
   });
 
-  test('failed y retry conservan operación y attempts', () async {
-    final item = await outbox.enqueue(pendingOperation(2));
+  test('failed y retry conservan operaciÃ³n y attempts', () async {
+    final item = await outbox.enqueue('org-test', pendingOperation(2));
     await outbox.markSending('org-test', item.id, DateTime.utc(2026));
     await outbox.markFailed('org-test', item.id, 'permanent');
     var pending = await outbox.getPending('org-test', 'match');
@@ -52,6 +52,7 @@ void main() {
   test('ordena eventos y snapshot final sin saltar secuencias', () async {
     final snapshotEnvelope = eventEnvelope(3);
     await outbox.enqueue(
+      'org-test',
       PendingSyncOperation(
         id: 'snapshot',
         organizationId: 'org-test',
@@ -74,30 +75,30 @@ void main() {
         createdAt: DateTime.utc(2025),
       ),
     );
-    await outbox.enqueue(pendingOperation(3));
-    await outbox.enqueue(pendingOperation(2));
+    await outbox.enqueue('org-test', pendingOperation(3));
+    await outbox.enqueue('org-test', pendingOperation(2));
     final pending = await outbox.getPending('org-test', 'match');
     expect(pending.map((item) => item.sourceSequence), [2, 3, 3]);
     expect(pending[1].type, SyncPayloadType.event);
     expect(pending[2].type, SyncPayloadType.snapshot);
   });
 
-  test('watchPendingCount reacciona y límite aplica backpressure', () async {
+  test('watchPendingCount reacciona y lÃ­mite aplica backpressure', () async {
     final counts = StreamIterator(
       outbox.watchPendingCount('org-test', 'match'),
     );
     expect(await counts.moveNext(), isTrue);
     expect(counts.current, 0);
     final update = counts.moveNext();
-    await outbox.enqueue(pendingOperation(2));
+    await outbox.enqueue('org-test', pendingOperation(2));
     expect(await update, isTrue);
     expect(counts.current, 1);
     await counts.cancel();
 
     final limited = SyncOutboxMemoryDataSource(maxOperations: 1);
-    await limited.enqueue(pendingOperation(2));
+    await limited.enqueue('org-test', pendingOperation(2));
     expect(
-      () => limited.enqueue(pendingOperation(3)),
+      () => limited.enqueue('org-test', pendingOperation(3)),
       throwsA(isA<StateError>()),
     );
   });

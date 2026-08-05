@@ -3,16 +3,19 @@ import 'package:stream_basquet/features/control_table/domain/entities/control_ta
 ControlTableSession liveSession({
   List<MatchEvent>? events,
   ControlTableStatus status = ControlTableStatus.running,
+  String homeName = 'Halcones',
+  String awayName = 'Leones',
 }) {
   final now = DateTime.utc(2026, 7, 29, 18);
-  const home = ControlTableTeam(
+  final home = ControlTableTeam(
     organizationId: 'org-test',
     teamId: 'home',
     rosterId: 'roster-home',
     convocationId: 'call-home',
-    teamNameSnapshot: 'Halcones',
+    teamNameSnapshot: homeName,
     players: [
       ControlTablePlayer(
+        organizationId: 'org-test',
         playerId: 'player-snapshot',
         displayNameSnapshot: 'Ana Snapshot',
         jerseyNumberSnapshot: 7,
@@ -22,12 +25,12 @@ ControlTableSession liveSession({
     teamFouls: 2,
     timeoutsRemaining: 2,
   );
-  const away = ControlTableTeam(
+  final away = ControlTableTeam(
     organizationId: 'org-test',
     teamId: 'away',
     rosterId: 'roster-away',
     convocationId: 'call-away',
-    teamNameSnapshot: 'Leones',
+    teamNameSnapshot: awayName,
     players: [],
     teamFouls: 1,
   );
@@ -70,6 +73,7 @@ MatchEvent matchEvent(
   int? value,
   Map<String, Object?> metadata = const {},
 }) => MatchEvent(
+  organizationId: 'org-test',
   id: 'source-$sequence',
   matchId: 'match',
   sequence: sequence,

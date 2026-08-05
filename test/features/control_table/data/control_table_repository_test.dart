@@ -12,8 +12,8 @@ void main() {
     final first = _session('first');
     final second = _session('second');
 
-    expect(await repository.createOrGet(first), first);
-    expect(await repository.createOrGet(second), first);
+    expect(await repository.createOrGet('org-test', first), first);
+    expect(await repository.createOrGet('org-test', second), first);
     expect(await repository.getByMatchId('org-test', 'match'), first);
   });
 
@@ -21,7 +21,7 @@ void main() {
     final repository = ControlTableRepositoryImpl(
       ControlTableMemoryDataSource(),
     );
-    final session = await repository.createOrGet(_session('first'));
+    final session = await repository.createOrGet('org-test', _session('first'));
     final expectation = expectLater(
       repository.watchByMatchId('org-test', 'match'),
       emitsInOrder([
@@ -30,23 +30,29 @@ void main() {
       ]),
     );
     await Future<void>.delayed(Duration.zero);
-    await repository.save(session.copyWith(score: const ScoreState(home: 2)));
+    await repository.save(
+      'org-test',
+      session.copyWith(score: const ScoreState(home: 2)),
+    );
     await expectation;
   });
 
-  test('repository impide sobrescribir una sesión finished', () async {
+  test('repository impide sobrescribir una sesiÃ³n finished', () async {
     final repository = ControlTableRepositoryImpl(
       ControlTableMemoryDataSource(),
     );
-    final session = await repository.createOrGet(_session('first'));
+    final session = await repository.createOrGet('org-test', _session('first'));
     final finished = session.copyWith(
       status: ControlTableStatus.finished,
       finishedAt: DateTime.utc(2026, 7, 29, 20),
     );
-    await repository.save(finished);
+    await repository.save('org-test', finished);
 
     await expectLater(
-      repository.save(finished.copyWith(score: const ScoreState(home: 99))),
+      repository.save(
+        'org-test',
+        finished.copyWith(score: const ScoreState(home: 99)),
+      ),
       throwsA(isA<ControlTableException>()),
     );
     expect((await repository.getByMatchId('org-test', 'match'))!.score.home, 0);
@@ -57,7 +63,8 @@ void main() {
       ControlTableMemoryDataSource(),
     );
     final sourcePlayers = <ControlTablePlayer>[
-      const ControlTablePlayer(
+      ControlTablePlayer(
+        organizationId: 'org-test',
         playerId: 'player-1',
         displayNameSnapshot: 'Jugador uno',
         jerseyNumberSnapshot: 7,
@@ -67,6 +74,7 @@ void main() {
     final sourceMetadata = <String, Object?>{'source': 'original'};
     final sourceEvents = <MatchEvent>[
       MatchEvent(
+        organizationId: 'org-test',
         id: 'event-1',
         matchId: 'alias-match',
         sequence: 1,
@@ -105,7 +113,7 @@ void main() {
       updatedAt: source.updatedAt,
     );
 
-    await repository.createOrGet(aliasSession);
+    await repository.createOrGet('org-test', aliasSession);
     sourcePlayers.clear();
     sourceMetadata['source'] = 'mutated';
     sourceEvents.clear();
@@ -116,7 +124,8 @@ void main() {
     expect(stored.events.single.metadata['source'], 'original');
     expect(
       () => stored.homeTeam.players.add(
-        const ControlTablePlayer(
+        ControlTablePlayer(
+          organizationId: 'org-test',
           playerId: 'other',
           displayNameSnapshot: 'Otro',
           jerseyNumberSnapshot: 8,
@@ -135,7 +144,7 @@ void main() {
     final repository = ControlTableRepositoryImpl(
       ControlTableMemoryDataSource(),
     );
-    await repository.createOrGet(_session('shared'));
+    await repository.createOrGet('org-test', _session('shared'));
     expect(await repository.getByMatchId('org-other', 'match'), isNull);
     expect(await repository.watchByMatchId('org-other', 'match').first, isNull);
   });
@@ -143,7 +152,7 @@ void main() {
 
 ControlTableSession _session(String id) {
   final now = DateTime.utc(2026, 7, 29);
-  const home = ControlTableTeam(
+  final home = ControlTableTeam(
     organizationId: 'org-test',
     teamId: 'home',
     rosterId: 'roster-home',
@@ -151,7 +160,7 @@ ControlTableSession _session(String id) {
     teamNameSnapshot: 'Local',
     players: [],
   );
-  const away = ControlTableTeam(
+  final away = ControlTableTeam(
     organizationId: 'org-test',
     teamId: 'away',
     rosterId: 'roster-away',

@@ -25,14 +25,14 @@ class PersonListNotifier extends AsyncNotifier<List<Person>> {
 
   Future<Person> createPerson(Person person) async {
     final repo = ref.read(personRepositoryProvider);
-    final created = await repo.create(person);
+    final created = await repo.create(_activeOrganizationId(), person);
     ref.invalidateSelf();
     return created;
   }
 
   Future<void> updatePerson(Person person) async {
     final repo = ref.read(personRepositoryProvider);
-    await repo.update(person);
+    await repo.update(_activeOrganizationId(), person);
     ref.invalidateSelf();
   }
 
@@ -43,6 +43,10 @@ class PersonListNotifier extends AsyncNotifier<List<Person>> {
     await repo.delete(organizationId, id);
     ref.invalidateSelf();
   }
+
+  String _activeOrganizationId() =>
+      ref.read(activeOrganizationIdProvider) ??
+      (throw StateError('Tenant activo requerido.'));
 }
 
 final personListProvider =

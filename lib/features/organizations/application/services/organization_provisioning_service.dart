@@ -105,7 +105,7 @@ class OrganizationProvisioningService {
       beforeStep?.call(OrganizationProvisioningStep.organization);
       organizations.save(organization);
       beforeStep?.call(OrganizationProvisioningStep.settings);
-      settings.save(organizationSettings);
+      settings.save(organization.id, organizationSettings);
 
       beforeStep?.call(OrganizationProvisioningStep.membership);
       final membership = OrganizationMembership(
@@ -116,7 +116,7 @@ class OrganizationProvisioningService {
         status: MembershipStatus.active,
         joinedAt: now(),
       );
-      memberships.save(membership);
+      memberships.save(organization.id, membership);
 
       beforeStep?.call(OrganizationProvisioningStep.audit);
       audit.record(

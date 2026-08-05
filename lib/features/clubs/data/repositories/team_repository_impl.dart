@@ -13,31 +13,29 @@ class TeamRepositoryImpl implements TeamRepository {
 
   @override
   Future<Team?> getById(String organizationId, String id) async {
-    final item = await dataSource.getById(_required(id));
-    return item?.organizationId == _required(organizationId) ? item : null;
+    return dataSource.getById(_required(organizationId), _required(id));
   }
 
   @override
   Future<List<Team>> getByClubId(String organizationId, String clubId) async =>
-      (await dataSource.getByClubId(_required(clubId)))
-          .where((item) => item.organizationId == _required(organizationId))
-          .toList();
+      dataSource.getByClubId(_required(organizationId), _required(clubId));
 
   @override
-  Future<Team> create(Team team) => dataSource.create(team);
+  Future<Team> create(String organizationId, Team team) =>
+      dataSource.create(organizationId, team);
 
   @override
-  Future<Team> update(Team team) async {
-    if (await getById(team.organizationId, team.id) == null)
+  Future<Team> update(String organizationId, Team team) async {
+    if (await getById(organizationId, team.id) == null)
       throw StateError('Equipo no encontrado en el tenant.');
-    return dataSource.update(team);
+    return dataSource.update(organizationId, team);
   }
 
   @override
   Future<void> delete(String organizationId, String id) async {
     if (await getById(organizationId, id) == null)
       throw StateError('Equipo no encontrado en el tenant.');
-    await dataSource.delete(id);
+    await dataSource.delete(organizationId, id);
   }
 }
 

@@ -16,50 +16,50 @@ class RosterMembershipRepositoryImpl implements RosterMembershipRepository {
     String organizationId,
     String rosterId,
   ) async =>
-      (await dataSource.getByRosterId(_required(rosterId)))
-          .where((item) => item.organizationId == _required(organizationId))
-          .toList();
+      dataSource.getByRosterId(_required(organizationId), _required(rosterId));
 
   @override
   Future<List<RosterMembership>> getByPlayerId(
     String organizationId,
     String playerId,
   ) async =>
-      (await dataSource.getByPlayerId(_required(playerId)))
-          .where((item) => item.organizationId == _required(organizationId))
-          .toList();
+      dataSource.getByPlayerId(_required(organizationId), _required(playerId));
 
   @override
   Future<List<RosterMembership>> getActiveByRosterId(
     String organizationId,
     String rosterId,
-  ) async =>
-      (await dataSource.getActiveByRosterId(_required(rosterId)))
-          .where((item) => item.organizationId == _required(organizationId))
-          .toList();
+  ) async => dataSource.getActiveByRosterId(
+    _required(organizationId),
+    _required(rosterId),
+  );
 
   @override
   Future<RosterMembership?> getById(String organizationId, String id) async {
-    final item = await dataSource.getById(_required(id));
-    return item?.organizationId == _required(organizationId) ? item : null;
+    return dataSource.getById(_required(organizationId), _required(id));
   }
 
   @override
-  Future<RosterMembership> create(RosterMembership membership) =>
-      dataSource.create(membership);
+  Future<RosterMembership> create(
+    String organizationId,
+    RosterMembership membership,
+  ) => dataSource.create(organizationId, membership);
 
   @override
-  Future<RosterMembership> update(RosterMembership membership) async {
-    if (await getById(membership.organizationId, membership.id) == null)
+  Future<RosterMembership> update(
+    String organizationId,
+    RosterMembership membership,
+  ) async {
+    if (await getById(organizationId, membership.id) == null)
       throw StateError('Membresía no encontrada en el tenant.');
-    return dataSource.update(membership);
+    return dataSource.update(organizationId, membership);
   }
 
   @override
   Future<void> delete(String organizationId, String id) async {
     if (await getById(organizationId, id) == null)
       throw StateError('Membresía no encontrada en el tenant.');
-    await dataSource.delete(id);
+    await dataSource.delete(organizationId, id);
   }
 }
 

@@ -13,25 +13,25 @@ class SeasonRepositoryImpl implements SeasonRepository {
 
   @override
   Future<Season?> getById(String organizationId, String id) async {
-    final item = await dataSource.getById(_required(id));
-    return item?.organizationId == _required(organizationId) ? item : null;
+    return dataSource.getById(_required(organizationId), _required(id));
   }
 
   @override
-  Future<Season> create(Season season) => dataSource.create(season);
+  Future<Season> create(String organizationId, Season season) =>
+      dataSource.create(organizationId, season);
 
   @override
-  Future<Season> update(Season season) async {
-    if (await getById(season.organizationId, season.id) == null)
+  Future<Season> update(String organizationId, Season season) async {
+    if (await getById(organizationId, season.id) == null)
       throw StateError('Temporada no encontrada en el tenant.');
-    return dataSource.update(season);
+    return dataSource.update(organizationId, season);
   }
 
   @override
   Future<void> delete(String organizationId, String id) async {
     if (await getById(organizationId, id) == null)
       throw StateError('Temporada no encontrada en el tenant.');
-    await dataSource.delete(id);
+    await dataSource.delete(organizationId, id);
   }
 }
 

@@ -109,7 +109,7 @@ class RemoteSyncController
   );
 
   Future<RemoteSyncSession> reconnect() => _run(() async {
-    await ref.read(remoteLiveMatchDataSourceProvider).connect(arg);
+    await ref.read(remoteLiveMatchDataSourceProvider).connect(_tenant(), arg);
     return ref.read(remoteSyncRepositoryProvider).synchronize(_tenant(), arg);
   });
 

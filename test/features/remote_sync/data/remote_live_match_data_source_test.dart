@@ -18,30 +18,38 @@ void main() {
   });
 
   test('publica eventos ordenados, cursor y getEventsAfter', () async {
-    await remote.connect('match');
-    final acknowledgements = await remote.publishEvents([
+    await remote.connect('org-test', 'match');
+    final acknowledgements = await remote.publishEvents('org-test', [
       eventEnvelope(2),
       eventEnvelope(3),
     ]);
     expect(acknowledgements, hasLength(2));
-    expect((await remote.fetchCursor('match')).lastAcceptedSourceSequence, 3);
-    expect(await remote.fetchEventsAfter('match', 2), hasLength(1));
+    expect(
+      (await remote.fetchCursor(
+        'org-test',
+        'match',
+      )).lastAcceptedSourceSequence,
+      3,
+    );
+    expect(await remote.fetchEventsAfter('org-test', 'match', 2), hasLength(1));
   });
 
   test('idempotency key repetida devuelve ack sin duplicar', () async {
-    await remote.connect('match');
-    final first = (await remote.publishEvents([eventEnvelope(2)])).single;
-    final second = (await remote.publishEvents([eventEnvelope(2)])).single;
+    await remote.connect('org-test', 'match');
+    final first =
+        (await remote.publishEvents('org-test', [eventEnvelope(2)])).single;
+    final second =
+        (await remote.publishEvents('org-test', [eventEnvelope(2)])).single;
     expect(second.duplicate, isTrue);
     expect(second.cursor, first.cursor);
-    expect(await remote.fetchEventsAfter('match', 0), hasLength(1));
+    expect(await remote.fetchEventsAfter('org-test', 'match', 0), hasLength(1));
   });
 
-  test('timeout después de acceptance se recupera idempotentemente', () async {
-    await remote.connect('match');
+  test('timeout despuÃ©s de acceptance se recupera idempotentemente', () async {
+    await remote.connect('org-test', 'match');
     remote.timeoutAfterAcceptance = true;
     await expectLater(
-      remote.publishEvents([eventEnvelope(2)]),
+      remote.publishEvents('org-test', [eventEnvelope(2)]),
       throwsA(
         isA<RemoteSyncException>().having(
           (error) => error.type,
@@ -50,34 +58,35 @@ void main() {
         ),
       ),
     );
-    final retry = (await remote.publishEvents([eventEnvelope(2)])).single;
+    final retry =
+        (await remote.publishEvents('org-test', [eventEnvelope(2)])).single;
     expect(retry.duplicate, isTrue);
-    expect(await remote.fetchEventsAfter('match', 0), hasLength(1));
+    expect(await remote.fetchEventsAfter('org-test', 'match', 0), hasLength(1));
   });
 
   test('offline, fallo y timeout inyectados son observables', () async {
     remote.online = false;
     await expectLater(
-      remote.connect('match'),
+      remote.connect('org-test', 'match'),
       throwsA(isA<RemoteSyncException>()),
     );
     remote.online = true;
     remote.failNextRequest = true;
     await expectLater(
-      remote.connect('match'),
+      remote.connect('org-test', 'match'),
       throwsA(isA<RemoteSyncException>()),
     );
     remote.timeoutNextRequest = true;
     await expectLater(
-      remote.connect('match'),
+      remote.connect('org-test', 'match'),
       throwsA(isA<RemoteSyncException>()),
     );
   });
 
   test('rechaza batch fuera de orden y evento configurado', () async {
-    await remote.connect('match');
+    await remote.connect('org-test', 'match');
     await expectLater(
-      remote.publishEvents([eventEnvelope(3), eventEnvelope(2)]),
+      remote.publishEvents('org-test', [eventEnvelope(3), eventEnvelope(2)]),
       throwsA(
         isA<RemoteSyncException>().having(
           (error) => error.type,
@@ -88,7 +97,7 @@ void main() {
     );
     remote.rejectNextEvent = true;
     await expectLater(
-      remote.publishEvents([eventEnvelope(2)]),
+      remote.publishEvents('org-test', [eventEnvelope(2)]),
       throwsA(
         isA<RemoteSyncException>().having(
           (error) => error.retryable,
@@ -100,8 +109,8 @@ void main() {
   });
 
   test('detecta misma secuencia con identidad diferente', () async {
-    await remote.connect('match');
-    await remote.publishEvents([eventEnvelope(2)]);
+    await remote.connect('org-test', 'match');
+    await remote.publishEvents('org-test', [eventEnvelope(2)]);
     final original = eventEnvelope(2);
     final payload = Map<String, Object?>.from(original.payload)
       ..['sourceEventId'] = 'other-id';
@@ -118,7 +127,7 @@ void main() {
       idempotencyKey: 'other-key',
     );
     await expectLater(
-      remote.publishEvents([conflict]),
+      remote.publishEvents('org-test', [conflict]),
       throwsA(
         isA<RemoteSyncException>().having(
           (error) => error.type,
@@ -137,22 +146,24 @@ void main() {
       sourceDeviceId: 'device',
       createdAt: clock.now(),
     );
-    await remote.connect('match');
-    await remote.publishSnapshot(envelope);
-    expect(await remote.fetchSnapshot('match'), envelope);
+    await remote.connect('org-test', 'match');
+    await remote.publishSnapshot('org-test', envelope);
+    expect(await remote.fetchSnapshot('org-test', 'match'), envelope);
   });
 
   test(
-    'watchRemoteFeed emite actualización a múltiples consumidores',
+    'watchRemoteFeed emite actualizaciÃ³n a mÃºltiples consumidores',
     () async {
-      final first = StreamIterator(remote.watchRemoteFeed('match'));
-      final second = StreamIterator(remote.watchRemoteFeed('match'));
+      final first = StreamIterator(remote.watchRemoteFeed('org-test', 'match'));
+      final second = StreamIterator(
+        remote.watchRemoteFeed('org-test', 'match'),
+      );
       expect(await first.moveNext(), isTrue);
       expect(await second.moveNext(), isTrue);
       final firstUpdate = first.moveNext();
       final secondUpdate = second.moveNext();
-      await remote.connect('match');
-      await remote.publishEvents([eventEnvelope(2)]);
+      await remote.connect('org-test', 'match');
+      await remote.publishEvents('org-test', [eventEnvelope(2)]);
       expect(await firstUpdate, isTrue);
       expect(await secondUpdate, isTrue);
       expect(first.current.events, hasLength(1));
@@ -163,12 +174,15 @@ void main() {
   );
 
   test('closeMatch cierra y rechaza publicaciones posteriores', () async {
-    await remote.connect('match');
-    await remote.publishEvents([eventEnvelope(2)]);
-    await remote.closeMatch('match');
-    expect((await remote.watchRemoteFeed('match').first).closed, isTrue);
+    await remote.connect('org-test', 'match');
+    await remote.publishEvents('org-test', [eventEnvelope(2)]);
+    await remote.closeMatch('org-test', 'match');
+    expect(
+      (await remote.watchRemoteFeed('org-test', 'match').first).closed,
+      isTrue,
+    );
     await expectLater(
-      remote.publishEvents([eventEnvelope(3)]),
+      remote.publishEvents('org-test', [eventEnvelope(3)]),
       throwsA(
         isA<RemoteSyncException>().having(
           (error) => error.type,
@@ -180,13 +194,17 @@ void main() {
   });
 
   test('respuestas remotas son copias defensivas', () async {
-    await remote.connect('match');
-    await remote.publishEvents([eventEnvelope(2)]);
-    final events = await remote.fetchEventsAfter('match', 0);
+    await remote.connect('org-test', 'match');
+    await remote.publishEvents('org-test', [eventEnvelope(2)]);
+    final events = await remote.fetchEventsAfter('org-test', 'match', 0);
     expect(() => events.add(events.first), throwsUnsupportedError);
     expect(() => events.first.payload['new'] = true, throwsUnsupportedError);
     expect(
-      (await remote.fetchEventsAfter('match', 0)).single.payload['new'],
+      (await remote.fetchEventsAfter(
+        'org-test',
+        'match',
+        0,
+      )).single.payload['new'],
       isNull,
     );
   });

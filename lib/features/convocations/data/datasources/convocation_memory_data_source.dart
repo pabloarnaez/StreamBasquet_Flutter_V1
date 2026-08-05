@@ -1,21 +1,36 @@
 import '../../domain/entities/convocation.dart';
+import '../../../../core/errors/tenant_exception.dart';
 import '../mock/mock_convocations.dart';
 
 class ConvocationMemoryDataSource {
   final List<Convocation> _items = List.of(mockConvocations);
 
-  Future<List<Convocation>> getAll() async => List.unmodifiable(_items);
-
   Future<List<Convocation>> getByOrganization(String organizationId) async {
+    requireOrganizationId(organizationId);
     return List.unmodifiable(
       _items.where((c) => c.organizationId == organizationId),
     );
   }
 
-  Future<Convocation?> getById(String id) async =>
-      _items.where((item) => item.id == id).firstOrNull;
+  Future<Convocation?> getById(String organizationId, String id) async {
+    requireOrganizationId(organizationId);
+    final item =
+        _items
+            .where(
+              (item) => item.organizationId == organizationId && item.id == id,
+            )
+            .firstOrNull;
+    if (item == null && _items.any((candidate) => candidate.id == id)) {
+      throw const CrossTenantAccessDenied();
+    }
+    return item;
+  }
 
-  Future<Convocation> create(Convocation convocation) async {
+  Future<Convocation> create(
+    String organizationId,
+    Convocation convocation,
+  ) async {
+    _ensureTenant(organizationId, convocation);
     if (_items.any((item) => item.id == convocation.id)) {
       throw StateError('Ya existe una convocatoria con ese ID.');
     }
@@ -23,6 +38,7 @@ class ConvocationMemoryDataSource {
         _items
             .where(
               (item) =>
+                  item.organizationId == organizationId &&
                   item.matchId == convocation.matchId &&
                   item.rosterId == convocation.rosterId,
             )
@@ -32,10 +48,22 @@ class ConvocationMemoryDataSource {
     return convocation;
   }
 
-  Future<Convocation> update(Convocation convocation) async {
-    final index = _items.indexWhere((item) => item.id == convocation.id);
+  Future<Convocation> update(
+    String organizationId,
+    Convocation convocation,
+  ) async {
+    _ensureTenant(organizationId, convocation);
+    final index = _items.indexWhere(
+      (item) =>
+          item.organizationId == organizationId && item.id == convocation.id,
+    );
     if (index == -1) throw StateError('Convocatoria no encontrada.');
     _items[index] = convocation;
     return convocation;
+  }
+
+  void _ensureTenant(String organizationId, Convocation entity) {
+    requireOrganizationId(organizationId);
+    if (entity.organizationId != organizationId) throw const TenantMismatch();
   }
 }

@@ -61,7 +61,7 @@ void main() {
       final updated = datasource
           .getByOrganization('org-a')!
           .copyWith(shortName: 'CAP');
-      datasource.save(updated);
+      datasource.save(updated.organizationId, updated);
       expect(datasource.getByOrganization('org-a')!.shortName, 'CAP');
     });
 

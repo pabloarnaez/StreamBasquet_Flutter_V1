@@ -27,26 +27,36 @@ class MembershipRepositoryImpl implements MembershipRepository {
 
   @override
   Future<OrganizationMembership> updateStatus({
+    required String organizationId,
     required String membershipId,
     required MembershipStatus status,
   }) async {
-    return _datasource.updateStatus(membershipId: membershipId, status: status);
+    return _datasource.updateStatus(
+      organizationId: organizationId,
+      membershipId: membershipId,
+      status: status,
+    );
   }
 
   @override
   Future<OrganizationMembership> assignRoles({
+    required String organizationId,
     required String membershipId,
     required Set<String> roleIds,
   }) async {
     return _datasource.assignRoles(
+      organizationId: organizationId,
       membershipId: membershipId,
       roleIds: roleIds,
     );
   }
 
   @override
-  Future<OrganizationMembership> save(OrganizationMembership membership) async {
-    _datasource.save(membership);
+  Future<OrganizationMembership> save({
+    required String organizationId,
+    required OrganizationMembership membership,
+  }) async {
+    _datasource.save(organizationId, membership);
     return membership;
   }
 }

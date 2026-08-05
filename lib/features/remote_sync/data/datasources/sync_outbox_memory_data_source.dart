@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../../domain/entities/remote_sync_models.dart';
 import '../../domain/repositories/remote_sync_repositories.dart';
+import '../../../../core/errors/tenant_exception.dart';
 
 class SyncOutboxMemoryDataSource implements SyncOutboxRepository {
   SyncOutboxMemoryDataSource({this.maxOperations = 1000});
@@ -10,7 +11,13 @@ class SyncOutboxMemoryDataSource implements SyncOutboxRepository {
   final Map<String, StreamController<int>> _controllers = {};
 
   @override
-  Future<PendingSyncOperation> enqueue(PendingSyncOperation operation) async {
+  Future<PendingSyncOperation> enqueue(
+    String organizationId,
+    PendingSyncOperation operation,
+  ) async {
+    requireOrganizationId(organizationId);
+    if (operation.organizationId != organizationId)
+      throw const TenantMismatch();
     final existing = _operations.values.where(
       (item) =>
           item.matchId == operation.matchId &&
@@ -182,9 +189,14 @@ class SyncOutboxMemoryDataSource implements SyncOutboxRepository {
 class SyncConflictMemoryDataSource implements SyncConflictRepository {
   final Map<String, List<SyncConflict>> _items = {};
   @override
-  Future<void> add(SyncConflict conflict) async => _items
-      .putIfAbsent('${conflict.organizationId}|${conflict.matchId}', () => [])
-      .add(conflict);
+  Future<void> add(String organizationId, SyncConflict conflict) async {
+    requireOrganizationId(organizationId);
+    if (conflict.organizationId != organizationId) throw const TenantMismatch();
+    _items
+        .putIfAbsent('$organizationId|${conflict.matchId}', () => [])
+        .add(conflict);
+  }
+
   @override
   Future<List<SyncConflict>> getByMatchId(
     String organizationId,

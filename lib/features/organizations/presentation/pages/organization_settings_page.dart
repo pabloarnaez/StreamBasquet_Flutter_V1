@@ -88,7 +88,9 @@ class _OrganizationSettingsPageState
           updatedAt: DateTime.now(),
         );
     try {
-      await ref.read(organizationSettingsRepositoryProvider).save(updated);
+      await ref
+          .read(organizationSettingsRepositoryProvider)
+          .save(updated.organizationId, updated);
       if (mounted) {
         ScaffoldMessenger.of(
           context,

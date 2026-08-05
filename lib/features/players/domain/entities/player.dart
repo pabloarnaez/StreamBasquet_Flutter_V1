@@ -1,13 +1,14 @@
-import 'package:equatable/equatable.dart';
+﻿import 'package:equatable/equatable.dart';
+import '../../../../core/errors/tenant_exception.dart';
 import 'dominant_hand.dart';
 import 'person.dart';
 import 'player_position.dart';
 import 'player_status.dart';
 
 class Player extends Equatable {
-  const Player({
+  Player({
     required this.id,
-    required this.organizationId,
+    required String organizationId,
     required this.person,
     this.number,
     this.position,
@@ -18,8 +19,10 @@ class Player extends Equatable {
     this.medicalClearance,
     this.status = PlayerStatus.activo,
     this.teamId,
-  }) : assert(id != ''),
-       assert(organizationId != '');
+  }) : organizationId = requireOrganizationId(organizationId) {
+    if (id.trim().isEmpty) throw ArgumentError.value(id, 'id');
+    if (person.organizationId != organizationId) throw const TenantMismatch();
+  }
 
   final String id;
   final Person person;
@@ -69,7 +72,7 @@ class Player extends Equatable {
               : null,
       status: PlayerStatus.fromString(json['status']?.toString()),
       teamId: json['teamId']?.toString(),
-      organizationId: json['organizationId']?.toString() ?? '',
+      organizationId: organizationIdFromJson(json),
     );
   }
 

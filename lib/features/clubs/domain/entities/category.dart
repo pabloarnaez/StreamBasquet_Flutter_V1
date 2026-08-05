@@ -1,9 +1,10 @@
-import 'package:equatable/equatable.dart';
+﻿import 'package:equatable/equatable.dart';
+import '../../../../core/errors/tenant_exception.dart';
 
 class Category extends Equatable {
-  const Category({
+  Category({
     required this.id,
-    required this.organizationId,
+    required String organizationId,
     required this.clubId,
     required this.name,
     this.gender,
@@ -11,8 +12,9 @@ class Category extends Equatable {
     this.ageMax,
     this.displayOrder,
     this.isActive = true,
-  }) : assert(id != ''),
-       assert(organizationId != '');
+  }) : organizationId = requireOrganizationId(organizationId) {
+    if (id.trim().isEmpty) throw ArgumentError.value(id, 'id');
+  }
 
   final String id;
   final String clubId;
@@ -34,7 +36,7 @@ class Category extends Equatable {
       ageMax: json['ageMax'] as int?,
       displayOrder: json['displayOrder'] as int?,
       isActive: json['isActive'] as bool? ?? true,
-      organizationId: json['organizationId']?.toString() ?? '',
+      organizationId: organizationIdFromJson(json),
     );
   }
 

@@ -1,11 +1,12 @@
 import 'package:equatable/equatable.dart';
+import '../../../../core/errors/tenant_exception.dart';
 
 import '../enums/organization_module.dart';
 
 /// Configuración operativa de una organización (una por tenant).
 class OrganizationSettings extends Equatable {
   OrganizationSettings({
-    required this.organizationId,
+    required String organizationId,
     this.displayName,
     this.shortName,
     this.logoUrl,
@@ -33,9 +34,8 @@ class OrganizationSettings extends Equatable {
     this.defaultPeriodCount = 4,
     this.createdAt,
     this.updatedAt,
-  }) : _modules = Set.unmodifiable(modules) {
-    if (organizationId.trim().isEmpty)
-      throw ArgumentError('organizationId requerido.');
+  }) : organizationId = requireOrganizationId(organizationId),
+       _modules = Set.unmodifiable(modules) {
     final color = RegExp(r'^#[0-9A-Fa-f]{6}$');
     if (!color.hasMatch(primaryColor) || !color.hasMatch(secondaryColor)) {
       throw ArgumentError('Color de branding invÃ¡lido.');
@@ -115,7 +115,7 @@ class OrganizationSettings extends Equatable {
       throw FormatException('MÃ³dulo desconocido en OrganizationSettings.');
     }
     return OrganizationSettings(
-      organizationId: json['organizationId']?.toString() ?? '',
+      organizationId: organizationIdFromJson(json),
       displayName: json['displayName']?.toString(),
       shortName: json['shortName']?.toString(),
       logoUrl: json['logoUrl']?.toString(),

@@ -1,7 +1,7 @@
-import '../../domain/entities/person.dart';
+﻿import '../../domain/entities/person.dart';
 
 final List<Person> mockPersons = [
-  const Person(
+  Person(
     id: 'p1',
     organizationId: 'org-a',
     firstName: 'Lionel',
@@ -11,7 +11,7 @@ final List<Person> mockPersons = [
     gender: 'Masculino',
     photoUrl: null,
   ),
-  const Person(
+  Person(
     id: 'p2',
     organizationId: 'org-a',
     firstName: 'Facundo',
@@ -21,7 +21,7 @@ final List<Person> mockPersons = [
     gender: 'Masculino',
     photoUrl: null,
   ),
-  const Person(
+  Person(
     id: 'p3',
     organizationId: 'org-a',
     firstName: 'Mateo',
@@ -31,7 +31,7 @@ final List<Person> mockPersons = [
     gender: 'Masculino',
     photoUrl: null,
   ),
-  const Person(
+  Person(
     id: 'p4',
     organizationId: 'org-a',
     firstName: 'Santiago',
@@ -41,7 +41,7 @@ final List<Person> mockPersons = [
     gender: 'Masculino',
     photoUrl: null,
   ),
-  const Person(
+  Person(
     id: 'p5',
     organizationId: 'org-a',
     firstName: 'Tomás',
@@ -51,7 +51,7 @@ final List<Person> mockPersons = [
     gender: 'Masculino',
     photoUrl: null,
   ),
-  const Person(
+  Person(
     id: 'p6',
     organizationId: 'org-a',
     firstName: 'Juan Cruz',
@@ -61,7 +61,7 @@ final List<Person> mockPersons = [
     gender: 'Masculino',
     photoUrl: null,
   ),
-  const Person(
+  Person(
     id: 'p7',
     organizationId: 'org-a',
     firstName: 'Ignacio',
@@ -71,7 +71,7 @@ final List<Person> mockPersons = [
     gender: 'Masculino',
     photoUrl: null,
   ),
-  const Person(
+  Person(
     id: 'p8',
     organizationId: 'org-b',
     firstName: 'Benjamín',

@@ -13,8 +13,7 @@ class PlayerRepositoryImpl implements PlayerRepository {
 
   @override
   Future<Player?> getById(String organizationId, String id) async {
-    final item = await dataSource.getById(_required(id));
-    return item?.organizationId == _required(organizationId) ? item : null;
+    return dataSource.getById(_required(organizationId), _required(id));
   }
 
   @override
@@ -22,25 +21,24 @@ class PlayerRepositoryImpl implements PlayerRepository {
     String organizationId,
     String teamId,
   ) async =>
-      (await dataSource.getByTeamId(_required(teamId)))
-          .where((item) => item.organizationId == _required(organizationId))
-          .toList();
+      dataSource.getByTeamId(_required(organizationId), _required(teamId));
 
   @override
-  Future<Player> create(Player player) => dataSource.create(player);
+  Future<Player> create(String organizationId, Player player) =>
+      dataSource.create(organizationId, player);
 
   @override
-  Future<Player> update(Player player) async {
-    if (await getById(player.organizationId, player.id) == null)
+  Future<Player> update(String organizationId, Player player) async {
+    if (await getById(organizationId, player.id) == null)
       throw StateError('Jugador no encontrado en el tenant.');
-    return dataSource.update(player);
+    return dataSource.update(organizationId, player);
   }
 
   @override
   Future<void> delete(String organizationId, String id) async {
     if (await getById(organizationId, id) == null)
       throw StateError('Jugador no encontrado en el tenant.');
-    await dataSource.delete(id);
+    await dataSource.delete(organizationId, id);
   }
 }
 

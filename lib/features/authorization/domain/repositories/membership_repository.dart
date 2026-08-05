@@ -14,16 +14,21 @@ abstract interface class MembershipRepository {
 
   /// Actualiza el estado de una membresía.
   Future<OrganizationMembership> updateStatus({
+    required String organizationId,
     required String membershipId,
     required MembershipStatus status,
   });
 
   /// Asigna roles a una membresía (deduplicando).
   Future<OrganizationMembership> assignRoles({
+    required String organizationId,
     required String membershipId,
     required Set<String> roleIds,
   });
 
   /// Guarda una membresía nueva.
-  Future<OrganizationMembership> save(OrganizationMembership membership);
+  Future<OrganizationMembership> save({
+    required String organizationId,
+    required OrganizationMembership membership,
+  });
 }

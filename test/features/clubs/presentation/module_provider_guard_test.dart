@@ -44,10 +44,12 @@ class _CountingClubRepository implements ClubRepository {
   Future<Club?> getById(String organizationId, String id) async => null;
 
   @override
-  Future<Club> create(Club club) => throw UnimplementedError();
+  Future<Club> create(String organizationId, Club club) =>
+      throw UnimplementedError();
 
   @override
-  Future<Club> update(Club club) => throw UnimplementedError();
+  Future<Club> update(String organizationId, Club club) =>
+      throw UnimplementedError();
 
   @override
   Future<void> delete(String organizationId, String id) async {}

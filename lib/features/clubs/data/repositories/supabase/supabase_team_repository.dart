@@ -19,21 +19,21 @@ class SupabaseTeamRepository implements TeamRepository {
 
   @override
   Future<List<Team>> getByClubId(String organizationId, String clubId) async =>
-      (await _datasource.getByClub(
-        clubId,
-      )).where((item) => item.organizationId == organizationId).toList();
+      _datasource.getByClub(organizationId, clubId);
 
   @override
-  Future<Team> create(Team team) => _datasource.insert(team);
+  Future<Team> create(String organizationId, Team team) =>
+      _datasource.insert(organizationId, team);
 
   @override
-  Future<Team> update(Team team) => _datasource.update(team.id, team);
+  Future<Team> update(String organizationId, Team team) =>
+      _datasource.update(organizationId, team.id, team);
 
   @override
   Future<void> delete(String organizationId, String id) async {
     if (await getById(organizationId, id) == null)
       throw StateError('Equipo no encontrado en el tenant.');
-    await _datasource.delete(id);
+    await _datasource.delete(organizationId, id);
   }
 }
 

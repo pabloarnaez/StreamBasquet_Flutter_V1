@@ -71,7 +71,7 @@ class ConvocationController extends AsyncNotifier<List<Convocation>> {
       existing: await repository.getAllByOrganization(_tenant()),
       matchTeamIds: [match.homeTeamId, match.awayTeamId],
     );
-    final created = await repository.create(candidate);
+    final created = await repository.create(_tenant(), candidate);
     ref.invalidateSelf();
     return created;
   }
@@ -87,6 +87,7 @@ class ConvocationController extends AsyncNotifier<List<Convocation>> {
       membershipIds: membershipIds,
     );
     await repository.update(
+      _tenant(),
       convocation.copyWith(players: players, updatedAt: DateTime.now()),
     );
     ref.invalidateSelf();
@@ -113,7 +114,7 @@ class ConvocationController extends AsyncNotifier<List<Convocation>> {
     final repository = ref.read(convocationRepositoryProvider);
     final current = await repository.getById(_tenant(), id);
     if (current == null) throw StateError('Convocatoria no encontrada.');
-    await repository.update(mutation(current));
+    await repository.update(_tenant(), mutation(current));
     ref.invalidateSelf();
   }
 

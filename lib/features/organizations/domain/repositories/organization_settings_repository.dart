@@ -4,5 +4,8 @@ import '../entities/organization_settings.dart';
 abstract interface class OrganizationSettingsRepository {
   Future<OrganizationSettings?> getByOrganization(String organizationId);
 
-  Future<OrganizationSettings> save(OrganizationSettings settings);
+  Future<OrganizationSettings> save(
+    String organizationId,
+    OrganizationSettings settings,
+  );
 }

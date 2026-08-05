@@ -12,5 +12,8 @@ abstract interface class LiveMatchRepository {
     int sourceSequence,
   );
   Stream<LiveMatchFeed?> watchFeed(String organizationId, String matchId);
-  Future<LiveMatchFeed> rebuildFeed(ControlTableSession session);
+  Future<LiveMatchFeed> rebuildFeed(
+    String organizationId,
+    ControlTableSession session,
+  );
 }

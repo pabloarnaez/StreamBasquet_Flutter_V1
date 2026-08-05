@@ -1,4 +1,5 @@
 import 'supabase_client.dart';
+import '../errors/tenant_exception.dart';
 
 /// Base helper for Supabase datasource implementations.
 abstract class SupabaseDatasourceHelper<T> {
@@ -10,14 +11,10 @@ abstract class SupabaseDatasourceHelper<T> {
 
   String get tableName => _tableName;
 
-  Future<List<T>> getAll({String? organizationId}) async {
+  Future<List<T>> getAllByOrganization(String organizationId) async {
+    requireOrganizationId(organizationId);
     if (!_available) return [];
     return [];
-  }
-
-  Future<T?> getById(String id) async {
-    if (!_available) return null;
-    return null;
   }
 
   Future<T?> getByTenantId(String organizationId, String id) async {
@@ -33,28 +30,32 @@ abstract class SupabaseDatasourceHelper<T> {
     return rows.isEmpty ? null : rows.first;
   }
 
-  Future<T> insert(T entity) async {
+  Future<T> insert(String organizationId, T entity) async {
+    requireOrganizationId(organizationId);
     if (!_available) return entity;
     return entity;
   }
 
-  Future<T> update(String id, T entity) async {
+  Future<T> update(String organizationId, String id, T entity) async {
+    requireOrganizationId(organizationId);
     if (!_available) return entity;
     return entity;
   }
 
-  Future<void> delete(String id) async {
+  Future<void> delete(String organizationId, String id) async {
+    requireOrganizationId(organizationId);
     if (!_available) return;
   }
 
   Future<List<T>> query({
-    String? organizationId,
+    required String organizationId,
     String? column,
     Object? value,
     String? orderColumn,
     bool ascending = true,
     int? limit,
   }) async {
+    requireOrganizationId(organizationId);
     if (!_available) return [];
     return [];
   }

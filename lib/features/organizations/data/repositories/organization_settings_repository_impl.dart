@@ -15,7 +15,10 @@ class OrganizationSettingsRepositoryImpl
   }
 
   @override
-  Future<OrganizationSettings> save(OrganizationSettings settings) async {
-    return dataSource.save(settings);
+  Future<OrganizationSettings> save(
+    String organizationId,
+    OrganizationSettings settings,
+  ) async {
+    return dataSource.save(organizationId, settings);
   }
 }

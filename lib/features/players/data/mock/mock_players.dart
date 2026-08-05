@@ -1,11 +1,11 @@
-import '../../domain/entities/dominant_hand.dart';
+﻿import '../../domain/entities/dominant_hand.dart';
 import '../../domain/entities/person.dart';
 import '../../domain/entities/player.dart';
 import '../../domain/entities/player_position.dart';
 import '../../domain/entities/player_status.dart';
 
 final List<Player> mockPlayers = [
-  const Player(
+  Player(
     id: '1',
     person: Person(
       id: 'p1',
@@ -25,7 +25,7 @@ final List<Player> mockPlayers = [
     teamId: '1',
     organizationId: 'org-a',
   ),
-  const Player(
+  Player(
     id: '2',
     person: Person(
       id: 'p2',
@@ -45,7 +45,7 @@ final List<Player> mockPlayers = [
     teamId: '1',
     organizationId: 'org-a',
   ),
-  const Player(
+  Player(
     id: '3',
     person: Person(
       id: 'p3',
@@ -65,7 +65,7 @@ final List<Player> mockPlayers = [
     teamId: '1',
     organizationId: 'org-a',
   ),
-  const Player(
+  Player(
     id: '4',
     person: Person(
       id: 'p4',
@@ -85,7 +85,7 @@ final List<Player> mockPlayers = [
     teamId: '1',
     organizationId: 'org-a',
   ),
-  const Player(
+  Player(
     id: '5',
     person: Person(
       id: 'p5',
@@ -105,7 +105,7 @@ final List<Player> mockPlayers = [
     teamId: '1',
     organizationId: 'org-a',
   ),
-  const Player(
+  Player(
     id: '6',
     person: Person(
       id: 'p6',
@@ -125,7 +125,7 @@ final List<Player> mockPlayers = [
     teamId: '3',
     organizationId: 'org-a',
   ),
-  const Player(
+  Player(
     id: '7',
     person: Person(
       id: 'p7',
@@ -145,7 +145,7 @@ final List<Player> mockPlayers = [
     teamId: '3',
     organizationId: 'org-a',
   ),
-  const Player(
+  Player(
     id: '8',
     person: Person(
       id: 'p8',

@@ -44,14 +44,16 @@ class SeasonListNotifier extends AsyncNotifier<List<Season>> {
 
   Future<Season> createSeason(Season season) async {
     RosterRules.validateSeason(season);
-    final created = await ref.read(seasonRepositoryProvider).create(season);
+    final created = await ref
+        .read(seasonRepositoryProvider)
+        .create(_tenant(), season);
     ref.invalidateSelf();
     return created;
   }
 
   Future<void> updateSeason(Season season) async {
     RosterRules.validateSeason(season);
-    await ref.read(seasonRepositoryProvider).update(season);
+    await ref.read(seasonRepositoryProvider).update(_tenant(), season);
     ref.invalidateSelf();
   }
 
@@ -83,7 +85,7 @@ class RosterListNotifier extends AsyncNotifier<List<Roster>> {
     final repository = ref.read(rosterRepositoryProvider);
     final rosters = await repository.getAllByOrganization(_tenant());
     RosterRules.validateRosterMutation(candidate: roster, rosters: rosters);
-    final created = await repository.create(roster);
+    final created = await repository.create(_tenant(), roster);
     ref.invalidateSelf();
     return created;
   }
@@ -99,7 +101,7 @@ class RosterListNotifier extends AsyncNotifier<List<Roster>> {
       rosters: await repository.getAllByOrganization(_tenant()),
       existing: existing,
     );
-    await repository.update(roster);
+    await repository.update(_tenant(), roster);
     ref.invalidateSelf();
   }
 
@@ -140,7 +142,7 @@ class RosterMembershipListNotifier
     );
     final created = await ref
         .read(rosterMembershipRepositoryProvider)
-        .create(membership);
+        .create(_tenant(), membership);
     ref.invalidateSelf();
     return created;
   }
@@ -159,7 +161,7 @@ class RosterMembershipListNotifier
       memberships: context.memberships,
       existing: existing,
     );
-    await repository.update(membership);
+    await repository.update(_tenant(), membership);
     ref.invalidateSelf();
   }
 
@@ -180,7 +182,7 @@ class RosterMembershipListNotifier
       roster: roster,
       at: at,
     );
-    await repository.update(released);
+    await repository.update(_tenant(), released);
     ref.invalidateSelf();
   }
 

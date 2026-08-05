@@ -18,16 +18,18 @@ void main() {
 
   test('ready se publica paused y running se publica live', () async {
     final ready = await repository.rebuildFeed(
+      'org-test',
       liveSession(status: ControlTableStatus.ready),
     );
     expect(ready.status, LiveMatchFeedStatus.paused);
 
-    final running = await repository.rebuildFeed(liveSession());
+    final running = await repository.rebuildFeed('org-test', liveSession());
     expect(running.status, LiveMatchFeedStatus.live);
   });
 
   test('rechaza mismo sourceEventId con secuencias diferentes', () async {
     final duplicateId = MatchEvent(
+      organizationId: 'org-test',
       id: 'source-1',
       matchId: 'match',
       sequence: 2,
@@ -39,6 +41,7 @@ void main() {
     );
     await expectLater(
       repository.rebuildFeed(
+        'org-test',
         liveSession(
           events: [matchEvent(1, MatchEventType.sessionCreated), duplicateId],
         ),
@@ -63,7 +66,7 @@ void main() {
         ],
       ]) {
         await expectLater(
-          repository.rebuildFeed(liveSession(events: events)),
+          repository.rebuildFeed('org-test', liveSession(events: events)),
           throwsA(isA<LiveMatchSequenceGapException>()),
         );
       }
@@ -71,11 +74,12 @@ void main() {
   );
 
   test(
-    'gap no corrompe el feed y rebuild válido recupera consistencia',
+    'gap no corrompe el feed y rebuild vÃ¡lido recupera consistencia',
     () async {
-      final original = await repository.rebuildFeed(liveSession());
+      final original = await repository.rebuildFeed('org-test', liveSession());
       await expectLater(
         repository.rebuildFeed(
+          'org-test',
           liveSession(
             events: [
               matchEvent(1, MatchEventType.sessionCreated),
@@ -91,6 +95,7 @@ void main() {
       );
 
       final recovered = await repository.rebuildFeed(
+        'org-test',
         liveSession(
           events: [
             matchEvent(1, MatchEventType.sessionCreated),
@@ -111,6 +116,7 @@ void main() {
       },
     };
     await repository.rebuildFeed(
+      'org-test',
       liveSession(
         events: [
           matchEvent(1, MatchEventType.sessionCreated),
@@ -134,6 +140,7 @@ void main() {
 
   test('getEventsAfter usa sourceSequence en todos los bordes', () async {
     await repository.rebuildFeed(
+      'org-test',
       liveSession(
         events: [
           matchEvent(1, MatchEventType.sessionCreated),
@@ -162,6 +169,7 @@ void main() {
     'rebuild no puede alterar snapshot finalizado con igual secuencia',
     () async {
       final finished = await repository.rebuildFeed(
+        'org-test',
         liveSession(
           status: ControlTableStatus.finished,
           events: [
@@ -177,14 +185,14 @@ void main() {
           matchEvent(2, MatchEventType.matchFinished),
         ],
       ).copyWith(score: const ScoreState(home: 99, away: 99));
-      final rebuilt = await repository.rebuildFeed(tampered);
+      final rebuilt = await repository.rebuildFeed('org-test', tampered);
       expect(rebuilt, finished);
       expect(rebuilt.snapshot.scoreboard.homeScore, 2);
     },
   );
 
   test(
-    'watchFeed soporta múltiples suscriptores sin aliasing ni duplicados',
+    'watchFeed soporta mÃºltiples suscriptores sin aliasing ni duplicados',
     () async {
       final first = StreamIterator(repository.watchFeed('org-test', 'match'));
       final second = StreamIterator(repository.watchFeed('org-test', 'match'));
@@ -194,7 +202,7 @@ void main() {
       expect(second.current, isNull);
       final firstUpdate = first.moveNext();
       final secondUpdate = second.moveNext();
-      final rebuilt = await repository.rebuildFeed(liveSession());
+      final rebuilt = await repository.rebuildFeed('org-test', liveSession());
       expect(await firstUpdate, isTrue);
       expect(await secondUpdate, isTrue);
       expect(first.current, rebuilt);
@@ -206,7 +214,7 @@ void main() {
     },
   );
 
-  test('IDs vacíos se rechazan en todos los accesos públicos', () async {
+  test('IDs vacÃ­os se rechazan en todos los accesos pÃºblicos', () async {
     await expectLater(
       repository.getSnapshot('org-test', ' '),
       throwsA(isA<LiveMatchException>()),

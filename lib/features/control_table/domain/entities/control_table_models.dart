@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import '../../../../core/errors/tenant_exception.dart';
 
 enum ControlTableStatus { ready, running, paused, periodEnded, finished }
 
@@ -26,14 +27,16 @@ enum MatchEventType {
 }
 
 class ControlTablePlayer extends Equatable {
-  const ControlTablePlayer({
+  ControlTablePlayer({
+    required String organizationId,
     required this.playerId,
     required this.displayNameSnapshot,
     required this.jerseyNumberSnapshot,
     required this.isCaptain,
     this.personId,
-  });
+  }) : organizationId = requireOrganizationId(organizationId);
 
+  final String organizationId;
   final String playerId;
   final String? personId;
   final String displayNameSnapshot;
@@ -42,6 +45,7 @@ class ControlTablePlayer extends Equatable {
 
   @override
   List<Object?> get props => [
+    organizationId,
     playerId,
     personId,
     displayNameSnapshot,
@@ -51,8 +55,8 @@ class ControlTablePlayer extends Equatable {
 }
 
 class ControlTableTeam extends Equatable {
-  const ControlTableTeam({
-    required this.organizationId,
+  ControlTableTeam({
+    required String organizationId,
     required this.teamId,
     required this.rosterId,
     required this.convocationId,
@@ -60,7 +64,11 @@ class ControlTableTeam extends Equatable {
     required this.players,
     this.teamFouls = 0,
     this.timeoutsRemaining = 3,
-  });
+  }) : organizationId = requireOrganizationId(organizationId) {
+    if (players.any((player) => player.organizationId != organizationId)) {
+      throw const TenantMismatch();
+    }
+  }
 
   final String organizationId;
   final String teamId;
@@ -161,7 +169,8 @@ class GameClock extends Equatable {
 }
 
 class MatchEvent extends Equatable {
-  const MatchEvent({
+  MatchEvent({
+    required String organizationId,
     required this.id,
     required this.matchId,
     required this.sequence,
@@ -174,8 +183,9 @@ class MatchEvent extends Equatable {
     this.playerId,
     this.value,
     this.metadata = const {},
-  });
+  }) : organizationId = requireOrganizationId(organizationId);
 
+  final String organizationId;
   final String id;
   final String matchId;
   final int sequence;
@@ -191,6 +201,7 @@ class MatchEvent extends Equatable {
 
   @override
   List<Object?> get props => [
+    organizationId,
     id,
     matchId,
     sequence,
@@ -209,7 +220,7 @@ class MatchEvent extends Equatable {
 class ControlTableSession extends Equatable {
   ControlTableSession({
     required this.id,
-    required this.organizationId,
+    required String organizationId,
     required this.matchId,
     required this.status,
     required this.homeTeam,
@@ -222,10 +233,14 @@ class ControlTableSession extends Equatable {
     required this.createdAt,
     required this.updatedAt,
     this.finishedAt,
-  }) : assert(organizationId != ''),
-       assert(homeTeam.organizationId == organizationId),
-       assert(awayTeam.organizationId == organizationId),
-       events = List.unmodifiable(events);
+  }) : organizationId = requireOrganizationId(organizationId),
+       events = List.unmodifiable(events) {
+    if (homeTeam.organizationId != organizationId ||
+        awayTeam.organizationId != organizationId ||
+        events.any((event) => event.organizationId != organizationId)) {
+      throw const TenantMismatch();
+    }
+  }
 
   final String id;
   final String matchId;

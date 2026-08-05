@@ -2,6 +2,7 @@ import 'dart:collection';
 
 import '../../../domain/entities/organization_membership.dart';
 import '../../../domain/enums/membership_status.dart';
+import '../../../../../core/errors/tenant_exception.dart';
 
 /// Datasource en memoria de membresías (testable, con copias defensivas).
 class MemoryMembershipDatasource {
@@ -26,15 +27,23 @@ class MemoryMembershipDatasource {
     return null;
   }
 
-  OrganizationMembership? getById(String membershipId) {
+  OrganizationMembership? getById(String organizationId, String membershipId) {
+    requireOrganizationId(organizationId);
     for (final membership in _memberships) {
-      if (membership.id == membershipId) return membership;
+      if (membership.organizationId == organizationId &&
+          membership.id == membershipId)
+        return membership;
     }
     return null;
   }
 
-  void save(OrganizationMembership membership) {
-    final index = _memberships.indexWhere((m) => m.id == membership.id);
+  void save(String organizationId, OrganizationMembership membership) {
+    requireOrganizationId(organizationId);
+    if (membership.organizationId != organizationId)
+      throw const TenantMismatch();
+    final index = _memberships.indexWhere(
+      (m) => m.organizationId == organizationId && m.id == membership.id,
+    );
     if (index >= 0) {
       _memberships[index] = membership;
     } else {
@@ -44,7 +53,11 @@ class MemoryMembershipDatasource {
 
   void seed(List<OrganizationMembership> memberships) {
     for (final membership in memberships) {
-      if (getById(membership.id) == null) {
+      if (!_memberships.any(
+        (item) =>
+            item.organizationId == membership.organizationId &&
+            item.id == membership.id,
+      )) {
         _memberships.add(membership);
       }
     }
@@ -61,10 +74,14 @@ class MemoryMembershipDatasource {
   }
 
   OrganizationMembership updateStatus({
+    required String organizationId,
     required String membershipId,
     required MembershipStatus status,
   }) {
-    final index = _memberships.indexWhere((m) => m.id == membershipId);
+    requireOrganizationId(organizationId);
+    final index = _memberships.indexWhere(
+      (m) => m.organizationId == organizationId && m.id == membershipId,
+    );
     if (index < 0) {
       throw StateError('Membership no encontrada: $membershipId');
     }
@@ -74,10 +91,14 @@ class MemoryMembershipDatasource {
   }
 
   OrganizationMembership assignRoles({
+    required String organizationId,
     required String membershipId,
     required Set<String> roleIds,
   }) {
-    final index = _memberships.indexWhere((m) => m.id == membershipId);
+    requireOrganizationId(organizationId);
+    final index = _memberships.indexWhere(
+      (m) => m.organizationId == organizationId && m.id == membershipId,
+    );
     if (index < 0) {
       throw StateError('Membership no encontrada: $membershipId');
     }

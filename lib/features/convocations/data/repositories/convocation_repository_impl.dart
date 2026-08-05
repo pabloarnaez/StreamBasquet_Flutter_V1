@@ -8,8 +8,8 @@ class ConvocationRepositoryImpl implements ConvocationRepository {
   final ConvocationMemoryDataSource dataSource;
 
   @override
-  Future<Convocation> create(Convocation convocation) =>
-      dataSource.create(convocation);
+  Future<Convocation> create(String organizationId, Convocation convocation) =>
+      dataSource.create(organizationId, convocation);
 
   @override
   Future<List<Convocation>> getAllByOrganization(String organizationId) =>
@@ -26,15 +26,17 @@ class ConvocationRepositoryImpl implements ConvocationRepository {
 
   @override
   Future<Convocation?> getById(String organizationId, String id) async {
-    final item = await dataSource.getById(_required(id));
-    return item?.organizationId == _required(organizationId) ? item : null;
+    return dataSource.getById(_required(organizationId), _required(id));
   }
 
   @override
-  Future<Convocation> update(Convocation convocation) async {
-    if (await getById(convocation.organizationId, convocation.id) == null)
+  Future<Convocation> update(
+    String organizationId,
+    Convocation convocation,
+  ) async {
+    if (await getById(organizationId, convocation.id) == null)
       throw StateError('Convocatoria no encontrada en el tenant.');
-    return dataSource.update(convocation);
+    return dataSource.update(organizationId, convocation);
   }
 }
 

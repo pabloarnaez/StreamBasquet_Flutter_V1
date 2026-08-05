@@ -1,15 +1,22 @@
 import '../../../domain/entities/organization_settings.dart';
+import '../../../../../core/errors/tenant_exception.dart';
 
 /// Datasource en memoria de la configuración de organizaciones.
 class MemoryOrganizationSettingsDatasource {
   final Map<String, OrganizationSettings> _settingsByOrganization = {};
 
   OrganizationSettings? getByOrganization(String organizationId) {
+    requireOrganizationId(organizationId);
     return _settingsByOrganization[organizationId];
   }
 
-  OrganizationSettings save(OrganizationSettings settings) {
-    _settingsByOrganization[settings.organizationId] = settings;
+  OrganizationSettings save(
+    String organizationId,
+    OrganizationSettings settings,
+  ) {
+    requireOrganizationId(organizationId);
+    if (settings.organizationId != organizationId) throw const TenantMismatch();
+    _settingsByOrganization[organizationId] = settings;
     return settings;
   }
 

@@ -1,18 +1,20 @@
 import 'package:equatable/equatable.dart';
+import '../../../../core/errors/tenant_exception.dart';
 
 /// Entidad de club del dominio.
 class Club extends Equatable {
   /// Crea una entidad de club inmutable.
-  const Club({
+  Club({
     required this.id,
-    required this.organizationId,
+    required String organizationId,
     required this.name,
     this.shortName,
     this.logoUrl,
     this.city,
     this.country,
-  }) : assert(id != ''),
-       assert(organizationId != '');
+  }) : organizationId = requireOrganizationId(organizationId) {
+    if (id.trim().isEmpty) throw ArgumentError.value(id, 'id');
+  }
 
   /// Identificador único del club.
   final String id;
@@ -44,7 +46,7 @@ class Club extends Equatable {
       logoUrl: json['logoUrl']?.toString(),
       city: json['city']?.toString(),
       country: json['country']?.toString(),
-      organizationId: json['organizationId']?.toString() ?? '',
+      organizationId: organizationIdFromJson(json),
     );
   }
 

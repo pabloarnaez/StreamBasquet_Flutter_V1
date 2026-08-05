@@ -1,7 +1,7 @@
-import '../../domain/entities/club.dart';
+﻿import '../../domain/entities/club.dart';
 
 final List<Club> mockClubs = [
-  const Club(
+  Club(
     id: '1',
     name: 'Stream Básquet Club',
     shortName: 'SBC',
@@ -10,7 +10,7 @@ final List<Club> mockClubs = [
     country: 'Argentina',
     organizationId: 'org-a',
   ),
-  const Club(
+  Club(
     id: '2',
     name: 'Club Atlético Buenos Aires',
     shortName: 'CABA',
@@ -19,7 +19,7 @@ final List<Club> mockClubs = [
     country: 'Argentina',
     organizationId: 'org-a',
   ),
-  const Club(
+  Club(
     id: '3',
     name: 'Asociación Deportiva Córdoba',
     shortName: 'ADC',
@@ -28,7 +28,7 @@ final List<Club> mockClubs = [
     country: 'Argentina',
     organizationId: 'org-b',
   ),
-  const Club(
+  Club(
     id: '4',
     name: 'Club Social y Deportivo Rosario',
     shortName: 'CSDR',
@@ -37,7 +37,7 @@ final List<Club> mockClubs = [
     country: 'Argentina',
     organizationId: 'org-b',
   ),
-  const Club(
+  Club(
     id: '5',
     name: 'Sportivo Mendoza Basket',
     shortName: 'SMB',

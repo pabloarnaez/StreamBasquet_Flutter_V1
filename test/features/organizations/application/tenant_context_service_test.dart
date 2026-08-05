@@ -59,7 +59,10 @@ class _FakeSettingsRepository implements OrganizationSettingsRepository {
   }
 
   @override
-  Future<OrganizationSettings> save(OrganizationSettings settings) async {
+  Future<OrganizationSettings> save(
+    String organizationId,
+    OrganizationSettings settings,
+  ) async {
     _settings[settings.organizationId] = settings;
     return settings;
   }

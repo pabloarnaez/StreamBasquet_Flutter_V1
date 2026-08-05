@@ -4,9 +4,13 @@ import '../../../domain/entities/roster.dart';
 class SupabaseRosterDatasource extends SupabaseDatasourceHelper<Roster> {
   SupabaseRosterDatasource() : super('rosters');
 
-  Future<List<Roster>> getByTeam(String teamId) =>
-      query(column: 'team_id', value: teamId);
+  Future<List<Roster>> getByTeam(String organizationId, String teamId) =>
+      query(organizationId: organizationId, column: 'team_id', value: teamId);
 
-  Future<List<Roster>> getBySeason(String seasonId) =>
-      query(column: 'season_id', value: seasonId);
+  Future<List<Roster>> getBySeason(String organizationId, String seasonId) =>
+      query(
+        organizationId: organizationId,
+        column: 'season_id',
+        value: seasonId,
+      );
 }

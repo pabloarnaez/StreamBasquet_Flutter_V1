@@ -33,7 +33,7 @@ class MatchListNotifier extends AsyncNotifier<List<Match>> {
       candidate: match,
       existingMatches: existing,
     );
-    final created = await repo.create(match);
+    final created = await repo.create(_tenant(), match);
     ref.invalidateSelf();
     return created;
   }
@@ -49,7 +49,7 @@ class MatchListNotifier extends AsyncNotifier<List<Match>> {
       candidate: match,
       existingMatches: existingAll,
     );
-    await repo.update(match);
+    await repo.update(_tenant(), match);
     ref.invalidateSelf();
   }
 
@@ -62,7 +62,7 @@ class MatchListNotifier extends AsyncNotifier<List<Match>> {
       status: newStatus,
       updatedAt: DateTime.now(),
     );
-    await repo.update(updated);
+    await repo.update(_tenant(), updated);
     ref.invalidateSelf();
   }
 
@@ -71,7 +71,7 @@ class MatchListNotifier extends AsyncNotifier<List<Match>> {
     final match = await repo.getById(_tenant(), id);
     if (match == null) throw StateError('Partido no encontrado.');
     final cancelled = MatchRules.cancelMatch(match: match, reason: reason);
-    await repo.update(cancelled);
+    await repo.update(_tenant(), cancelled);
     ref.invalidateSelf();
   }
 
@@ -88,7 +88,7 @@ class MatchListNotifier extends AsyncNotifier<List<Match>> {
       newDateTime: newDateTime,
       newVenue: newVenue,
     );
-    await repo.update(rescheduled);
+    await repo.update(_tenant(), rescheduled);
     ref.invalidateSelf();
   }
 

@@ -13,8 +13,7 @@ class CategoryRepositoryImpl implements CategoryRepository {
 
   @override
   Future<Category?> getById(String organizationId, String id) async {
-    final item = await dataSource.getById(_required(id));
-    return item?.organizationId == _required(organizationId) ? item : null;
+    return dataSource.getById(_required(organizationId), _required(id));
   }
 
   @override
@@ -22,25 +21,24 @@ class CategoryRepositoryImpl implements CategoryRepository {
     String organizationId,
     String clubId,
   ) async =>
-      (await dataSource.getByClubId(_required(clubId)))
-          .where((item) => item.organizationId == _required(organizationId))
-          .toList();
+      dataSource.getByClubId(_required(organizationId), _required(clubId));
 
   @override
-  Future<Category> create(Category category) => dataSource.create(category);
+  Future<Category> create(String organizationId, Category category) =>
+      dataSource.create(organizationId, category);
 
   @override
-  Future<Category> update(Category category) async {
-    if (await getById(category.organizationId, category.id) == null)
+  Future<Category> update(String organizationId, Category category) async {
+    if (await getById(organizationId, category.id) == null)
       throw StateError('Categoría no encontrada en el tenant.');
-    return dataSource.update(category);
+    return dataSource.update(organizationId, category);
   }
 
   @override
   Future<void> delete(String organizationId, String id) async {
     if (await getById(organizationId, id) == null)
       throw StateError('Categoría no encontrada en el tenant.');
-    await dataSource.delete(id);
+    await dataSource.delete(organizationId, id);
   }
 }
 

@@ -48,6 +48,7 @@ class ControlTableService {
     final away = _snapshotTeam(awayConvocation, snapshots);
     final clock = GameClock.regulation();
     final created = MatchEvent(
+      organizationId: organizationId,
       id: '$id-event-1',
       matchId: matchId,
       sequence: 1,
@@ -467,6 +468,7 @@ class ControlTableService {
           .where((player) => player.selected)
           .map(
             (player) => ControlTablePlayer(
+              organizationId: convocation.organizationId,
               playerId: player.playerId,
               personId: snapshots.personIds[player.playerId],
               displayNameSnapshot:
@@ -502,6 +504,7 @@ class ControlTableService {
   }) {
     final sequence = session.events.length + 1;
     final event = MatchEvent(
+      organizationId: session.organizationId,
       id: '${session.id}-event-$sequence',
       matchId: session.matchId,
       sequence: sequence,

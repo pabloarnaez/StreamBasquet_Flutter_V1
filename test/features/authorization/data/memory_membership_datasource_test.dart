@@ -35,20 +35,23 @@ void main() {
         userId: 'u-1',
         organizationId: 'org-1',
       );
-      datasource.save(membership);
+      datasource.save('org-1', membership);
 
-      expect(datasource.getById('m-1')?.organizationId, 'org-1');
-      expect(datasource.getById('m-x'), isNull);
+      expect(datasource.getById('org-1', 'm-1')?.organizationId, 'org-1');
+      expect(datasource.getById('org-1', 'm-x'), isNull);
     });
 
     test('getByUser filtra por usuario', () {
       datasource.save(
+        'org-1',
         buildMembership(id: 'm-1', userId: 'u-1', organizationId: 'org-1'),
       );
       datasource.save(
+        'org-2',
         buildMembership(id: 'm-2', userId: 'u-1', organizationId: 'org-2'),
       );
       datasource.save(
+        'org-3',
         buildMembership(id: 'm-3', userId: 'u-2', organizationId: 'org-3'),
       );
 
@@ -58,6 +61,7 @@ void main() {
 
     test('getByUserAndOrganization encuentra combinación exacta', () {
       datasource.save(
+        'org-1',
         buildMembership(id: 'm-1', userId: 'u-1', organizationId: 'org-1'),
       );
 
@@ -77,40 +81,47 @@ void main() {
 
     test('save actualiza en lugar de duplicar', () {
       datasource.save(
+        'org-1',
         buildMembership(id: 'm-1', userId: 'u-1', organizationId: 'org-1'),
       );
-      datasource.save(
-        buildMembership(
-          id: 'm-1',
-          userId: 'u-1',
-          organizationId: 'org-9',
-          roleIds: const {'club_admin'},
+      expect(
+        () => datasource.save(
+          'org-1',
+          buildMembership(
+            id: 'm-1',
+            userId: 'u-1',
+            organizationId: 'org-9',
+            roleIds: const {'club_admin'},
+          ),
         ),
+        throwsA(isA<Exception>()),
       );
 
       final memberships = datasource.getByUser('u-1');
       expect(memberships.length, 1);
-      expect(memberships.first.organizationId, 'org-9');
-      expect(memberships.first.roleIds, {'club_admin'});
+      expect(memberships.first.organizationId, 'org-1');
     });
 
     test('assignRoles actualiza los roles de la membresía', () {
       datasource.save(
+        'org-1',
         buildMembership(id: 'm-1', userId: 'u-1', organizationId: 'org-1'),
       );
 
       final updated = datasource.assignRoles(
+        organizationId: 'org-1',
         membershipId: 'm-1',
         roleIds: const {'coach', 'viewer'},
       );
 
       expect(updated.roleIds, {'coach', 'viewer'});
-      expect(datasource.getById('m-1')?.roleIds, {'coach', 'viewer'});
+      expect(datasource.getById('org-1', 'm-1')?.roleIds, {'coach', 'viewer'});
     });
 
     test('assignRoles sobre membresía inexistente lanza StateError', () {
       expect(
         () => datasource.assignRoles(
+          organizationId: 'org-1',
           membershipId: 'missing',
           roleIds: const {'coach'},
         ),
@@ -120,16 +131,18 @@ void main() {
 
     test('updateStatus cambia el estado de la membresía', () {
       datasource.save(
+        'org-1',
         buildMembership(id: 'm-1', userId: 'u-1', organizationId: 'org-1'),
       );
 
       final updated = datasource.updateStatus(
+        organizationId: 'org-1',
         membershipId: 'm-1',
         status: MembershipStatus.removed,
       );
 
       expect(updated.status, MembershipStatus.removed);
-      expect(datasource.getById('m-1')?.isActive, isFalse);
+      expect(datasource.getById('org-1', 'm-1')?.isActive, isFalse);
     });
 
     test('seed no duplica membresías existentes', () {

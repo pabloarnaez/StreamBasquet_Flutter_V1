@@ -110,7 +110,7 @@ class RemoteSyncRepositoryImpl implements RemoteSyncRepository {
     );
     _save(session);
     try {
-      await remote.connect(matchId);
+      await remote.connect(organizationId, matchId);
       final reconciliation = await reconcile(organizationId, matchId);
       if (reconciliation == SyncReconciliationResult.conflict ||
           reconciliation == SyncReconciliationResult.gapDetected ||
@@ -125,7 +125,7 @@ class RemoteSyncRepositoryImpl implements RemoteSyncRepository {
         matchId,
         limit: batchSize,
       );
-      final cursor = await remote.fetchCursor(matchId);
+      final cursor = await remote.fetchCursor(organizationId, matchId);
       final snapshot = await localFeed.getSnapshot(organizationId, matchId);
       final failed = pending.where(
         (item) => item.status == SyncOperationStatus.failed,
@@ -138,7 +138,7 @@ class RemoteSyncRepositoryImpl implements RemoteSyncRepository {
               : RemoteSyncStatus.retryScheduled;
       DateTime? closedAt;
       if (pending.isEmpty && snapshot?.status == LiveMatchFeedStatus.finished) {
-        await remote.closeMatch(matchId);
+        await remote.closeMatch(organizationId, matchId);
         status = RemoteSyncStatus.finished;
         closedAt = clock.now();
         _record('remoteClosed', matchId);
@@ -176,6 +176,7 @@ class RemoteSyncRepositoryImpl implements RemoteSyncRepository {
       );
       if (acknowledged.contains(envelope.idempotencyKey)) continue;
       await outbox.enqueue(
+        organizationId,
         PendingSyncOperation(
           id: envelope.envelopeId,
           organizationId: organizationId,
@@ -197,6 +198,7 @@ class RemoteSyncRepositoryImpl implements RemoteSyncRepository {
     );
     if (!acknowledged.contains(snapshotEnvelope.idempotencyKey)) {
       await outbox.enqueue(
+        organizationId,
         PendingSyncOperation(
           id: snapshotEnvelope.envelopeId,
           organizationId: organizationId,
@@ -225,9 +227,9 @@ class RemoteSyncRepositoryImpl implements RemoteSyncRepository {
       _record('batchSent', matchId, {'operationId': operation.id});
       try {
         if (operation.type == SyncPayloadType.event) {
-          await remote.publishEvents([operation.envelope]);
+          await remote.publishEvents(organizationId, [operation.envelope]);
         } else {
-          await remote.publishSnapshot(operation.envelope);
+          await remote.publishSnapshot(organizationId, operation.envelope);
         }
         _acknowledgedKeys
             .putIfAbsent(matchId, () => {})
@@ -278,7 +280,8 @@ class RemoteSyncRepositoryImpl implements RemoteSyncRepository {
         SyncFailureType.permanent,
       );
     }
-    final remoteFeed = await remote.watchRemoteFeed(matchId).first;
+    final remoteFeed =
+        await remote.watchRemoteFeed(organizationId, matchId).first;
     final remoteCursor = remoteFeed.cursor;
     if (remoteFeed.closed) {
       if (localSnapshot.status != LiveMatchFeedStatus.finished) {
@@ -364,7 +367,7 @@ class RemoteSyncRepositoryImpl implements RemoteSyncRepository {
   @override
   Future<void> disconnect(String tenantId, String matchId) async {
     _validateTenant(tenantId);
-    await remote.disconnect(matchId);
+    await remote.disconnect(organizationId, matchId);
     final current = _sessions[matchId];
     if (current != null) {
       _save(
@@ -394,7 +397,7 @@ class RemoteSyncRepositoryImpl implements RemoteSyncRepository {
   @override
   Future<RemoteSyncCursor> remoteCursor(String tenantId, String matchId) {
     _validateTenant(tenantId);
-    return remote.fetchCursor(matchId);
+    return remote.fetchCursor(organizationId, matchId);
   }
 
   Future<RemoteSyncSession> _handleTopLevelFailure(
@@ -453,6 +456,7 @@ class RemoteSyncRepositoryImpl implements RemoteSyncRepository {
     Map<String, Object?> details,
   ) async {
     await conflictRepository.add(
+      organizationId,
       SyncConflict(
         organizationId: organizationId,
         matchId: matchId,

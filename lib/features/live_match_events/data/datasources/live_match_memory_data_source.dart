@@ -4,6 +4,7 @@ import '../../../control_table/domain/entities/control_table_models.dart';
 import '../../domain/entities/live_match_models.dart';
 import '../../domain/exceptions/live_match_exception.dart';
 import '../../domain/services/live_match_projector.dart';
+import '../../../../core/errors/tenant_exception.dart';
 
 class LiveMatchMemoryDataSource {
   LiveMatchMemoryDataSource({
@@ -57,8 +58,13 @@ class LiveMatchMemoryDataSource {
     return output.stream;
   }
 
-  Future<LiveMatchFeed> rebuildFeed(ControlTableSession session) async {
-    final key = _key(session.organizationId, session.matchId);
+  Future<LiveMatchFeed> rebuildFeed(
+    String organizationId,
+    ControlTableSession session,
+  ) async {
+    requireOrganizationId(organizationId);
+    if (session.organizationId != organizationId) throw const TenantMismatch();
+    final key = _key(organizationId, session.matchId);
     _validateSourceSequence(session);
     final current = _feeds[key];
     if (current?.status == LiveMatchFeedStatus.finished) {

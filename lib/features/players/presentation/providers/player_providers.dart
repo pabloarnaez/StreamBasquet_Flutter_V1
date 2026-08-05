@@ -25,14 +25,14 @@ class PlayerListNotifier extends AsyncNotifier<List<Player>> {
 
   Future<Player> createPlayer(Player player) async {
     final repo = ref.read(playerRepositoryProvider);
-    final created = await repo.create(player);
+    final created = await repo.create(_activeOrganizationId(), player);
     ref.invalidateSelf();
     return created;
   }
 
   Future<void> updatePlayer(Player player) async {
     final repo = ref.read(playerRepositoryProvider);
-    await repo.update(player);
+    await repo.update(_activeOrganizationId(), player);
     ref.invalidateSelf();
   }
 
@@ -43,6 +43,10 @@ class PlayerListNotifier extends AsyncNotifier<List<Player>> {
     await repo.delete(organizationId, id);
     ref.invalidateSelf();
   }
+
+  String _activeOrganizationId() =>
+      ref.read(activeOrganizationIdProvider) ??
+      (throw StateError('Tenant activo requerido.'));
 }
 
 final playerListProvider =

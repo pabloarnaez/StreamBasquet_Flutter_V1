@@ -8,8 +8,10 @@ class ControlTableRepositoryImpl implements ControlTableRepository {
   final ControlTableMemoryDataSource dataSource;
 
   @override
-  Future<ControlTableSession> createOrGet(ControlTableSession session) =>
-      dataSource.createOrGet(session);
+  Future<ControlTableSession> createOrGet(
+    String organizationId,
+    ControlTableSession session,
+  ) => dataSource.createOrGet(organizationId, session);
 
   @override
   Future<ControlTableSession?> getByMatchId(
@@ -21,8 +23,10 @@ class ControlTableRepositoryImpl implements ControlTableRepository {
   }
 
   @override
-  Future<ControlTableSession> save(ControlTableSession session) =>
-      dataSource.save(session);
+  Future<ControlTableSession> save(
+    String organizationId,
+    ControlTableSession session,
+  ) => dataSource.save(organizationId, session);
 
   @override
   Stream<ControlTableSession?> watchByMatchId(

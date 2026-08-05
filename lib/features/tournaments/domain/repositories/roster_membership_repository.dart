@@ -15,7 +15,13 @@ abstract class RosterMembershipRepository {
     String rosterId,
   );
   Future<RosterMembership?> getById(String organizationId, String id);
-  Future<RosterMembership> create(RosterMembership membership);
-  Future<RosterMembership> update(RosterMembership membership);
+  Future<RosterMembership> create(
+    String organizationId,
+    RosterMembership membership,
+  );
+  Future<RosterMembership> update(
+    String organizationId,
+    RosterMembership membership,
+  );
   Future<void> delete(String organizationId, String id);
 }

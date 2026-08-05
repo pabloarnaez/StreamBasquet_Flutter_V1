@@ -23,7 +23,10 @@ Future<LiveMatchRepositoryImpl> seededLocalFeed({
   final repository = LiveMatchRepositoryImpl(
     LiveMatchMemoryDataSource(now: () => DateTime.utc(2026, 7, 30, 12)),
   );
-  await repository.rebuildFeed(liveSession(status: status, events: events));
+  await repository.rebuildFeed(
+    'org-test',
+    liveSession(status: status, events: events),
+  );
   return repository;
 }
 

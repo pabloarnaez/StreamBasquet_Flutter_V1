@@ -1,11 +1,12 @@
-import 'package:equatable/equatable.dart';
+﻿import 'package:equatable/equatable.dart';
+import '../../../../core/errors/tenant_exception.dart';
 
 import '../enums/match_status.dart';
 
 class Match extends Equatable {
   Match({
     required this.id,
-    required this.organizationId,
+    required String organizationId,
     required this.seasonId,
     required this.homeTeamId,
     required this.awayTeamId,
@@ -19,8 +20,7 @@ class Match extends Equatable {
     DateTime? updatedAt,
     this.cancelledAt,
     this.cancellationReason,
-  }) : assert(id != ''),
-       assert(organizationId != ''),
+  }) : organizationId = requireOrganizationId(organizationId),
        createdAt = createdAt ?? DateTime.now(),
        updatedAt = updatedAt ?? DateTime.now();
 
@@ -77,7 +77,7 @@ class Match extends Equatable {
               ? int.tryParse(json['matchNumber'].toString())
               : null,
       notes: json['notes']?.toString(),
-      organizationId: json['organizationId']?.toString() ?? '',
+      organizationId: organizationIdFromJson(json),
       createdAt:
           DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
           DateTime.now(),

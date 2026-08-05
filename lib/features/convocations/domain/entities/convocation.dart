@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import '../../../../core/errors/tenant_exception.dart';
 
 import '../enums/convocation_status.dart';
 import 'convocation_player.dart';
@@ -6,7 +7,7 @@ import 'convocation_player.dart';
 class Convocation extends Equatable {
   Convocation({
     required this.id,
-    required this.organizationId,
+    required String organizationId,
     required this.matchId,
     required this.rosterId,
     required this.teamId,
@@ -16,8 +17,7 @@ class Convocation extends Equatable {
     DateTime? updatedAt,
     this.confirmedAt,
     this.lockedAt,
-  }) : assert(id != ''),
-       assert(organizationId != ''),
+  }) : organizationId = requireOrganizationId(organizationId),
        createdAt = createdAt ?? DateTime.now(),
        updatedAt = updatedAt ?? DateTime.now();
 
@@ -48,7 +48,7 @@ class Convocation extends Equatable {
             .whereType<Map<String, dynamic>>()
             .map(ConvocationPlayer.fromJson)
             .toList(),
-    organizationId: json['organizationId']?.toString() ?? '',
+    organizationId: organizationIdFromJson(json),
     createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),
     updatedAt: DateTime.tryParse(json['updatedAt']?.toString() ?? ''),
     confirmedAt: DateTime.tryParse(json['confirmedAt']?.toString() ?? ''),

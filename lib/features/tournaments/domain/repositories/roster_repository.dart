@@ -10,7 +10,7 @@ abstract class RosterRepository {
     String teamId,
     String seasonId,
   );
-  Future<Roster> create(Roster roster);
-  Future<Roster> update(Roster roster);
+  Future<Roster> create(String organizationId, Roster roster);
+  Future<Roster> update(String organizationId, Roster roster);
   Future<void> delete(String organizationId, String id);
 }

@@ -56,7 +56,9 @@ class LiveMatchController
       );
     }
     await subscribe();
-    return ref.read(liveMatchRepositoryProvider).rebuildFeed(session);
+    return ref
+        .read(liveMatchRepositoryProvider)
+        .rebuildFeed(session.organizationId, session);
   }
 
   Future<LiveMatchFeed> rebuild() => initialize();
@@ -86,7 +88,7 @@ class LiveMatchController
             try {
               final feed = await ref
                   .read(liveMatchRepositoryProvider)
-                  .rebuildFeed(session);
+                  .rebuildFeed(session.organizationId, session);
               state = AsyncData(feed);
             } on LiveMatchSequenceGapException catch (error, stackTrace) {
               final current = state.valueOrNull;

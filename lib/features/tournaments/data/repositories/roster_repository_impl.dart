@@ -16,23 +16,18 @@ class RosterRepositoryImpl implements RosterRepository {
     String organizationId,
     String teamId,
   ) async =>
-      (await dataSource.getByTeamId(_required(teamId)))
-          .where((item) => item.organizationId == _required(organizationId))
-          .toList();
+      dataSource.getByTeamId(_required(organizationId), _required(teamId));
 
   @override
   Future<List<Roster>> getBySeasonId(
     String organizationId,
     String seasonId,
   ) async =>
-      (await dataSource.getBySeasonId(_required(seasonId)))
-          .where((item) => item.organizationId == _required(organizationId))
-          .toList();
+      dataSource.getBySeasonId(_required(organizationId), _required(seasonId));
 
   @override
   Future<Roster?> getById(String organizationId, String id) async {
-    final item = await dataSource.getById(_required(id));
-    return item?.organizationId == _required(organizationId) ? item : null;
+    return dataSource.getById(_required(organizationId), _required(id));
   }
 
   @override
@@ -42,27 +37,29 @@ class RosterRepositoryImpl implements RosterRepository {
     String seasonId,
   ) async {
     final item = await dataSource.getActiveRoster(
+      _required(organizationId),
       _required(teamId),
       _required(seasonId),
     );
-    return item?.organizationId == _required(organizationId) ? item : null;
+    return item;
   }
 
   @override
-  Future<Roster> create(Roster roster) => dataSource.create(roster);
+  Future<Roster> create(String organizationId, Roster roster) =>
+      dataSource.create(organizationId, roster);
 
   @override
-  Future<Roster> update(Roster roster) async {
-    if (await getById(roster.organizationId, roster.id) == null)
+  Future<Roster> update(String organizationId, Roster roster) async {
+    if (await getById(organizationId, roster.id) == null)
       throw StateError('Plantel no encontrado en el tenant.');
-    return dataSource.update(roster);
+    return dataSource.update(organizationId, roster);
   }
 
   @override
   Future<void> delete(String organizationId, String id) async {
     if (await getById(organizationId, id) == null)
       throw StateError('Plantel no encontrado en el tenant.');
-    await dataSource.delete(id);
+    await dataSource.delete(organizationId, id);
   }
 }
 

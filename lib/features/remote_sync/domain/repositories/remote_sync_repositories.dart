@@ -1,22 +1,35 @@
 import '../entities/remote_sync_models.dart';
 
 abstract interface class RemoteLiveMatchDataSource {
-  Future<void> connect(String matchId);
-  Future<void> disconnect(String matchId);
-  Future<SyncAcknowledgement> publishSnapshot(SyncEnvelope envelope);
-  Future<List<SyncAcknowledgement>> publishEvents(List<SyncEnvelope> envelopes);
-  Future<SyncEnvelope?> fetchSnapshot(String matchId);
+  Future<void> connect(String organizationId, String matchId);
+  Future<void> disconnect(String organizationId, String matchId);
+  Future<SyncAcknowledgement> publishSnapshot(
+    String organizationId,
+    SyncEnvelope envelope,
+  );
+  Future<List<SyncAcknowledgement>> publishEvents(
+    String organizationId,
+    List<SyncEnvelope> envelopes,
+  );
+  Future<SyncEnvelope?> fetchSnapshot(String organizationId, String matchId);
   Future<List<SyncEnvelope>> fetchEventsAfter(
+    String organizationId,
     String matchId,
     int sourceSequence,
   );
-  Future<RemoteSyncCursor> fetchCursor(String matchId);
-  Stream<RemoteFeedState> watchRemoteFeed(String matchId);
-  Future<void> closeMatch(String matchId);
+  Future<RemoteSyncCursor> fetchCursor(String organizationId, String matchId);
+  Stream<RemoteFeedState> watchRemoteFeed(
+    String organizationId,
+    String matchId,
+  );
+  Future<void> closeMatch(String organizationId, String matchId);
 }
 
 abstract interface class SyncOutboxRepository {
-  Future<PendingSyncOperation> enqueue(PendingSyncOperation operation);
+  Future<PendingSyncOperation> enqueue(
+    String organizationId,
+    PendingSyncOperation operation,
+  );
   Future<List<PendingSyncOperation>> getPending(
     String organizationId,
     String matchId, {
@@ -40,7 +53,7 @@ abstract interface class SyncOutboxRepository {
 }
 
 abstract interface class SyncConflictRepository {
-  Future<void> add(SyncConflict conflict);
+  Future<void> add(String organizationId, SyncConflict conflict);
   Future<List<SyncConflict>> getByMatchId(
     String organizationId,
     String matchId,

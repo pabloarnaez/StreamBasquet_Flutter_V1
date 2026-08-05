@@ -1,4 +1,4 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_basquet/features/control_table/application/providers/control_table_providers.dart';
 import 'package:stream_basquet/features/authorization/application/providers/authorization_providers.dart';
@@ -26,7 +26,7 @@ void main() {
 
   setUp(() async {
     repository = ControlTableRepositoryImpl(ControlTableMemoryDataSource());
-    await repository.createOrGet(_session());
+    await repository.createOrGet('org-test', _session());
     clock = _FakeClock(DateTime.utc(2026, 7, 29, 18));
     container = ProviderContainer(
       overrides: [
@@ -42,7 +42,7 @@ void main() {
 
   tearDown(() => container.dispose());
 
-  test('initialize recupera sesión existente y queda ready', () async {
+  test('initialize recupera sesiÃ³n existente y queda ready', () async {
     final provider = controlTableControllerProvider('match');
     container.listen(provider, (_, _) {});
     final value = await container.read(provider.future);
@@ -76,7 +76,7 @@ void main() {
     },
   );
 
-  test('doble acción concurrente no duplica eventos', () async {
+  test('doble acciÃ³n concurrente no duplica eventos', () async {
     final provider = controlTableControllerProvider('match');
     container.listen(provider, (_, _) {});
     await container.read(provider.future);
@@ -95,7 +95,7 @@ void main() {
     );
   });
 
-  test('ID vacío produce error controlado sin crear sesión', () async {
+  test('ID vacÃ­o produce error controlado sin crear sesiÃ³n', () async {
     final provider = controlTableControllerProvider('');
     container.listen(provider, (_, _) {});
     await expectLater(
@@ -134,7 +134,7 @@ void main() {
 
 ControlTableSession _session() {
   final now = DateTime.utc(2026, 7, 29);
-  const home = ControlTableTeam(
+  final home = ControlTableTeam(
     organizationId: 'org-test',
     teamId: 'home',
     rosterId: 'roster-home',
@@ -142,7 +142,7 @@ ControlTableSession _session() {
     teamNameSnapshot: 'Local',
     players: [],
   );
-  const away = ControlTableTeam(
+  final away = ControlTableTeam(
     organizationId: 'org-test',
     teamId: 'away',
     rosterId: 'roster-away',
@@ -163,6 +163,7 @@ ControlTableSession _session() {
     possession: PossessionSide.none,
     events: [
       MatchEvent(
+        organizationId: 'org-test',
         id: 'control-match-event-1',
         matchId: 'match',
         sequence: 1,

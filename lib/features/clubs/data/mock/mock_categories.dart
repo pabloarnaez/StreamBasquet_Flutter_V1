@@ -1,7 +1,7 @@
-import '../../domain/entities/category.dart';
+﻿import '../../domain/entities/category.dart';
 
 final List<Category> mockCategories = [
-  const Category(
+  Category(
     id: 'cat-1',
     clubId: '1',
     name: 'Primera División',
@@ -12,7 +12,7 @@ final List<Category> mockCategories = [
     isActive: true,
     organizationId: 'org-a',
   ),
-  const Category(
+  Category(
     id: 'cat-2',
     clubId: '1',
     name: 'Sub 21',
@@ -23,7 +23,7 @@ final List<Category> mockCategories = [
     isActive: true,
     organizationId: 'org-a',
   ),
-  const Category(
+  Category(
     id: 'cat-3',
     clubId: '1',
     name: 'Sub 19',
@@ -34,7 +34,7 @@ final List<Category> mockCategories = [
     isActive: true,
     organizationId: 'org-a',
   ),
-  const Category(
+  Category(
     id: 'cat-4',
     clubId: '2',
     name: 'Primera División',
@@ -45,7 +45,7 @@ final List<Category> mockCategories = [
     isActive: true,
     organizationId: 'org-a',
   ),
-  const Category(
+  Category(
     id: 'cat-5',
     clubId: '3',
     name: 'Primera División',
@@ -56,7 +56,7 @@ final List<Category> mockCategories = [
     isActive: true,
     organizationId: 'org-b',
   ),
-  const Category(
+  Category(
     id: 'cat-6',
     clubId: '4',
     name: 'Primera División',
@@ -67,7 +67,7 @@ final List<Category> mockCategories = [
     isActive: true,
     organizationId: 'org-b',
   ),
-  const Category(
+  Category(
     id: 'cat-7',
     clubId: '5',
     name: 'Primera División',

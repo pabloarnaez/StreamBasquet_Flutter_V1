@@ -17,18 +17,18 @@ class ClubRepositoryImpl implements ClubRepository {
   Future<Club?> getById(String organizationId, String id) async {
     _requireId(organizationId, 'organizationId');
     _requireId(id, 'id');
-    final item = await dataSource.getById(id);
-    return item?.organizationId == organizationId ? item : null;
+    return dataSource.getById(organizationId, id);
   }
 
   @override
-  Future<Club> create(Club club) => dataSource.create(club);
+  Future<Club> create(String organizationId, Club club) =>
+      dataSource.create(organizationId, club);
 
   @override
-  Future<Club> update(Club club) async {
-    final existing = await getById(club.organizationId, club.id);
+  Future<Club> update(String organizationId, Club club) async {
+    final existing = await getById(organizationId, club.id);
     if (existing == null) throw StateError('Club no encontrado en el tenant.');
-    return dataSource.update(club);
+    return dataSource.update(organizationId, club);
   }
 
   @override
@@ -36,7 +36,7 @@ class ClubRepositoryImpl implements ClubRepository {
     if (await getById(organizationId, id) == null) {
       throw StateError('Club no encontrado en el tenant.');
     }
-    await dataSource.delete(id);
+    await dataSource.delete(organizationId, id);
   }
 }
 

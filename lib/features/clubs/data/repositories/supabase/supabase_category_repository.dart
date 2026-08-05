@@ -21,23 +21,21 @@ class SupabaseCategoryRepository implements CategoryRepository {
   Future<List<Category>> getByClubId(
     String organizationId,
     String clubId,
-  ) async =>
-      (await _datasource.getByClub(
-        clubId,
-      )).where((item) => item.organizationId == organizationId).toList();
+  ) async => _datasource.getByClub(organizationId, clubId);
 
   @override
-  Future<Category> create(Category category) => _datasource.insert(category);
+  Future<Category> create(String organizationId, Category category) =>
+      _datasource.insert(organizationId, category);
 
   @override
-  Future<Category> update(Category category) =>
-      _datasource.update(category.id, category);
+  Future<Category> update(String organizationId, Category category) =>
+      _datasource.update(organizationId, category.id, category);
 
   @override
   Future<void> delete(String organizationId, String id) async {
     if (await getById(organizationId, id) == null)
       throw StateError('Categoría no encontrada en el tenant.');
-    await _datasource.delete(id);
+    await _datasource.delete(organizationId, id);
   }
 }
 

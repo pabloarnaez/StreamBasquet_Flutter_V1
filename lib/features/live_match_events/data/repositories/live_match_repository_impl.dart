@@ -21,8 +21,10 @@ class LiveMatchRepositoryImpl implements LiveMatchRepository {
   ) => dataSource.getSnapshot(organizationId, matchId);
 
   @override
-  Future<LiveMatchFeed> rebuildFeed(ControlTableSession session) =>
-      dataSource.rebuildFeed(session);
+  Future<LiveMatchFeed> rebuildFeed(
+    String organizationId,
+    ControlTableSession session,
+  ) => dataSource.rebuildFeed(organizationId, session);
 
   @override
   Stream<LiveMatchFeed?> watchFeed(String organizationId, String matchId) =>

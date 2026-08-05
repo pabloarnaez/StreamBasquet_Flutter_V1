@@ -1,9 +1,10 @@
 import 'package:equatable/equatable.dart';
+import '../../../../core/errors/tenant_exception.dart';
 
 class AuditEntry extends Equatable {
   AuditEntry({
     required this.id,
-    required this.organizationId,
+    required String organizationId,
     this.userId,
     required this.action,
     required this.resourceType,
@@ -12,10 +13,10 @@ class AuditEntry extends Equatable {
     this.ipAddress,
     this.userAgent,
     DateTime? createdAt,
-  }) : details = _freezeMap(details),
+  }) : organizationId = requireOrganizationId(organizationId),
+       details = _freezeMap(details),
        createdAt = createdAt ?? DateTime.now() {
     if (id.trim().isEmpty ||
-        organizationId.trim().isEmpty ||
         action.trim().isEmpty ||
         resourceType.trim().isEmpty) {
       throw ArgumentError('AuditEntry requiere id, tenant, acciÃ³n y recurso.');
@@ -35,7 +36,7 @@ class AuditEntry extends Equatable {
 
   factory AuditEntry.fromJson(Map<String, dynamic> json) => AuditEntry(
     id: json['id']?.toString() ?? '',
-    organizationId: json['organizationId']?.toString() ?? '',
+    organizationId: organizationIdFromJson(json),
     userId: json['userId']?.toString(),
     action: json['action']?.toString() ?? '',
     resourceType: json['resourceType']?.toString() ?? '',

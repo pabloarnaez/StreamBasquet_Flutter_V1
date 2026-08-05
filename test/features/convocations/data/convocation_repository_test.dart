@@ -11,7 +11,10 @@ void main() {
   });
 
   test('creates, reads by match and updates a convocation', () async {
-    final created = await repository.create(_call('repository-test'));
+    final created = await repository.create(
+      'org-test',
+      _call('repository-test'),
+    );
 
     expect(await repository.getById('org-test', created.id), created);
     expect(
@@ -20,23 +23,23 @@ void main() {
     );
 
     final updated = created.copyWith(updatedAt: DateTime.utc(2026, 7, 29));
-    expect(await repository.update(updated), updated);
+    expect(await repository.update('org-test', updated), updated);
   });
 
   test('rejects a duplicate identifier and missing update', () async {
     final convocation = _call('repository-duplicate');
-    await repository.create(convocation);
+    await repository.create('org-test', convocation);
 
-    expect(() => repository.create(convocation), throwsStateError);
+    expect(() => repository.create('org-test', convocation), throwsStateError);
     expect(
-      () => repository.update(_call('repository-missing')),
+      () => repository.update('org-test', _call('repository-missing')),
       throwsStateError,
     );
   });
 
   test('reuses the draft for the same match and roster', () async {
-    final first = await repository.create(_call('draft-first'));
-    final second = await repository.create(_call('draft-second'));
+    final first = await repository.create('org-test', _call('draft-first'));
+    final second = await repository.create('org-test', _call('draft-second'));
 
     expect(second.id, first.id);
     expect(

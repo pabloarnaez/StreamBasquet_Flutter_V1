@@ -127,7 +127,9 @@ class ControlTableController
         personIds: {for (final player in players) player.id: player.person.id},
       ),
     );
-    return ref.read(controlTableRepositoryProvider).createOrGet(session);
+    return ref
+        .read(controlTableRepositoryProvider)
+        .createOrGet(session.organizationId, session);
   }
 
   String _tenant() =>
@@ -167,7 +169,7 @@ class ControlTableController
       if (identical(current, updated)) return;
       final saved = await ref
           .read(controlTableRepositoryProvider)
-          .save(updated);
+          .save(updated.organizationId, updated);
       state = AsyncData(saved);
     } catch (error, stackTrace) {
       state = AsyncError(error, stackTrace);

@@ -5,8 +5,14 @@ abstract interface class ControlTableRepository {
     String organizationId,
     String matchId,
   );
-  Future<ControlTableSession> createOrGet(ControlTableSession session);
-  Future<ControlTableSession> save(ControlTableSession session);
+  Future<ControlTableSession> createOrGet(
+    String organizationId,
+    ControlTableSession session,
+  );
+  Future<ControlTableSession> save(
+    String organizationId,
+    ControlTableSession session,
+  );
   Stream<ControlTableSession?> watchByMatchId(
     String organizationId,
     String matchId,

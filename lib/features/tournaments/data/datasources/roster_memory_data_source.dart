@@ -1,4 +1,5 @@
 import '../../domain/entities/roster.dart';
+import '../../../../core/errors/tenant_exception.dart';
 import '../../domain/enums/roster_status.dart';
 import '../../domain/services/roster_rules.dart';
 import '../mock/mock_rosters.dart';
@@ -10,45 +11,70 @@ class RosterMemoryDataSource {
     _rosters = List.from(mockRosters);
   }
 
-  Future<List<Roster>> getAll() async => List.unmodifiable(_rosters);
-
   Future<List<Roster>> getByOrganization(String organizationId) async {
+    requireOrganizationId(organizationId);
     return List.unmodifiable(
       _rosters.where((r) => r.organizationId == organizationId),
     );
   }
 
-  Future<List<Roster>> getByTeamId(String teamId) async {
-    return _rosters.where((r) => r.teamId == teamId).toList();
+  Future<List<Roster>> getByTeamId(String organizationId, String teamId) async {
+    requireOrganizationId(organizationId);
+    return _rosters
+        .where((r) => r.organizationId == organizationId && r.teamId == teamId)
+        .toList();
   }
 
-  Future<List<Roster>> getBySeasonId(String seasonId) async {
-    return _rosters.where((r) => r.seasonId == seasonId).toList();
+  Future<List<Roster>> getBySeasonId(
+    String organizationId,
+    String seasonId,
+  ) async {
+    requireOrganizationId(organizationId);
+    return _rosters
+        .where(
+          (r) => r.organizationId == organizationId && r.seasonId == seasonId,
+        )
+        .toList();
   }
 
-  Future<Roster?> getById(String id) async {
+  Future<Roster?> getById(String organizationId, String id) async {
+    requireOrganizationId(organizationId);
     for (final roster in _rosters) {
-      if (roster.id == id) return roster;
+      if (roster.id == id && roster.organizationId == organizationId)
+        return roster;
+    }
+    if (_rosters.any((roster) => roster.id == id)) {
+      throw const CrossTenantAccessDenied();
     }
     return null;
   }
 
-  Future<Roster?> getActiveRoster(String teamId, String seasonId) async {
+  Future<Roster?> getActiveRoster(
+    String organizationId,
+    String teamId,
+    String seasonId,
+  ) async {
+    requireOrganizationId(organizationId);
     return RosterRules.activeRosterFor(
-      rosters: _rosters,
+      rosters:
+          _rosters.where((r) => r.organizationId == organizationId).toList(),
       teamId: teamId,
       seasonId: seasonId,
     );
   }
 
-  Future<Roster> create(Roster roster) async {
+  Future<Roster> create(String organizationId, Roster roster) async {
+    _ensureTenant(organizationId, roster);
     RosterRules.validateRosterMutation(candidate: roster, rosters: _rosters);
     _rosters.add(roster);
     return roster;
   }
 
-  Future<Roster> update(Roster roster) async {
-    final index = _rosters.indexWhere((r) => r.id == roster.id);
+  Future<Roster> update(String organizationId, Roster roster) async {
+    _ensureTenant(organizationId, roster);
+    final index = _rosters.indexWhere(
+      (r) => r.id == roster.id && r.organizationId == organizationId,
+    );
     if (index == -1) {
       throw StateError('Plantel no encontrado.');
     }
@@ -61,8 +87,11 @@ class RosterMemoryDataSource {
     return roster;
   }
 
-  Future<void> delete(String id) async {
-    final index = _rosters.indexWhere((roster) => roster.id == id);
+  Future<void> delete(String organizationId, String id) async {
+    requireOrganizationId(organizationId);
+    final index = _rosters.indexWhere(
+      (roster) => roster.id == id && roster.organizationId == organizationId,
+    );
     if (index == -1) {
       throw StateError('Plantel no encontrado.');
     }
@@ -77,5 +106,10 @@ class RosterMemoryDataSource {
       isActive: false,
       updatedAt: DateTime.now(),
     );
+  }
+
+  void _ensureTenant(String organizationId, Roster entity) {
+    requireOrganizationId(organizationId);
+    if (entity.organizationId != organizationId) throw const TenantMismatch();
   }
 }

@@ -182,7 +182,7 @@ class TenantContextService {
     required OrganizationSettings settings,
   }) async {
     await organizationRepository.create(organization);
-    await settingsRepository.save(settings);
+    await settingsRepository.save(organization.id, settings);
     return OrganizationContext(
       accessStatus: OrganizationAccessStatus.active,
       organization: organization,
