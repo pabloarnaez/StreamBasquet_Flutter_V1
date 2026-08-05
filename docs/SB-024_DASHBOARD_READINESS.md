@@ -2,6 +2,8 @@
 
 ## Readiness posterior a SB-023.1
 
+> **Reauditoría independiente 2026-08-05: NO-GO.** Persisten repositories que filtran después de lecturas globales, validación runtime incompleta de tenant, selección fuera de la transacción Memory, brechas RLS y ausencia de índices compuestos para varias FKs. SB-024 continúa bloqueado.
+
 Los agregadores de SB-024 deben conservar `organizationId` en claves de cache, invalidar A antes de resolver B y aplicar guards de módulo. La implementación local queda apta para re-auditoría; SB-024 no comenzó y la validación remota de RLS/FKs sigue como deuda aceptada.
 
 > **Bloqueado por auditoría SB-023:** el dashboard no debe comenzar hasta que
