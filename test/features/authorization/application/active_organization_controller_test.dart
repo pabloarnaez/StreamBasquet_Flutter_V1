@@ -5,6 +5,8 @@ import 'package:stream_basquet/features/authorization/application/controllers/ac
 import 'package:stream_basquet/features/authorization/application/providers/authorization_providers.dart';
 import 'package:stream_basquet/features/authorization/domain/catalog/role_catalog.dart';
 import 'package:stream_basquet/features/organizations/data/mocks/mock_tenant_memberships.dart';
+import 'package:stream_basquet/features/organizations/domain/entities/organization.dart';
+import 'package:stream_basquet/features/organizations/domain/entities/organization_settings.dart';
 import 'package:stream_basquet/features/organizations/domain/enums/organization_access_status.dart';
 
 void main() {
@@ -67,6 +69,29 @@ void main() {
       final state = container.read(activeOrganizationControllerProvider);
       expect(state.hasActiveOrganization, isFalse);
       expect(state.organizations, isEmpty);
+    });
+
+    test('createOrganization activa el nuevo tenant solo al éxito', () async {
+      await controller().loadMemberships(MockTenantUsers.organizationAdmin);
+      const newOrg = Organization(
+        id: 'org-created',
+        name: 'Club Nuevo',
+        slug: 'club-nuevo',
+      );
+      await controller().createOrganization(
+        organization: newOrg,
+        settings: OrganizationSettings(organizationId: 'org-created'),
+        actorId: MockTenantUsers.organizationAdmin,
+        idempotencyKey: 'create-config-id',
+      );
+      final state = container.read(activeOrganizationControllerProvider);
+      expect(state.activeOrganizationId, 'org-created');
+      expect(state.activeOrganization?.slug, 'club-nuevo');
+      expect(state.accessStatus, OrganizationAccessStatus.active);
+      expect(
+        state.roles.map((r) => r.code),
+        contains(SystemRoleCode.organizationAdmin),
+      );
     });
   });
 }

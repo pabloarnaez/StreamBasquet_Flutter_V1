@@ -10,6 +10,7 @@ import '../../domain/entities/organization.dart';
 import '../../domain/entities/organization_settings.dart';
 import '../../domain/services/organization_validator.dart';
 import '../../domain/services/slug_validator.dart';
+import 'organization_provisioning_exceptions.dart';
 
 enum OrganizationProvisioningStep {
   organization,
@@ -43,6 +44,7 @@ class OrganizationProvisioningService {
     this.slugValidator = const SlugValidator(),
     DateTime Function()? now,
     this.beforeStep,
+    this.onSelectActive,
   }) : now = now ?? DateTime.now;
 
   final MemoryOrganizationDatasource organizations;
@@ -53,6 +55,8 @@ class OrganizationProvisioningService {
   final SlugValidator slugValidator;
   final DateTime Function() now;
   final void Function(OrganizationProvisioningStep step)? beforeStep;
+  final Future<void> Function(OrganizationProvisioningResult result)?
+  onSelectActive;
   final Map<String, Future<OrganizationProvisioningResult>> _operations = {};
 
   Future<OrganizationProvisioningResult> provision({
@@ -60,6 +64,8 @@ class OrganizationProvisioningService {
     required OrganizationSettings organizationSettings,
     required String actorId,
     required String idempotencyKey,
+    Future<void> Function(OrganizationProvisioningResult result)?
+    onSelectActive,
   }) {
     if (idempotencyKey.trim().isEmpty) {
       throw ArgumentError('idempotencyKey requerida.');
@@ -71,6 +77,7 @@ class OrganizationProvisioningService {
       organization: organization,
       organizationSettings: organizationSettings,
       actorId: actorId,
+      onSelectActive: onSelectActive,
     ).catchError((Object error, StackTrace stackTrace) {
       _operations.remove(idempotencyKey);
       Error.throwWithStackTrace(error, stackTrace);
@@ -83,6 +90,8 @@ class OrganizationProvisioningService {
     required Organization organization,
     required OrganizationSettings organizationSettings,
     required String actorId,
+    Future<void> Function(OrganizationProvisioningResult result)?
+    onSelectActive,
   }) async {
     validator.validate(organization);
     if (actorId.trim().isEmpty)
@@ -94,19 +103,23 @@ class OrganizationProvisioningService {
     if (!slug.isValid) throw ArgumentError(slug.error);
     final duplicate = organizations.getBySlug(organization.slug);
     if (duplicate != null && duplicate.id != organization.id) {
-      throw StateError('El slug ya estÃ¡ en uso.');
+      throw const DuplicateOrganization();
     }
 
     final organizationSnapshot = organizations.snapshot();
     final settingsSnapshot = settings.snapshot();
     final membershipSnapshot = memberships.snapshot();
     final auditSnapshot = audit.snapshot();
+    var current = OrganizationProvisioningStep.organization;
     try {
       beforeStep?.call(OrganizationProvisioningStep.organization);
       organizations.save(organization);
+
+      current = OrganizationProvisioningStep.settings;
       beforeStep?.call(OrganizationProvisioningStep.settings);
       settings.save(organization.id, organizationSettings);
 
+      current = OrganizationProvisioningStep.membership;
       beforeStep?.call(OrganizationProvisioningStep.membership);
       final membership = OrganizationMembership(
         id: 'membership-${organization.id}-$actorId',
@@ -118,6 +131,7 @@ class OrganizationProvisioningService {
       );
       memberships.save(organization.id, membership);
 
+      current = OrganizationProvisioningStep.audit;
       beforeStep?.call(OrganizationProvisioningStep.audit);
       audit.record(
         AuditEntry(
@@ -131,18 +145,27 @@ class OrganizationProvisioningService {
           createdAt: now(),
         ),
       );
+      current = OrganizationProvisioningStep.selection;
       beforeStep?.call(OrganizationProvisioningStep.selection);
-      return OrganizationProvisioningResult(
+      final result = OrganizationProvisioningResult(
         organization: organization,
         settings: organizationSettings,
         membership: membership,
       );
-    } catch (_) {
-      organizations.restore(organizationSnapshot);
-      settings.restore(settingsSnapshot);
-      memberships.restore(membershipSnapshot);
-      audit.restore(auditSnapshot);
+      await (onSelectActive ?? this.onSelectActive)?.call(result);
+      return result;
+    } on DuplicateOrganization {
       rethrow;
+    } catch (error, _) {
+      try {
+        organizations.restore(organizationSnapshot);
+        settings.restore(settingsSnapshot);
+        memberships.restore(membershipSnapshot);
+        audit.restore(auditSnapshot);
+      } catch (rollbackError) {
+        throw RollbackFailed(current, rollbackError);
+      }
+      throw ProvisioningFailed(step: current, cause: error);
     }
   }
 }

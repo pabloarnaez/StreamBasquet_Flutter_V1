@@ -153,24 +153,27 @@ class ActiveOrganizationController extends Notifier<ActiveOrganizationState> {
       isLoading: true,
       accessStatus: OrganizationAccessStatus.loading,
     );
-    final result = await _provisioningService.provision(
+    await _provisioningService.provision(
       organization: organization,
       organizationSettings: settings,
       actorId: actorId,
       idempotencyKey: idempotencyKey,
+      onSelectActive: (result) async {
+        if (operationVersion != _operationVersion) return;
+        final memberships = [...state.memberships, result.membership];
+        state = ActiveOrganizationState(
+          memberships: memberships,
+          activeOrganizationId: organization.id,
+          organizations: [...state.organizations, organization],
+          activeOrganization: organization,
+          activeOrganizationSettings: settings,
+          accessStatus: OrganizationAccessStatus.active,
+          isLoading: false,
+        );
+        await _reloadRoles(operationVersion);
+      },
     );
     if (operationVersion != _operationVersion) return;
-    final memberships = [...state.memberships, result.membership];
-    state = ActiveOrganizationState(
-      memberships: memberships,
-      activeOrganizationId: organization.id,
-      organizations: [...state.organizations, organization],
-      activeOrganization: organization,
-      activeOrganizationSettings: settings,
-      accessStatus: OrganizationAccessStatus.active,
-      isLoading: false,
-    );
-    await _reloadRoles(operationVersion);
   }
 
   Future<void> _reloadRoles(int operationVersion) async {
