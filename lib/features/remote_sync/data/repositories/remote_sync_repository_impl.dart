@@ -10,6 +10,7 @@ import '../serializers/remote_sync_serializers.dart';
 
 class RemoteSyncRepositoryImpl implements RemoteSyncRepository {
   RemoteSyncRepositoryImpl({
+    required this.organizationId,
     required this.localFeed,
     required this.remote,
     required this.outbox,
@@ -21,8 +22,9 @@ class RemoteSyncRepositoryImpl implements RemoteSyncRepository {
     this.envelopeFactory = const SyncEnvelopeFactory(),
     this.sourceDeviceId = 'local-device',
     this.batchSize = 20,
-  });
+  }) : assert(organizationId != '');
 
+  final String organizationId;
   final LiveMatchRepository localFeed;
   final RemoteLiveMatchDataSource remote;
   final SyncOutboxRepository outbox;
@@ -41,11 +43,12 @@ class RemoteSyncRepositoryImpl implements RemoteSyncRepository {
   final Map<String, Set<String>> _acknowledgedKeys = {};
 
   @override
-  Future<RemoteSyncSession> initialize(String matchId) async {
+  Future<RemoteSyncSession> initialize(String tenantId, String matchId) async {
+    _validateTenant(tenantId);
     _validateMatchId(matchId);
     final current = _sessions[matchId];
     if (current != null) return current;
-    final snapshot = await localFeed.getSnapshot(matchId);
+    final snapshot = await localFeed.getSnapshot(organizationId, matchId);
     if (snapshot == null) {
       throw const RemoteSyncException(
         'No existe feed público local.',
@@ -53,6 +56,7 @@ class RemoteSyncRepositoryImpl implements RemoteSyncRepository {
       );
     }
     final session = RemoteSyncSession(
+      organizationId: organizationId,
       matchId: matchId,
       status: RemoteSyncStatus.idle,
       localSourceSequence: snapshot.lastSourceSequence,
@@ -67,7 +71,8 @@ class RemoteSyncRepositoryImpl implements RemoteSyncRepository {
   }
 
   @override
-  Future<RemoteSyncSession> synchronize(String matchId) {
+  Future<RemoteSyncSession> synchronize(String tenantId, String matchId) {
+    _validateTenant(tenantId);
     final existing = _workers[matchId];
     if (existing != null) return existing;
     final worker = _synchronize(matchId);
@@ -78,10 +83,14 @@ class RemoteSyncRepositoryImpl implements RemoteSyncRepository {
   }
 
   Future<RemoteSyncSession> _synchronize(String matchId) async {
-    var session = await initialize(matchId);
+    var session = await initialize(organizationId, matchId);
     final now = clock.now();
     await _enqueueLocalProjection(matchId);
-    final queued = await outbox.getPending(matchId, limit: batchSize);
+    final queued = await outbox.getPending(
+      organizationId,
+      matchId,
+      limit: batchSize,
+    );
     if (connectivity.current == RemoteConnectionState.offline) {
       session = session.copyWith(
         status: RemoteSyncStatus.offline,
@@ -102,7 +111,7 @@ class RemoteSyncRepositoryImpl implements RemoteSyncRepository {
     _save(session);
     try {
       await remote.connect(matchId);
-      final reconciliation = await reconcile(matchId);
+      final reconciliation = await reconcile(organizationId, matchId);
       if (reconciliation == SyncReconciliationResult.conflict ||
           reconciliation == SyncReconciliationResult.gapDetected ||
           reconciliation == SyncReconciliationResult.remoteClosed) {
@@ -111,9 +120,13 @@ class RemoteSyncRepositoryImpl implements RemoteSyncRepository {
       session = _sessions[matchId]!.copyWith(status: RemoteSyncStatus.syncing);
       _save(session);
       await _drainOutbox(matchId);
-      final pending = await outbox.getPending(matchId, limit: batchSize);
+      final pending = await outbox.getPending(
+        organizationId,
+        matchId,
+        limit: batchSize,
+      );
       final cursor = await remote.fetchCursor(matchId);
-      final snapshot = await localFeed.getSnapshot(matchId);
+      final snapshot = await localFeed.getSnapshot(organizationId, matchId);
       final failed = pending.where(
         (item) => item.status == SyncOperationStatus.failed,
       );
@@ -151,9 +164,9 @@ class RemoteSyncRepositoryImpl implements RemoteSyncRepository {
   }
 
   Future<void> _enqueueLocalProjection(String matchId) async {
-    final snapshot = await localFeed.getSnapshot(matchId);
+    final snapshot = await localFeed.getSnapshot(organizationId, matchId);
     if (snapshot == null) return;
-    final events = await localFeed.getEventsAfter(matchId, 0);
+    final events = await localFeed.getEventsAfter(organizationId, matchId, 0);
     final acknowledged = _acknowledgedKeys.putIfAbsent(matchId, () => {});
     for (final event in events) {
       final envelope = envelopeFactory.forEvent(
@@ -165,6 +178,7 @@ class RemoteSyncRepositoryImpl implements RemoteSyncRepository {
       await outbox.enqueue(
         PendingSyncOperation(
           id: envelope.envelopeId,
+          organizationId: organizationId,
           matchId: matchId,
           type: SyncPayloadType.event,
           sourceEventId: event.sourceEventId,
@@ -185,6 +199,7 @@ class RemoteSyncRepositoryImpl implements RemoteSyncRepository {
       await outbox.enqueue(
         PendingSyncOperation(
           id: snapshotEnvelope.envelopeId,
+          organizationId: organizationId,
           matchId: matchId,
           type: SyncPayloadType.snapshot,
           sourceSequence: snapshot.lastSourceSequence,
@@ -198,11 +213,15 @@ class RemoteSyncRepositoryImpl implements RemoteSyncRepository {
   }
 
   Future<void> _drainOutbox(String matchId) async {
-    final operations = await outbox.getPending(matchId, limit: batchSize);
+    final operations = await outbox.getPending(
+      organizationId,
+      matchId,
+      limit: batchSize,
+    );
     for (final operation in operations) {
       final nextRetryAt = operation.nextRetryAt;
       if (nextRetryAt != null && nextRetryAt.isAfter(clock.now())) break;
-      await outbox.markSending(operation.id, clock.now());
+      await outbox.markSending(organizationId, operation.id, clock.now());
       _record('batchSent', matchId, {'operationId': operation.id});
       try {
         if (operation.type == SyncPayloadType.event) {
@@ -213,7 +232,7 @@ class RemoteSyncRepositoryImpl implements RemoteSyncRepository {
         _acknowledgedKeys
             .putIfAbsent(matchId, () => {})
             .add(operation.envelope.idempotencyKey);
-        await outbox.markSucceeded(operation.id);
+        await outbox.markSucceeded(organizationId, operation.id);
         _record('batchAcknowledged', matchId, {'operationId': operation.id});
       } on RemoteSyncException catch (error) {
         final attempt = operation.attempts + 1;
@@ -221,13 +240,18 @@ class RemoteSyncRepositoryImpl implements RemoteSyncRepository {
           final retryAt = clock.now().add(
             retryPolicy.delayForAttempt(attempt + 1),
           );
-          await outbox.scheduleRetry(operation.id, retryAt, error.message);
+          await outbox.scheduleRetry(
+            organizationId,
+            operation.id,
+            retryAt,
+            error.message,
+          );
           _record('retryScheduled', matchId, {
             'operationId': operation.id,
             'attempt': attempt,
           });
         } else {
-          await outbox.markFailed(operation.id, error.message);
+          await outbox.markFailed(organizationId, operation.id, error.message);
           _record('syncFailed', matchId, {'type': error.type.name});
           if (error.type == SyncFailureType.conflict ||
               error.type == SyncFailureType.remoteClosed ||
@@ -238,12 +262,16 @@ class RemoteSyncRepositoryImpl implements RemoteSyncRepository {
         break;
       }
     }
-    await outbox.removeAcknowledged(matchId);
+    await outbox.removeAcknowledged(organizationId, matchId);
   }
 
   @override
-  Future<SyncReconciliationResult> reconcile(String matchId) async {
-    final localSnapshot = await localFeed.getSnapshot(matchId);
+  Future<SyncReconciliationResult> reconcile(
+    String tenantId,
+    String matchId,
+  ) async {
+    _validateTenant(tenantId);
+    final localSnapshot = await localFeed.getSnapshot(organizationId, matchId);
     if (localSnapshot == null) {
       throw const RemoteSyncException(
         'Feed local inexistente.',
@@ -267,7 +295,11 @@ class RemoteSyncRepositoryImpl implements RemoteSyncRepository {
       _setSpecialStatus(matchId, RemoteSyncStatus.finished, null);
       return SyncReconciliationResult.remoteClosed;
     }
-    final localEvents = await localFeed.getEventsAfter(matchId, 0);
+    final localEvents = await localFeed.getEventsAfter(
+      organizationId,
+      matchId,
+      0,
+    );
     final localBySequence = {
       for (final event in localEvents) event.sourceSequence: event,
     };
@@ -298,7 +330,8 @@ class RemoteSyncRepositoryImpl implements RemoteSyncRepository {
             : localSequence > remoteSequence
             ? SyncReconciliationResult.localAhead
             : SyncReconciliationResult.remoteAhead;
-    final current = _sessions[matchId] ?? await initialize(matchId);
+    final current =
+        _sessions[matchId] ?? await initialize(organizationId, matchId);
     _save(
       current.copyWith(
         localSourceSequence: localSequence,
@@ -309,21 +342,28 @@ class RemoteSyncRepositoryImpl implements RemoteSyncRepository {
   }
 
   @override
-  Future<RemoteSyncSession> retryPending(String matchId) =>
-      synchronize(matchId);
+  Future<RemoteSyncSession> retryPending(String tenantId, String matchId) =>
+      synchronize(tenantId, matchId);
 
   @override
-  Future<RemoteSyncSession?> getStatus(String matchId) async =>
-      _sessions[matchId];
+  Future<RemoteSyncSession?> getStatus(String tenantId, String matchId) async {
+    _validateTenant(tenantId);
+    return _sessions[matchId];
+  }
 
   @override
-  Stream<RemoteSyncSession?> watchStatus(String matchId) async* {
+  Stream<RemoteSyncSession?> watchStatus(
+    String tenantId,
+    String matchId,
+  ) async* {
+    _validateTenant(tenantId);
     yield _sessions[matchId];
     yield* _controller(matchId).stream;
   }
 
   @override
-  Future<void> disconnect(String matchId) async {
+  Future<void> disconnect(String tenantId, String matchId) async {
+    _validateTenant(tenantId);
     await remote.disconnect(matchId);
     final current = _sessions[matchId];
     if (current != null) {
@@ -337,16 +377,25 @@ class RemoteSyncRepositoryImpl implements RemoteSyncRepository {
   }
 
   @override
-  Future<List<PendingSyncOperation>> pendingOperations(String matchId) =>
-      outbox.getPending(matchId, limit: batchSize);
+  Future<List<PendingSyncOperation>> pendingOperations(
+    String tenantId,
+    String matchId,
+  ) {
+    _validateTenant(tenantId);
+    return outbox.getPending(organizationId, matchId, limit: batchSize);
+  }
 
   @override
-  Future<List<SyncConflict>> conflicts(String matchId) =>
-      conflictRepository.getByMatchId(matchId);
+  Future<List<SyncConflict>> conflicts(String tenantId, String matchId) {
+    _validateTenant(tenantId);
+    return conflictRepository.getByMatchId(organizationId, matchId);
+  }
 
   @override
-  Future<RemoteSyncCursor> remoteCursor(String matchId) =>
-      remote.fetchCursor(matchId);
+  Future<RemoteSyncCursor> remoteCursor(String tenantId, String matchId) {
+    _validateTenant(tenantId);
+    return remote.fetchCursor(matchId);
+  }
 
   Future<RemoteSyncSession> _handleTopLevelFailure(
     RemoteSyncSession session,
@@ -360,7 +409,11 @@ class RemoteSyncRepositoryImpl implements RemoteSyncRepository {
       SyncFailureType.remoteClosed => RemoteSyncStatus.finished,
       _ => RemoteSyncStatus.error,
     };
-    final pending = await outbox.getPending(session.matchId, limit: batchSize);
+    final pending = await outbox.getPending(
+      organizationId,
+      session.matchId,
+      limit: batchSize,
+    );
     final updated = session.copyWith(
       status: status,
       pendingCount: pending.length,
@@ -401,6 +454,7 @@ class RemoteSyncRepositoryImpl implements RemoteSyncRepository {
   ) async {
     await conflictRepository.add(
       SyncConflict(
+        organizationId: organizationId,
         matchId: matchId,
         localSequence: local,
         remoteSequence: remoteSequence,
@@ -453,6 +507,12 @@ class RemoteSyncRepositoryImpl implements RemoteSyncRepository {
         'ID de partido inválido.',
         SyncFailureType.permanent,
       );
+    }
+  }
+
+  void _validateTenant(String tenantId) {
+    if (tenantId.trim().isEmpty || tenantId != organizationId) {
+      throw StateError('Contexto tenant invÃ¡lido para RemoteSync.');
     }
   }
 }

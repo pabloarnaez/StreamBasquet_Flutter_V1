@@ -12,6 +12,7 @@ class RosterForm extends StatefulWidget {
   final List<Season> seasons;
   final String? preselectedTeamId;
   final void Function(Roster roster) onSaved;
+  final String organizationId;
 
   const RosterForm({
     super.key,
@@ -19,6 +20,7 @@ class RosterForm extends StatefulWidget {
     required this.seasons,
     this.preselectedTeamId,
     required this.onSaved,
+    required this.organizationId,
   });
 
   @override
@@ -52,6 +54,7 @@ class _RosterFormState extends State<RosterForm> {
     if (!_formKey.currentState!.validate()) return;
     final roster = Roster(
       id: widget.roster?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
+      organizationId: widget.organizationId,
       teamId: widget.roster?.teamId ?? widget.preselectedTeamId ?? '',
       seasonId: _seasonId,
       name: _nameController.text.trim(),

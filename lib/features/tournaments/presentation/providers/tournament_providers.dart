@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../authorization/application/providers/authorization_providers.dart';
+import '../../../organizations/domain/enums/organization_module.dart';
+
 import '../../../players/domain/entities/player.dart';
 import '../../../players/presentation/providers/player_providers.dart';
 import '../../data/datasources/roster_membership_memory_data_source.dart';
@@ -35,7 +38,8 @@ final rosterMembershipRepositoryProvider = Provider<RosterMembershipRepository>(
 class SeasonListNotifier extends AsyncNotifier<List<Season>> {
   @override
   Future<List<Season>> build() {
-    return ref.watch(seasonRepositoryProvider).getAll();
+    requireActiveModule(ref, OrganizationModule.seasons);
+    return ref.watch(seasonRepositoryProvider).getAllByOrganization(_tenant());
   }
 
   Future<Season> createSeason(Season season) async {
@@ -52,11 +56,15 @@ class SeasonListNotifier extends AsyncNotifier<List<Season>> {
   }
 
   Future<void> archiveSeason(String id) async {
-    await ref.read(seasonRepositoryProvider).delete(id);
+    await ref.read(seasonRepositoryProvider).delete(_tenant(), id);
     ref.invalidateSelf();
   }
 
   Future<void> deleteSeason(String id) => archiveSeason(id);
+
+  String _tenant() =>
+      ref.watch(activeOrganizationIdProvider) ??
+      (throw StateError('Tenant activo requerido.'));
 }
 
 final seasonListProvider =
@@ -67,12 +75,13 @@ final seasonListProvider =
 class RosterListNotifier extends AsyncNotifier<List<Roster>> {
   @override
   Future<List<Roster>> build() {
-    return ref.watch(rosterRepositoryProvider).getAll();
+    requireActiveModule(ref, OrganizationModule.seasons);
+    return ref.watch(rosterRepositoryProvider).getAllByOrganization(_tenant());
   }
 
   Future<Roster> createRoster(Roster roster) async {
     final repository = ref.read(rosterRepositoryProvider);
-    final rosters = await repository.getAll();
+    final rosters = await repository.getAllByOrganization(_tenant());
     RosterRules.validateRosterMutation(candidate: roster, rosters: rosters);
     final created = await repository.create(roster);
     ref.invalidateSelf();
@@ -81,13 +90,13 @@ class RosterListNotifier extends AsyncNotifier<List<Roster>> {
 
   Future<void> updateRoster(Roster roster) async {
     final repository = ref.read(rosterRepositoryProvider);
-    final existing = await repository.getById(roster.id);
+    final existing = await repository.getById(_tenant(), roster.id);
     if (existing == null) {
       throw StateError('Plantel no encontrado.');
     }
     RosterRules.validateRosterMutation(
       candidate: roster,
-      rosters: await repository.getAll(),
+      rosters: await repository.getAllByOrganization(_tenant()),
       existing: existing,
     );
     await repository.update(roster);
@@ -95,11 +104,15 @@ class RosterListNotifier extends AsyncNotifier<List<Roster>> {
   }
 
   Future<void> archiveRoster(String id) async {
-    await ref.read(rosterRepositoryProvider).delete(id);
+    await ref.read(rosterRepositoryProvider).delete(_tenant(), id);
     ref.invalidateSelf();
   }
 
   Future<void> deleteRoster(String id) => archiveRoster(id);
+
+  String _tenant() =>
+      ref.watch(activeOrganizationIdProvider) ??
+      (throw StateError('Tenant activo requerido.'));
 }
 
 final rosterListProvider =
@@ -111,7 +124,10 @@ class RosterMembershipListNotifier
     extends AsyncNotifier<List<RosterMembership>> {
   @override
   Future<List<RosterMembership>> build() {
-    return ref.watch(rosterMembershipRepositoryProvider).getAll();
+    requireActiveModule(ref, OrganizationModule.seasons);
+    return ref
+        .watch(rosterMembershipRepositoryProvider)
+        .getAllByOrganization(_tenant());
   }
 
   Future<RosterMembership> createMembership(RosterMembership membership) async {
@@ -131,7 +147,7 @@ class RosterMembershipListNotifier
 
   Future<void> updateMembership(RosterMembership membership) async {
     final repository = ref.read(rosterMembershipRepositoryProvider);
-    final existing = await repository.getById(membership.id);
+    final existing = await repository.getById(_tenant(), membership.id);
     if (existing == null) {
       throw StateError('Membresía no encontrada.');
     }
@@ -149,13 +165,13 @@ class RosterMembershipListNotifier
 
   Future<void> releaseMembership(String id, {DateTime? at}) async {
     final repository = ref.read(rosterMembershipRepositoryProvider);
-    final membership = await repository.getById(id);
+    final membership = await repository.getById(_tenant(), id);
     if (membership == null) {
       throw StateError('Membresía no encontrada.');
     }
     final roster = await ref
         .read(rosterRepositoryProvider)
-        .getById(membership.rosterId);
+        .getById(_tenant(), membership.rosterId);
     if (roster == null) {
       throw StateError('Plantel no encontrado.');
     }
@@ -175,24 +191,29 @@ class RosterMembershipListNotifier
   ) async {
     final roster = await ref
         .read(rosterRepositoryProvider)
-        .getById(membership.rosterId);
+        .getById(_tenant(), membership.rosterId);
     if (roster == null) {
       throw StateError('Plantel no encontrado.');
     }
     final season = await ref
         .read(seasonRepositoryProvider)
-        .getById(roster.seasonId);
+        .getById(_tenant(), roster.seasonId);
     if (season == null) {
       throw StateError('Temporada no encontrada.');
     }
-    final memberships =
-        await ref.read(rosterMembershipRepositoryProvider).getAll();
+    final memberships = await ref
+        .read(rosterMembershipRepositoryProvider)
+        .getAllByOrganization(_tenant());
     return _MembershipValidationContext(
       roster: roster,
       season: season,
       memberships: memberships,
     );
   }
+
+  String _tenant() =>
+      ref.watch(activeOrganizationIdProvider) ??
+      (throw StateError('Tenant activo requerido.'));
 }
 
 class _MembershipValidationContext {

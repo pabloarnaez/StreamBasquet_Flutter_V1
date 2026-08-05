@@ -264,26 +264,27 @@ void main() {
       final match = _match(id: 'test-1');
       await repo.create(match);
 
-      final result = await repo.getById('test-1');
+      final result = await repo.getById('org-test', 'test-1');
       expect(result, isNotNull);
       expect(result!.id, 'test-1');
     });
 
     test('getAll retorna todos los partidos', () async {
       final repo = _repo();
-      final all = await repo.getAll();
+      await repo.create(_match(id: 'listed'));
+      final all = await repo.getAllByOrganization('org-test');
       expect(all.length, greaterThanOrEqualTo(1));
     });
 
     test('getBySeason filtra correctamente', () async {
       final repo = _repo();
-      final bySeason = await repo.getBySeason('season-1');
+      final bySeason = await repo.getBySeason('org-test', 'season-1');
       expect(bySeason.every((m) => m.seasonId == 'season-1'), isTrue);
     });
 
     test('getByTeam filtra por equipo', () async {
       final repo = _repo();
-      final byTeam = await repo.getByTeam('team-1');
+      final byTeam = await repo.getByTeam('org-test', 'team-1');
       expect(
         byTeam.every(
           (m) => m.homeTeamId == 'team-1' || m.awayTeamId == 'team-1',
@@ -305,6 +306,7 @@ Match _match({
 }) {
   return Match(
     id: id,
+    organizationId: 'org-test',
     seasonId: seasonId,
     homeTeamId: homeTeamId,
     awayTeamId: awayTeamId,

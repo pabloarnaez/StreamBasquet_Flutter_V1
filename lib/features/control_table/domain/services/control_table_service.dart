@@ -23,6 +23,7 @@ class ControlTableService {
 
   ControlTableSession createSession({
     required String id,
+    required String organizationId,
     required String matchId,
     required String homeTeamId,
     required String awayTeamId,
@@ -58,6 +59,7 @@ class ControlTableService {
     );
     return ControlTableSession(
       id: id,
+      organizationId: organizationId,
       matchId: matchId,
       status: ControlTableStatus.ready,
       homeTeam: home,
@@ -453,6 +455,7 @@ class ControlTableService {
     Convocation convocation,
     ControlTableSnapshotData snapshots,
   ) => ControlTableTeam(
+    organizationId: convocation.organizationId,
     teamId: convocation.teamId,
     rosterId: convocation.rosterId,
     convocationId: convocation.id,

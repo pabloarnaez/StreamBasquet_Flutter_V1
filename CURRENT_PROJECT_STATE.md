@@ -12,6 +12,10 @@
 
 ## 1. Resumen Ejecutivo
 
+### SB-023.1 (2026-08-05)
+
+Hardening multi-tenant completado localmente: repositories/caches tenant-aware, IDs obligatorios e inmutables, provisioning atÃ³mico, RLS/FKs, mÃ³dulos, branding y auditorÃ­a. No hubo push, merge ni inicio de SB-024. Pendiente externo: desplegar y validar la migraciÃ³n V4 en Supabase remoto.
+
 Stream Básquet es una plataforma SaaS para administrar, operar, registrar y publicar partidos de básquet, adaptable a clubes, asociaciones, federaciones, ligas, colegios y torneos privados. Se encuentra en **Fase Alpha** (Q3 2026) con sprints SB-001 a SB-021 completados e integrados en `develop/mvp-v0.2`.
 
 **Estado general:** Dominio completo implementado: clubs, categorías, personas, jugadores, temporadas, planteles, partidos (14 reglas, 6 estados), convocatorias, Mesa de Control, Live Match Events y Remote Sync. Design System incorporado. Persistencia preparada con Supabase (migraciones SQL versionadas, RLS multi-tenant, auditoría centralizada). 179 tests, 0 errores, 0 warnings. El Master Plan MVP v1.0 (`docs/MASTER_PLAN_V1.md`) establece la visión SaaS multi-tenant y el roadmap hacia el piloto.

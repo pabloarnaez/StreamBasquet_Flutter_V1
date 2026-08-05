@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 class Person extends Equatable {
   const Person({
     required this.id,
+    required this.organizationId,
     required this.firstName,
     required this.lastName,
     this.birthDate,
@@ -11,8 +12,8 @@ class Person extends Equatable {
     this.gender,
     this.photoUrl,
     this.isActive = true,
-    this.organizationId,
-  });
+  }) : assert(id != ''),
+       assert(organizationId != '');
 
   final String id;
   final String firstName;
@@ -23,7 +24,7 @@ class Person extends Equatable {
   final String? gender;
   final String? photoUrl;
   final bool isActive;
-  final String? organizationId;
+  final String organizationId;
 
   String get fullName => '$firstName $lastName';
 
@@ -41,7 +42,7 @@ class Person extends Equatable {
       gender: json['gender']?.toString(),
       photoUrl: json['photoUrl']?.toString(),
       isActive: json['isActive'] as bool? ?? true,
-      organizationId: json['organizationId']?.toString(),
+      organizationId: json['organizationId']?.toString() ?? '',
     );
   }
 
@@ -70,7 +71,6 @@ class Person extends Equatable {
     String? gender,
     String? photoUrl,
     bool? isActive,
-    String? organizationId,
   }) {
     return Person(
       id: id ?? this.id,
@@ -82,7 +82,7 @@ class Person extends Equatable {
       gender: gender ?? this.gender,
       photoUrl: photoUrl ?? this.photoUrl,
       isActive: isActive ?? this.isActive,
-      organizationId: organizationId ?? this.organizationId,
+      organizationId: organizationId,
     );
   }
 

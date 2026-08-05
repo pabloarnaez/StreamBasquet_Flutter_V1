@@ -11,8 +11,14 @@ import '../../domain/entities/player_position.dart';
 class PlayerForm extends StatefulWidget {
   final Player? initialPlayer;
   final List<TeamOption> teams;
+  final String organizationId;
 
-  const PlayerForm({super.key, this.initialPlayer, required this.teams});
+  const PlayerForm({
+    super.key,
+    this.initialPlayer,
+    required this.teams,
+    required this.organizationId,
+  });
 
   @override
   PlayerFormState createState() => PlayerFormState();
@@ -78,6 +84,7 @@ class PlayerFormState extends State<PlayerForm> {
       id: id,
       person: Person(
         id: personId,
+        organizationId: widget.organizationId,
         firstName: _firstNameController.text.trim(),
         lastName: _lastNameController.text.trim(),
         document:
@@ -99,6 +106,7 @@ class PlayerFormState extends State<PlayerForm> {
               ? null
               : _sportsLicenseController.text.trim(),
       teamId: _selectedTeamId,
+      organizationId: widget.organizationId,
     );
   }
 

@@ -13,6 +13,7 @@ class RosterMemberForm extends StatefulWidget {
   final List<Player> availablePlayers;
   final List<int> existingShirtNumbers;
   final void Function(RosterMembership membership) onSaved;
+  final String organizationId;
 
   const RosterMemberForm({
     super.key,
@@ -20,6 +21,7 @@ class RosterMemberForm extends StatefulWidget {
     required this.availablePlayers,
     required this.existingShirtNumbers,
     required this.onSaved,
+    required this.organizationId,
   });
 
   @override
@@ -73,6 +75,7 @@ class _RosterMemberFormState extends State<RosterMemberForm> {
       id:
           widget.membership?.id ??
           DateTime.now().millisecondsSinceEpoch.toString(),
+      organizationId: widget.organizationId,
       rosterId: widget.membership?.rosterId ?? '',
       playerId: _playerId!,
       shirtNumber: number,

@@ -6,6 +6,7 @@ import '../enums/roster_role.dart';
 class RosterMembership extends Equatable {
   RosterMembership({
     required this.id,
+    required this.organizationId,
     required this.rosterId,
     required this.playerId,
     this.shirtNumber,
@@ -14,10 +15,11 @@ class RosterMembership extends Equatable {
     this.leftAt,
     this.status = RosterMembershipStatus.active,
     this.isActive = true,
-    this.organizationId,
     DateTime? createdAt,
     DateTime? updatedAt,
-  }) : createdAt = createdAt ?? DateTime.now(),
+  }) : assert(id != ''),
+       assert(organizationId != ''),
+       createdAt = createdAt ?? DateTime.now(),
        updatedAt = updatedAt ?? DateTime.now();
 
   final String id;
@@ -29,7 +31,7 @@ class RosterMembership extends Equatable {
   final DateTime? leftAt;
   final RosterMembershipStatus status;
   final bool isActive;
-  final String? organizationId;
+  final String organizationId;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -80,7 +82,7 @@ class RosterMembership extends Equatable {
               : null,
       status: RosterMembershipStatus.fromString(json['status']?.toString()),
       isActive: json['isActive'] as bool? ?? true,
-      organizationId: json['organizationId']?.toString(),
+      organizationId: json['organizationId']?.toString() ?? '',
       createdAt:
           DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
           DateTime.now(),
@@ -117,7 +119,6 @@ class RosterMembership extends Equatable {
     DateTime? leftAt,
     RosterMembershipStatus? status,
     bool? isActive,
-    String? organizationId,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -131,7 +132,7 @@ class RosterMembership extends Equatable {
       leftAt: leftAt ?? this.leftAt,
       status: status ?? this.status,
       isActive: isActive ?? this.isActive,
-      organizationId: organizationId ?? this.organizationId,
+      organizationId: organizationId,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );

@@ -131,7 +131,7 @@ void main() {
 
   test('publica y recupera snapshot versionado', () async {
     final local = await seededLocalFeed();
-    final snapshot = (await local.getSnapshot('match'))!;
+    final snapshot = (await local.getSnapshot('org-test', 'match'))!;
     final envelope = const SyncEnvelopeFactory().forSnapshot(
       snapshot,
       sourceDeviceId: 'device',

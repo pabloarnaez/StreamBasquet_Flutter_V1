@@ -12,14 +12,29 @@ class ControlTableRepositoryImpl implements ControlTableRepository {
       dataSource.createOrGet(session);
 
   @override
-  Future<ControlTableSession?> getByMatchId(String matchId) =>
-      dataSource.getByMatchId(matchId);
+  Future<ControlTableSession?> getByMatchId(
+    String organizationId,
+    String matchId,
+  ) async {
+    _required(organizationId);
+    return dataSource.getByMatchId(organizationId, _required(matchId));
+  }
 
   @override
   Future<ControlTableSession> save(ControlTableSession session) =>
       dataSource.save(session);
 
   @override
-  Stream<ControlTableSession?> watchByMatchId(String matchId) =>
-      dataSource.watchByMatchId(matchId);
+  Stream<ControlTableSession?> watchByMatchId(
+    String organizationId,
+    String matchId,
+  ) {
+    _required(organizationId);
+    return dataSource.watchByMatchId(organizationId, _required(matchId));
+  }
+
+  String _required(String value) {
+    if (value.trim().isEmpty) throw ArgumentError.value(value, 'value');
+    return value;
+  }
 }

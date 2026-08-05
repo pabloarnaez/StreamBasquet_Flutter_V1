@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_basquet/features/remote_sync/application/providers/remote_sync_providers.dart';
+import 'package:stream_basquet/features/authorization/application/providers/authorization_providers.dart';
+import 'package:stream_basquet/features/organizations/domain/entities/organization_settings.dart';
+import 'package:stream_basquet/features/organizations/domain/enums/organization_module.dart';
 import 'package:stream_basquet/features/remote_sync/data/datasources/in_memory_connectivity_service.dart';
 import 'package:stream_basquet/features/remote_sync/data/datasources/in_memory_remote_live_match_data_source.dart';
 import 'package:stream_basquet/features/remote_sync/data/datasources/sync_outbox_memory_data_source.dart';
@@ -24,6 +27,7 @@ void main() {
     connectivity = InMemoryConnectivityService();
     remote = InMemoryRemoteLiveMatchDataSource(now: clock.now);
     repository = RemoteSyncRepositoryImpl(
+      organizationId: 'org-test',
       localFeed: await seededLocalFeed(),
       remote: remote,
       outbox: SyncOutboxMemoryDataSource(),
@@ -38,6 +42,13 @@ void main() {
         remoteLiveMatchDataSourceProvider.overrideWithValue(remote),
         connectivityServiceProvider.overrideWithValue(connectivity),
         syncClockProvider.overrideWithValue(clock),
+        activeOrganizationIdProvider.overrideWithValue('org-test'),
+        activeOrganizationSettingsProvider.overrideWithValue(
+          OrganizationSettings(
+            organizationId: 'org-test',
+            modules: const {OrganizationModule.liveStreaming},
+          ),
+        ),
       ],
     );
   });

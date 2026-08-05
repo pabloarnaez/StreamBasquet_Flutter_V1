@@ -10,10 +10,12 @@ class SupabaseClubRepository implements ClubRepository {
   final SupabaseClubDatasource _datasource;
 
   @override
-  Future<List<Club>> getAll() => _datasource.getAll();
+  Future<List<Club>> getAllByOrganization(String organizationId) =>
+      _datasource.getByOrganization(organizationId);
 
   @override
-  Future<Club?> getById(String id) => _datasource.getById(id);
+  Future<Club?> getById(String organizationId, String id) =>
+      _datasource.getByTenantId(organizationId, id);
 
   @override
   Future<Club> create(Club club) => _datasource.insert(club);
@@ -22,7 +24,11 @@ class SupabaseClubRepository implements ClubRepository {
   Future<Club> update(Club club) => _datasource.update(club.id, club);
 
   @override
-  Future<void> delete(String id) => _datasource.delete(id);
+  Future<void> delete(String organizationId, String id) async {
+    if (await getById(organizationId, id) == null)
+      throw StateError('Club no encontrado en el tenant.');
+    await _datasource.delete(id);
+  }
 }
 
 final supabaseClubRepositoryProvider = Provider<ClubRepository>((ref) {

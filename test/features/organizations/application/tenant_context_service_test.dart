@@ -145,9 +145,7 @@ void main() {
 
     test('con membresías activas resuelve la primera organización', () async {
       final service = buildService(
-        settings: const {
-          'org-b': OrganizationSettings(organizationId: 'org-b'),
-        },
+        settings: {'org-b': OrganizationSettings(organizationId: 'org-b')},
       );
       final resolution = await service.resolveForUser(
         userId: 'u-1',
@@ -216,7 +214,7 @@ void main() {
         name: 'Nueva',
         slug: 'nueva-org',
       );
-      const settings = OrganizationSettings(organizationId: 'org-new');
+      final settings = OrganizationSettings(organizationId: 'org-new');
       final context = await service.createOrganization(
         organization: newOrg,
         settings: settings,

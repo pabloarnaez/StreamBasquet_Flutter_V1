@@ -1,12 +1,17 @@
 import '../../domain/entities/organization.dart';
 import '../../domain/repositories/organization_repository.dart';
+import '../../domain/services/organization_validator.dart';
 import '../datasources/memory/memory_organization_datasource.dart';
 
 /// Implementación en memoria del repositorio de organizaciones.
 class OrganizationRepositoryImpl implements OrganizationRepository {
-  OrganizationRepositoryImpl({required this.dataSource});
+  OrganizationRepositoryImpl({
+    required this.dataSource,
+    this.validator = const OrganizationValidator(),
+  });
 
   final MemoryOrganizationDatasource dataSource;
+  final OrganizationValidator validator;
 
   @override
   Future<List<Organization>> getAll() async => dataSource.getAll().toList();
@@ -32,12 +37,14 @@ class OrganizationRepositoryImpl implements OrganizationRepository {
 
   @override
   Future<Organization> create(Organization organization) async {
+    validator.validate(organization);
     dataSource.save(organization);
     return organization;
   }
 
   @override
   Future<Organization> update(Organization organization) async {
+    validator.validate(organization);
     dataSource.save(organization);
     return organization;
   }

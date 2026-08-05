@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_basquet/core/router/app_router.dart';
+import 'package:stream_basquet/features/authorization/application/providers/authorization_providers.dart';
 import 'package:stream_basquet/features/control_table/application/providers/control_table_providers.dart';
 import 'package:stream_basquet/features/control_table/data/datasources/control_table_memory_data_source.dart';
 import 'package:stream_basquet/features/control_table/data/repositories/control_table_repository_impl.dart';
@@ -9,6 +10,8 @@ import 'package:stream_basquet/features/live_match_events/application/providers/
 import 'package:stream_basquet/features/live_match_events/data/datasources/live_match_memory_data_source.dart';
 import 'package:stream_basquet/features/live_match_events/data/repositories/live_match_repository_impl.dart';
 import 'package:stream_basquet/features/live_match_events/presentation/pages/live_match_page.dart';
+import 'package:stream_basquet/features/organizations/domain/entities/organization_settings.dart';
+import 'package:stream_basquet/features/organizations/domain/enums/organization_module.dart';
 
 import '../live_match_test_helper.dart';
 
@@ -32,6 +35,13 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            activeOrganizationIdProvider.overrideWithValue('org-test'),
+            activeOrganizationSettingsProvider.overrideWithValue(
+              OrganizationSettings(
+                organizationId: 'org-test',
+                modules: const {OrganizationModule.liveStreaming},
+              ),
+            ),
             controlTableRepositoryProvider.overrideWithValue(control),
             liveMatchRepositoryProvider.overrideWithValue(
               LiveMatchRepositoryImpl(LiveMatchMemoryDataSource()),
@@ -63,6 +73,13 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          activeOrganizationIdProvider.overrideWithValue('org-test'),
+          activeOrganizationSettingsProvider.overrideWithValue(
+            OrganizationSettings(
+              organizationId: 'org-test',
+              modules: const {OrganizationModule.liveStreaming},
+            ),
+          ),
           controlTableRepositoryProvider.overrideWithValue(control),
           liveMatchRepositoryProvider.overrideWithValue(
             LiveMatchRepositoryImpl(LiveMatchMemoryDataSource()),
@@ -91,6 +108,13 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          activeOrganizationIdProvider.overrideWithValue('org-test'),
+          activeOrganizationSettingsProvider.overrideWithValue(
+            OrganizationSettings(
+              organizationId: 'org-test',
+              modules: const {OrganizationModule.liveStreaming},
+            ),
+          ),
           controlTableRepositoryProvider.overrideWithValue(
             ControlTableRepositoryImpl(ControlTableMemoryDataSource()),
           ),
@@ -103,7 +127,7 @@ void main() {
 
     expect(find.byType(LiveMatchPage), findsOneWidget);
     expect(find.text('No se pudo abrir el partido'), findsOneWidget);
-    expect(await live.getSnapshot('missing'), isNull);
+    expect(await live.getSnapshot('org-test', 'missing'), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }

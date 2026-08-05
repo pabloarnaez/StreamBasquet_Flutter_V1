@@ -52,6 +52,14 @@ class MemoryMembershipDatasource {
 
   void clear() => _memberships.clear();
 
+  List<OrganizationMembership> snapshot() => List.of(_memberships);
+
+  void restore(List<OrganizationMembership> snapshot) {
+    _memberships
+      ..clear()
+      ..addAll(snapshot);
+  }
+
   OrganizationMembership updateStatus({
     required String membershipId,
     required MembershipStatus status,

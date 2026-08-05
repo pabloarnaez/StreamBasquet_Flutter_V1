@@ -88,6 +88,7 @@ void main() {
       expect(
         () => service.createSession(
           id: 'control-match',
+          organizationId: 'org-test',
           matchId: 'match',
           homeTeamId: 'home',
           awayTeamId: 'away',
@@ -299,6 +300,7 @@ Convocation _convocation(
   final timestamp = DateTime.utc(2026, 7, 29, 17);
   return Convocation(
     id: id,
+    organizationId: 'org-test',
     matchId: 'match',
     rosterId: rosterId,
     teamId: teamId,
@@ -315,6 +317,7 @@ ControlTableSession _create(
   Convocation away,
 ) => service.createSession(
   id: 'control-match',
+  organizationId: 'org-test',
   matchId: 'match',
   homeTeamId: 'home',
   awayTeamId: 'away',

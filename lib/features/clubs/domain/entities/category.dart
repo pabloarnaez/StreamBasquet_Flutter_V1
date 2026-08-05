@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 class Category extends Equatable {
   const Category({
     required this.id,
+    required this.organizationId,
     required this.clubId,
     required this.name,
     this.gender,
@@ -10,8 +11,8 @@ class Category extends Equatable {
     this.ageMax,
     this.displayOrder,
     this.isActive = true,
-    this.organizationId,
-  });
+  }) : assert(id != ''),
+       assert(organizationId != '');
 
   final String id;
   final String clubId;
@@ -21,7 +22,7 @@ class Category extends Equatable {
   final int? ageMax;
   final int? displayOrder;
   final bool isActive;
-  final String? organizationId;
+  final String organizationId;
 
   factory Category.fromJson(Map<String, dynamic> json) {
     return Category(
@@ -33,7 +34,7 @@ class Category extends Equatable {
       ageMax: json['ageMax'] as int?,
       displayOrder: json['displayOrder'] as int?,
       isActive: json['isActive'] as bool? ?? true,
-      organizationId: json['organizationId']?.toString(),
+      organizationId: json['organizationId']?.toString() ?? '',
     );
   }
 

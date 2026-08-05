@@ -6,17 +6,19 @@ import 'convocation_player.dart';
 class Convocation extends Equatable {
   Convocation({
     required this.id,
+    required this.organizationId,
     required this.matchId,
     required this.rosterId,
     required this.teamId,
     this.status = ConvocationStatus.draft,
     this.players = const [],
-    this.organizationId,
     DateTime? createdAt,
     DateTime? updatedAt,
     this.confirmedAt,
     this.lockedAt,
-  }) : createdAt = createdAt ?? DateTime.now(),
+  }) : assert(id != ''),
+       assert(organizationId != ''),
+       createdAt = createdAt ?? DateTime.now(),
        updatedAt = updatedAt ?? DateTime.now();
 
   final String id;
@@ -25,7 +27,7 @@ class Convocation extends Equatable {
   final String teamId;
   final ConvocationStatus status;
   final List<ConvocationPlayer> players;
-  final String? organizationId;
+  final String organizationId;
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? confirmedAt;
@@ -46,7 +48,7 @@ class Convocation extends Equatable {
             .whereType<Map<String, dynamic>>()
             .map(ConvocationPlayer.fromJson)
             .toList(),
-    organizationId: json['organizationId']?.toString(),
+    organizationId: json['organizationId']?.toString() ?? '',
     createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),
     updatedAt: DateTime.tryParse(json['updatedAt']?.toString() ?? ''),
     confirmedAt: DateTime.tryParse(json['confirmedAt']?.toString() ?? ''),
@@ -71,7 +73,6 @@ class Convocation extends Equatable {
   Convocation copyWith({
     ConvocationStatus? status,
     List<ConvocationPlayer>? players,
-    String? organizationId,
     DateTime? updatedAt,
     DateTime? confirmedAt,
     DateTime? lockedAt,
@@ -82,7 +83,7 @@ class Convocation extends Equatable {
     teamId: teamId,
     status: status ?? this.status,
     players: players ?? this.players,
-    organizationId: organizationId ?? this.organizationId,
+    organizationId: organizationId,
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     confirmedAt: confirmedAt ?? this.confirmedAt,

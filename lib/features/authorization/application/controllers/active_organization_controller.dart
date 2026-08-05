@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../organizations/application/providers/organization_providers.dart';
 import '../../../organizations/application/services/tenant_context_service.dart';
+import '../../../organizations/application/services/organization_provisioning_service.dart';
+import '../../../organizations/application/services/organization_audit_service.dart';
 import '../../../organizations/domain/entities/organization.dart';
 import '../../../organizations/domain/entities/organization_settings.dart';
 import '../../../organizations/domain/enums/organization_access_status.dart';
@@ -30,6 +32,10 @@ class ActiveOrganizationController extends Notifier<ActiveOrganizationState> {
   RoleRepository get _roleRepository => ref.read(roleRepositoryProvider);
   TenantContextService get _tenantContextService =>
       ref.read(tenantContextServiceProvider);
+  OrganizationProvisioningService get _provisioningService =>
+      ref.read(organizationProvisioningServiceProvider);
+  OrganizationAuditService get _auditService =>
+      ref.read(organizationAuditServiceProvider);
 
   /// Carga las membresías de [userId] y resuelve el contexto multi-tenant.
   Future<void> loadMemberships(String userId) async {
@@ -67,11 +73,26 @@ class ActiveOrganizationController extends Notifier<ActiveOrganizationState> {
       isLoading: true,
       accessStatus: OrganizationAccessStatus.loading,
     );
-    final resolution = await _tenantContextService.resolveForUser(
-      userId: userId ?? '',
-      memberships: memberships,
-      preferredOrganizationId: organizationId,
-    );
+    late final TenantContextResolution resolution;
+    try {
+      resolution = await _tenantContextService.resolveForUser(
+        userId: userId ?? '',
+        memberships: memberships,
+        preferredOrganizationId: organizationId,
+      );
+    } catch (error) {
+      if (userId != null && userId.isNotEmpty) {
+        _auditService.record(
+          event: OrganizationAuditEvent.organizationSwitchFailed,
+          actorId: userId,
+          organizationId: organizationId,
+          resourceType: 'organization',
+          resourceId: organizationId,
+          metadata: {'errorType': error.runtimeType.toString()},
+        );
+      }
+      rethrow;
+    }
     if (operationVersion != _operationVersion) return;
     state = ActiveOrganizationState(
       memberships: memberships,
@@ -84,6 +105,15 @@ class ActiveOrganizationController extends Notifier<ActiveOrganizationState> {
       isLoading: false,
     );
     await _reloadRoles(operationVersion);
+    if (userId != null && resolution.selectedOrganizationId != null) {
+      _auditService.record(
+        event: OrganizationAuditEvent.organizationSelected,
+        actorId: userId,
+        organizationId: resolution.selectedOrganizationId!,
+        resourceType: 'organization',
+        resourceId: resolution.selectedOrganizationId,
+      );
+    }
   }
 
   /// Cambia la organización activa (alias de [selectOrganization]).
@@ -96,6 +126,15 @@ class ActiveOrganizationController extends Notifier<ActiveOrganizationState> {
 
   /// Limpia el contexto (p. ej. al cerrar sesión).
   void clear() {
+    final membership = state.activeMembership;
+    if (membership != null) {
+      _auditService.record(
+        event: OrganizationAuditEvent.tenantContextCleared,
+        actorId: membership.userId,
+        organizationId: membership.organizationId,
+        resourceType: 'tenantContext',
+      );
+    }
     _operationVersion++;
     state = const ActiveOrganizationState();
   }
@@ -104,6 +143,8 @@ class ActiveOrganizationController extends Notifier<ActiveOrganizationState> {
   Future<void> createOrganization({
     required Organization organization,
     required OrganizationSettings settings,
+    required String actorId,
+    required String idempotencyKey,
   }) async {
     final operationVersion = ++_operationVersion;
     state = ActiveOrganizationState(
@@ -112,16 +153,18 @@ class ActiveOrganizationController extends Notifier<ActiveOrganizationState> {
       isLoading: true,
       accessStatus: OrganizationAccessStatus.loading,
     );
-    await _tenantContextService.createOrganization(
+    final result = await _provisioningService.provision(
       organization: organization,
-      settings: settings,
+      organizationSettings: settings,
+      actorId: actorId,
+      idempotencyKey: idempotencyKey,
     );
     if (operationVersion != _operationVersion) return;
-    final memberships = state.memberships;
+    final memberships = [...state.memberships, result.membership];
     state = ActiveOrganizationState(
       memberships: memberships,
       activeOrganizationId: organization.id,
-      organizations: [organization],
+      organizations: [...state.organizations, organization],
       activeOrganization: organization,
       activeOrganizationSettings: settings,
       accessStatus: OrganizationAccessStatus.active,

@@ -85,7 +85,10 @@ void main() {
         ),
         throwsA(isA<LiveMatchSequenceGapException>()),
       );
-      expect(await repository.getSnapshot('match'), original.snapshot);
+      expect(
+        await repository.getSnapshot('org-test', 'match'),
+        original.snapshot,
+      );
 
       final recovered = await repository.rebuildFeed(
         liveSession(
@@ -117,7 +120,11 @@ void main() {
     );
     (nested['details']! as Map<String, Object?>)['labels'] = ['changed'];
     final payload =
-        (await repository.getEventsAfter('match', 0)).single.payload;
+        (await repository.getEventsAfter(
+          'org-test',
+          'match',
+          0,
+        )).single.payload;
     final details = payload['details']! as Map<String, Object?>;
     final labels = details['labels']! as List<Object?>;
     expect(labels, ['original']);
@@ -139,10 +146,16 @@ void main() {
         status: ControlTableStatus.finished,
       ),
     );
-    expect(await repository.getEventsAfter('match', 0), hasLength(4));
-    expect(await repository.getEventsAfter('match', 3), hasLength(3));
-    expect(await repository.getEventsAfter('match', 6), isEmpty);
-    expect(await repository.getEventsAfter('match', 99), isEmpty);
+    expect(
+      await repository.getEventsAfter('org-test', 'match', 0),
+      hasLength(4),
+    );
+    expect(
+      await repository.getEventsAfter('org-test', 'match', 3),
+      hasLength(3),
+    );
+    expect(await repository.getEventsAfter('org-test', 'match', 6), isEmpty);
+    expect(await repository.getEventsAfter('org-test', 'match', 99), isEmpty);
   });
 
   test(
@@ -173,8 +186,8 @@ void main() {
   test(
     'watchFeed soporta múltiples suscriptores sin aliasing ni duplicados',
     () async {
-      final first = StreamIterator(repository.watchFeed('match'));
-      final second = StreamIterator(repository.watchFeed('match'));
+      final first = StreamIterator(repository.watchFeed('org-test', 'match'));
+      final second = StreamIterator(repository.watchFeed('org-test', 'match'));
       expect(await first.moveNext(), isTrue);
       expect(await second.moveNext(), isTrue);
       expect(first.current, isNull);
@@ -195,13 +208,16 @@ void main() {
 
   test('IDs vacíos se rechazan en todos los accesos públicos', () async {
     await expectLater(
-      repository.getSnapshot(' '),
+      repository.getSnapshot('org-test', ' '),
       throwsA(isA<LiveMatchException>()),
     );
     await expectLater(
-      repository.getEventsAfter('', 0),
+      repository.getEventsAfter('org-test', '', 0),
       throwsA(isA<LiveMatchException>()),
     );
-    expect(() => repository.watchFeed(''), throwsA(isA<LiveMatchException>()));
+    expect(
+      () => repository.watchFeed('org-test', ''),
+      throwsA(isA<LiveMatchException>()),
+    );
   });
 }

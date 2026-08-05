@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../authorization/application/providers/authorization_providers.dart';
+import '../../../organizations/domain/enums/organization_module.dart';
+
 import '../../data/datasources/person_memory_data_source.dart';
 import '../../data/repositories/person_repository_impl.dart';
 import '../../domain/entities/person.dart';
@@ -12,7 +15,12 @@ final personRepositoryProvider = Provider<PersonRepository>((ref) {
 class PersonListNotifier extends AsyncNotifier<List<Person>> {
   @override
   Future<List<Person>> build() async {
-    return ref.watch(personRepositoryProvider).getAll();
+    requireActiveModule(ref, OrganizationModule.players);
+    final organizationId = ref.watch(activeOrganizationIdProvider);
+    if (organizationId == null) throw StateError('Tenant activo requerido.');
+    return ref
+        .watch(personRepositoryProvider)
+        .getAllByOrganization(organizationId);
   }
 
   Future<Person> createPerson(Person person) async {
@@ -30,7 +38,9 @@ class PersonListNotifier extends AsyncNotifier<List<Person>> {
 
   Future<void> deletePerson(String id) async {
     final repo = ref.read(personRepositoryProvider);
-    await repo.delete(id);
+    final organizationId = ref.read(activeOrganizationIdProvider);
+    if (organizationId == null) throw StateError('Tenant activo requerido.');
+    await repo.delete(organizationId, id);
     ref.invalidateSelf();
   }
 }

@@ -185,6 +185,7 @@ Season _season({
 }) {
   return Season(
     id: 'season-1',
+    organizationId: 'org-test',
     name: 'Temporada 2026',
     startDate: startDate ?? DateTime(2026, 1, 1),
     endDate: endDate ?? DateTime(2026, 12, 31),
@@ -200,6 +201,7 @@ Roster _roster({
 }) {
   return Roster(
     id: id,
+    organizationId: 'org-test',
     teamId: 'team-1',
     seasonId: 'season-1',
     name: 'Plantel 2026',
@@ -215,6 +217,7 @@ RosterMembership _membership({
 }) {
   return RosterMembership(
     id: id,
+    organizationId: 'org-test',
     rosterId: 'roster-1',
     playerId: playerId,
     shirtNumber: shirtNumber,

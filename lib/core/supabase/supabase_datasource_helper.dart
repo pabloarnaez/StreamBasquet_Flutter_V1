@@ -20,6 +20,19 @@ abstract class SupabaseDatasourceHelper<T> {
     return null;
   }
 
+  Future<T?> getByTenantId(String organizationId, String id) async {
+    if (organizationId.trim().isEmpty || id.trim().isEmpty) {
+      throw ArgumentError('organizationId e id son obligatorios');
+    }
+    final rows = await query(
+      organizationId: organizationId,
+      column: 'id',
+      value: id,
+      limit: 1,
+    );
+    return rows.isEmpty ? null : rows.first;
+  }
+
   Future<T> insert(T entity) async {
     if (!_available) return entity;
     return entity;

@@ -2,6 +2,12 @@
 
 ## Alcance y evidencia
 
+### Estado SB-023.1
+
+Evidencia final local: 304 tests aprobados (25 nuevos sobre la base de 279), 0 skipped, analyze con 0 errores/0 warnings/72 infos y format/diff sin cambios pendientes de calidad.
+
+Los cinco bloqueantes del NO-GO quedaron cerrados en el Ã¡rbol local. Hay regresiones para rollback, idempotencia, aislamiento cross-tenant, guards, branding, auditorÃ­a y contratos RLS/FK. Estado preparado para re-auditorÃ­a; no integrado ni desplegado.
+
 - Rama: `feature/sb-023-multi-tenant`.
 - Base verificada: `ad673ec` es ancestro de HEAD.
 - Commit funcional auditado: `1abf539`.

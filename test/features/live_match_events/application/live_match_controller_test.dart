@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_basquet/features/control_table/application/providers/control_table_providers.dart';
+import 'package:stream_basquet/features/authorization/application/providers/authorization_providers.dart';
 import 'package:stream_basquet/features/control_table/data/datasources/control_table_memory_data_source.dart';
 import 'package:stream_basquet/features/control_table/data/repositories/control_table_repository_impl.dart';
 import 'package:stream_basquet/features/control_table/domain/entities/control_table_models.dart';
@@ -27,6 +28,7 @@ void main() {
     await controlRepository.createOrGet(liveSession());
     container = ProviderContainer(
       overrides: [
+        activeOrganizationIdProvider.overrideWithValue('org-test'),
         controlTableRepositoryProvider.overrideWithValue(controlRepository),
         liveMatchRepositoryProvider.overrideWithValue(liveRepository),
       ],
@@ -87,7 +89,7 @@ void main() {
       container.read(provider.future),
       throwsA(isA<LiveMatchException>()),
     );
-    expect(await liveRepository.getSnapshot('missing'), isNull);
+    expect(await liveRepository.getSnapshot('org-test', 'missing'), isNull);
   });
 
   test('initialize y subscribe concurrentes no duplican eventos', () async {

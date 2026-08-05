@@ -5,15 +5,17 @@ import '../enums/season_status.dart';
 class Season extends Equatable {
   Season({
     required this.id,
+    required this.organizationId,
     required this.name,
     required this.startDate,
     required this.endDate,
     this.status = SeasonStatus.draft,
     this.isActive = true,
-    this.organizationId,
     DateTime? createdAt,
     DateTime? updatedAt,
-  }) : createdAt = createdAt ?? DateTime.now(),
+  }) : assert(id != ''),
+       assert(organizationId != ''),
+       createdAt = createdAt ?? DateTime.now(),
        updatedAt = updatedAt ?? DateTime.now();
 
   final String id;
@@ -22,7 +24,7 @@ class Season extends Equatable {
   final DateTime endDate;
   final SeasonStatus status;
   final bool isActive;
-  final String? organizationId;
+  final String organizationId;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -53,7 +55,7 @@ class Season extends Equatable {
           DateTime.now(),
       status: SeasonStatus.fromString(json['status']?.toString()),
       isActive: json['isActive'] as bool? ?? true,
-      organizationId: json['organizationId']?.toString(),
+      organizationId: json['organizationId']?.toString() ?? '',
       createdAt:
           DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
           DateTime.now(),
@@ -84,7 +86,6 @@ class Season extends Equatable {
     DateTime? endDate,
     SeasonStatus? status,
     bool? isActive,
-    String? organizationId,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -95,7 +96,7 @@ class Season extends Equatable {
       endDate: endDate ?? this.endDate,
       status: status ?? this.status,
       isActive: isActive ?? this.isActive,
-      organizationId: organizationId ?? this.organizationId,
+      organizationId: organizationId,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );

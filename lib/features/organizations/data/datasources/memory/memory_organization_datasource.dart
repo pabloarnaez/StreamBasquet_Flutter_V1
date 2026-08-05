@@ -43,4 +43,12 @@ class MemoryOrganizationDatasource {
   }
 
   void clear() => _organizations.clear();
+
+  List<Organization> snapshot() => List.of(_organizations);
+
+  void restore(List<Organization> snapshot) {
+    _organizations
+      ..clear()
+      ..addAll(snapshot);
+  }
 }

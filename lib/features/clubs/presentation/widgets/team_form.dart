@@ -7,8 +7,9 @@ import '../../domain/entities/team.dart';
 
 class TeamForm extends StatefulWidget {
   final Team? initialTeam;
+  final String organizationId;
 
-  const TeamForm({super.key, this.initialTeam});
+  const TeamForm({super.key, this.initialTeam, required this.organizationId});
 
   @override
   TeamFormState createState() => TeamFormState();
@@ -44,6 +45,7 @@ class TeamFormState extends State<TeamForm> {
       id:
           widget.initialTeam?.id ??
           DateTime.now().millisecondsSinceEpoch.toString(),
+      organizationId: widget.organizationId,
       name: _nameController.text.trim(),
       clubId: clubId,
       categoryId: categoryId ?? widget.initialTeam?.categoryId,

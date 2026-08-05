@@ -5,13 +5,14 @@ class Club extends Equatable {
   /// Crea una entidad de club inmutable.
   const Club({
     required this.id,
+    required this.organizationId,
     required this.name,
     this.shortName,
     this.logoUrl,
     this.city,
     this.country,
-    this.organizationId,
-  });
+  }) : assert(id != ''),
+       assert(organizationId != '');
 
   /// Identificador único del club.
   final String id;
@@ -20,7 +21,7 @@ class Club extends Equatable {
   final String name;
 
   /// Organización (tenant) a la que pertenece el club.
-  final String? organizationId;
+  final String organizationId;
 
   /// Nombre corto del club.
   final String? shortName;
@@ -43,7 +44,7 @@ class Club extends Equatable {
       logoUrl: json['logoUrl']?.toString(),
       city: json['city']?.toString(),
       country: json['country']?.toString(),
-      organizationId: json['organizationId']?.toString(),
+      organizationId: json['organizationId']?.toString() ?? '',
     );
   }
 

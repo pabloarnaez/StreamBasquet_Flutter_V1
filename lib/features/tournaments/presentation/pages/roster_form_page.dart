@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../shared/widgets/appbar/sb_app_bar.dart';
 import '../../../../shared/widgets/scaffold/sb_scaffold.dart';
+import '../../../authorization/application/providers/authorization_providers.dart';
 import '../providers/tournament_providers.dart';
 import '../widgets/roster_form.dart';
 
@@ -57,6 +58,9 @@ class RosterFormPage extends ConsumerWidget {
                 ),
               ),
               body: RosterForm(
+                organizationId:
+                    ref.watch(activeOrganizationIdProvider) ??
+                    (throw StateError('Tenant activo requerido.')),
                 roster: existing,
                 seasons: seasons,
                 preselectedTeamId: teamId,

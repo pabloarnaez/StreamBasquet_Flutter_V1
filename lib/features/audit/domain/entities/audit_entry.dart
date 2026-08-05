@@ -8,11 +8,19 @@ class AuditEntry extends Equatable {
     required this.action,
     required this.resourceType,
     this.resourceId,
-    this.details = const {},
+    Map<String, dynamic> details = const {},
     this.ipAddress,
     this.userAgent,
     DateTime? createdAt,
-  }) : createdAt = createdAt ?? DateTime.now();
+  }) : details = _freezeMap(details),
+       createdAt = createdAt ?? DateTime.now() {
+    if (id.trim().isEmpty ||
+        organizationId.trim().isEmpty ||
+        action.trim().isEmpty ||
+        resourceType.trim().isEmpty) {
+      throw ArgumentError('AuditEntry requiere id, tenant, acciÃ³n y recurso.');
+    }
+  }
 
   final String id;
   final String organizationId;
@@ -66,3 +74,15 @@ class AuditEntry extends Equatable {
     createdAt,
   ];
 }
+
+Map<String, dynamic> _freezeMap(Map<String, dynamic> source) =>
+    Map.unmodifiable(
+      source.map((key, value) => MapEntry(key, _freezeValue(value))),
+    );
+
+Object? _freezeValue(Object? value) => switch (value) {
+  Map<String, dynamic> map => _freezeMap(map),
+  List<dynamic> list => List.unmodifiable(list.map(_freezeValue)),
+  Set<dynamic> set => Set.unmodifiable(set.map(_freezeValue)),
+  _ => value,
+};

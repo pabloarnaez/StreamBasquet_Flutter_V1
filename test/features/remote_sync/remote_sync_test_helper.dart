@@ -32,6 +32,7 @@ PublicMatchEvent publicEvent(
   PublicMatchEventType type = PublicMatchEventType.scoreChanged,
 }) => PublicMatchEvent(
   id: 'match-public-$sourceSequence',
+  organizationId: 'org-test',
   matchId: 'match',
   sourceEventId: 'source-$sourceSequence',
   sourceSequence: sourceSequence,
@@ -57,6 +58,7 @@ PendingSyncOperation pendingOperation(
   final envelope = eventEnvelope(sourceSequence);
   return PendingSyncOperation(
     id: envelope.envelopeId,
+    organizationId: 'org-test',
     matchId: 'match',
     type: SyncPayloadType.event,
     sourceEventId: 'source-$sourceSequence',

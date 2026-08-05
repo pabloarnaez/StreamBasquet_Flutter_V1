@@ -5,6 +5,7 @@ import '../enums/match_status.dart';
 class Match extends Equatable {
   Match({
     required this.id,
+    required this.organizationId,
     required this.seasonId,
     required this.homeTeamId,
     required this.awayTeamId,
@@ -14,12 +15,13 @@ class Match extends Equatable {
     this.round,
     this.matchNumber,
     this.notes,
-    this.organizationId,
     DateTime? createdAt,
     DateTime? updatedAt,
     this.cancelledAt,
     this.cancellationReason,
-  }) : createdAt = createdAt ?? DateTime.now(),
+  }) : assert(id != ''),
+       assert(organizationId != ''),
+       createdAt = createdAt ?? DateTime.now(),
        updatedAt = updatedAt ?? DateTime.now();
 
   final String id;
@@ -32,7 +34,7 @@ class Match extends Equatable {
   final int? round;
   final int? matchNumber;
   final String? notes;
-  final String? organizationId;
+  final String organizationId;
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? cancelledAt;
@@ -75,7 +77,7 @@ class Match extends Equatable {
               ? int.tryParse(json['matchNumber'].toString())
               : null,
       notes: json['notes']?.toString(),
-      organizationId: json['organizationId']?.toString(),
+      organizationId: json['organizationId']?.toString() ?? '',
       createdAt:
           DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
           DateTime.now(),
@@ -121,7 +123,6 @@ class Match extends Equatable {
     int? round,
     int? matchNumber,
     String? notes,
-    String? organizationId,
     DateTime? createdAt,
     DateTime? updatedAt,
     DateTime? cancelledAt,
@@ -138,7 +139,7 @@ class Match extends Equatable {
       round: round ?? this.round,
       matchNumber: matchNumber ?? this.matchNumber,
       notes: notes ?? this.notes,
-      organizationId: organizationId ?? this.organizationId,
+      organizationId: organizationId,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       cancelledAt: cancelledAt ?? this.cancelledAt,

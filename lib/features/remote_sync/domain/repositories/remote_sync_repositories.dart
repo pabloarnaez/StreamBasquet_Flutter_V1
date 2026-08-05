@@ -18,31 +18,50 @@ abstract interface class RemoteLiveMatchDataSource {
 abstract interface class SyncOutboxRepository {
   Future<PendingSyncOperation> enqueue(PendingSyncOperation operation);
   Future<List<PendingSyncOperation>> getPending(
+    String organizationId,
     String matchId, {
     int limit = 50,
   });
-  Future<void> markSending(String id, DateTime attemptedAt);
-  Future<void> markSucceeded(String id);
-  Future<void> markFailed(String id, String error);
-  Future<void> scheduleRetry(String id, DateTime nextRetryAt, String error);
-  Future<void> removeAcknowledged(String matchId);
-  Stream<int> watchPendingCount(String matchId);
+  Future<void> markSending(
+    String organizationId,
+    String id,
+    DateTime attemptedAt,
+  );
+  Future<void> markSucceeded(String organizationId, String id);
+  Future<void> markFailed(String organizationId, String id, String error);
+  Future<void> scheduleRetry(
+    String organizationId,
+    String id,
+    DateTime nextRetryAt,
+    String error,
+  );
+  Future<void> removeAcknowledged(String organizationId, String matchId);
+  Stream<int> watchPendingCount(String organizationId, String matchId);
 }
 
 abstract interface class SyncConflictRepository {
   Future<void> add(SyncConflict conflict);
-  Future<List<SyncConflict>> getByMatchId(String matchId);
+  Future<List<SyncConflict>> getByMatchId(
+    String organizationId,
+    String matchId,
+  );
 }
 
 abstract interface class RemoteSyncRepository {
-  Future<RemoteSyncSession> initialize(String matchId);
-  Future<RemoteSyncSession> synchronize(String matchId);
-  Future<SyncReconciliationResult> reconcile(String matchId);
-  Future<RemoteSyncSession> retryPending(String matchId);
-  Future<RemoteSyncSession?> getStatus(String matchId);
-  Stream<RemoteSyncSession?> watchStatus(String matchId);
-  Future<void> disconnect(String matchId);
-  Future<List<PendingSyncOperation>> pendingOperations(String matchId);
-  Future<List<SyncConflict>> conflicts(String matchId);
-  Future<RemoteSyncCursor> remoteCursor(String matchId);
+  Future<RemoteSyncSession> initialize(String organizationId, String matchId);
+  Future<RemoteSyncSession> synchronize(String organizationId, String matchId);
+  Future<SyncReconciliationResult> reconcile(
+    String organizationId,
+    String matchId,
+  );
+  Future<RemoteSyncSession> retryPending(String organizationId, String matchId);
+  Future<RemoteSyncSession?> getStatus(String organizationId, String matchId);
+  Stream<RemoteSyncSession?> watchStatus(String organizationId, String matchId);
+  Future<void> disconnect(String organizationId, String matchId);
+  Future<List<PendingSyncOperation>> pendingOperations(
+    String organizationId,
+    String matchId,
+  );
+  Future<List<SyncConflict>> conflicts(String organizationId, String matchId);
+  Future<RemoteSyncCursor> remoteCursor(String organizationId, String matchId);
 }

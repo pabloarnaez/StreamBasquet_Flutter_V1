@@ -2,6 +2,10 @@
 
 ## MVP v1.0 Master Plan
 
+### SB-023.1 Multi-tenant hardening
+
+ImplementaciÃ³n local completa y en quality gate para re-auditorÃ­a. SB-024 no comenzÃ³. Antes de producciÃ³n resta desplegar y validar RLS/FKs en Supabase remoto.
+
 Referencia oficial: `docs/MASTER_PLAN_V1.md`
 
 Completado e integrado en `develop/mvp-v0.2`:

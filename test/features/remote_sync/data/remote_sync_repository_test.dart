@@ -31,6 +31,7 @@ void main() {
     conflicts = SyncConflictMemoryDataSource();
     observability = InMemorySyncObservability();
     repository = RemoteSyncRepositoryImpl(
+      organizationId: 'org-test',
       localFeed: await seededLocalFeed(status: status, events: events),
       remote: remote,
       outbox: outbox,
@@ -44,19 +45,31 @@ void main() {
 
   test('initialize es idempotente y no sincroniza', () async {
     await createRepository();
-    final first = await repository.initialize('match');
-    final second = await repository.initialize('match');
+    final first = await repository.initialize('org-test', 'match');
+    final second = await repository.initialize('org-test', 'match');
     expect(second, first);
     expect(first.status, RemoteSyncStatus.idle);
     expect((await remote.fetchCursor('match')).lastAcceptedSourceSequence, 0);
   });
 
+  test('rechaza cualquier operaciÃ³n solicitada desde otro tenant', () async {
+    await createRepository();
+    await expectLater(
+      repository.initialize('org-other', 'match'),
+      throwsStateError,
+    );
+    expect(
+      () => repository.pendingOperations('org-other', 'match'),
+      throwsStateError,
+    );
+  });
+
   test('synchronize publica proyección y limpia outbox', () async {
     await createRepository();
-    final result = await repository.synchronize('match');
+    final result = await repository.synchronize('org-test', 'match');
     expect(result.status, RemoteSyncStatus.synchronized);
     expect(result.remoteSourceSequence, 2);
-    expect(await repository.pendingOperations('match'), isEmpty);
+    expect(await repository.pendingOperations('org-test', 'match'), isEmpty);
     expect(await remote.fetchEventsAfter('match', 0), hasLength(1));
     expect(await remote.fetchSnapshot('match'), isNotNull);
   });
@@ -64,8 +77,8 @@ void main() {
   test('doble worker comparte operación sin duplicar remoto', () async {
     await createRepository();
     final results = await Future.wait([
-      repository.synchronize('match'),
-      repository.synchronize('match'),
+      repository.synchronize('org-test', 'match'),
+      repository.synchronize('org-test', 'match'),
     ]);
     expect(results[0], results[1]);
     expect(await remote.fetchEventsAfter('match', 0), hasLength(1));
@@ -75,23 +88,23 @@ void main() {
     await createRepository();
     connectivity.setState(RemoteConnectionState.offline);
     remote.online = false;
-    final offline = await repository.synchronize('match');
+    final offline = await repository.synchronize('org-test', 'match');
     expect(offline.status, RemoteSyncStatus.offline);
     expect(offline.pendingCount, greaterThan(0));
-    expect(await outbox.getPending('match'), isNotEmpty);
+    expect(await outbox.getPending('org-test', 'match'), isNotEmpty);
     remote.online = true;
     connectivity.setState(RemoteConnectionState.online);
-    final online = await repository.synchronize('match');
+    final online = await repository.synchronize('org-test', 'match');
     expect(online.status, RemoteSyncStatus.synchronized);
   });
 
   test('timeout posterior a acceptance reintenta sin duplicar', () async {
     await createRepository();
     remote.timeoutAfterAcceptance = true;
-    final first = await repository.synchronize('match');
+    final first = await repository.synchronize('org-test', 'match');
     expect(first.status, RemoteSyncStatus.retryScheduled);
     clock.advance(const Duration(seconds: 1));
-    final retry = await repository.retryPending('match');
+    final retry = await repository.retryPending('org-test', 'match');
     expect(retry.status, RemoteSyncStatus.synchronized);
     expect(await remote.fetchEventsAfter('match', 0), hasLength(1));
   });
@@ -99,9 +112,9 @@ void main() {
   test('error permanente no se reintenta', () async {
     await createRepository();
     remote.rejectNextEvent = true;
-    final result = await repository.synchronize('match');
+    final result = await repository.synchronize('org-test', 'match');
     expect(result.status, RemoteSyncStatus.error);
-    final pending = await repository.pendingOperations('match');
+    final pending = await repository.pendingOperations('org-test', 'match');
     expect(pending.first.status, SyncOperationStatus.failed);
   });
 
@@ -114,12 +127,12 @@ void main() {
         matchEvent(3, MatchEventType.matchFinished),
       ],
     );
-    final result = await repository.synchronize('match');
+    final result = await repository.synchronize('org-test', 'match');
     expect(result.status, RemoteSyncStatus.finished);
     final remoteState = await remote.watchRemoteFeed('match').first;
     expect(remoteState.closed, isTrue);
     expect(remoteState.cursor.lastAcceptedSourceSequence, 3);
-    expect(await repository.pendingOperations('match'), isEmpty);
+    expect(await repository.pendingOperations('org-test', 'match'), isEmpty);
   });
 
   test(
@@ -142,15 +155,15 @@ void main() {
         idempotencyKey: 'remote-other',
       );
       await remote.publishEvents([altered]);
-      final result = await repository.reconcile('match');
+      final result = await repository.reconcile('org-test', 'match');
       expect(result, SyncReconciliationResult.conflict);
-      expect(await repository.conflicts('match'), hasLength(1));
+      expect(await repository.conflicts('org-test', 'match'), hasLength(1));
     },
   );
 
   test('observabilidad registra inicio, ack y recuperación', () async {
     await createRepository();
-    await repository.synchronize('match');
+    await repository.synchronize('org-test', 'match');
     final types = observability.entriesFor('match').map((entry) => entry.type);
     expect(
       types,

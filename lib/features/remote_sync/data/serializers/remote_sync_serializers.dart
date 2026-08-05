@@ -48,6 +48,7 @@ class PublicMatchEventSerializer {
 
   Map<String, Object?> encode(PublicMatchEvent event) => {
     'schemaVersion': RemoteSyncSchema.version,
+    'organizationId': event.organizationId,
     'id': event.id,
     'matchId': event.matchId,
     'sourceEventId': event.sourceEventId,
@@ -68,6 +69,7 @@ class PublicMatchEventSerializer {
     _validateVersion(json);
     return PublicMatchEvent(
       id: _string(json, 'id'),
+      organizationId: _string(json, 'organizationId'),
       matchId: _string(json, 'matchId'),
       sourceEventId: _string(json, 'sourceEventId'),
       sourceSequence: _int(json, 'sourceSequence'),
@@ -92,6 +94,7 @@ class PublicMatchSnapshotSerializer {
 
   Map<String, Object?> encode(PublicMatchSnapshot value) => {
     'schemaVersion': RemoteSyncSchema.version,
+    'organizationId': value.organizationId,
     'matchId': value.matchId,
     'status': value.status.name,
     'homeTeam': _encodeTeam(value.homeTeam),
@@ -115,6 +118,7 @@ class PublicMatchSnapshotSerializer {
     final scoreboard = _map(json, 'scoreboard');
     final clock = _map(json, 'clock');
     return PublicMatchSnapshot(
+      organizationId: _string(json, 'organizationId'),
       matchId: _string(json, 'matchId'),
       status: LiveMatchFeedStatus.values.byName(_string(json, 'status')),
       homeTeam: _decodeTeam(_map(json, 'homeTeam')),

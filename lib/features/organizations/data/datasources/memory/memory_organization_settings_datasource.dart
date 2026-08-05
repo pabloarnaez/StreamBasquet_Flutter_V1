@@ -22,4 +22,13 @@ class MemoryOrganizationSettingsDatasource {
   }
 
   void clear() => _settingsByOrganization.clear();
+
+  Map<String, OrganizationSettings> snapshot() =>
+      Map.of(_settingsByOrganization);
+
+  void restore(Map<String, OrganizationSettings> snapshot) {
+    _settingsByOrganization
+      ..clear()
+      ..addAll(snapshot);
+  }
 }

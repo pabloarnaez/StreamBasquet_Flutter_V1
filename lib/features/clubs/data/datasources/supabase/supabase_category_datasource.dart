@@ -6,4 +6,7 @@ class SupabaseCategoryDatasource extends SupabaseDatasourceHelper<Category> {
 
   Future<List<Category>> getByClub(String clubId) =>
       query(column: 'club_id', value: clubId);
+
+  Future<List<Category>> getByOrganization(String organizationId) =>
+      query(organizationId: organizationId);
 }

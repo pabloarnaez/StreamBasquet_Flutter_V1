@@ -1,12 +1,16 @@
 import '../entities/roster.dart';
 
 abstract class RosterRepository {
-  Future<List<Roster>> getAll();
-  Future<List<Roster>> getByTeamId(String teamId);
-  Future<List<Roster>> getBySeasonId(String seasonId);
-  Future<Roster?> getById(String id);
-  Future<Roster?> getActiveRoster(String teamId, String seasonId);
+  Future<List<Roster>> getAllByOrganization(String organizationId);
+  Future<List<Roster>> getByTeamId(String organizationId, String teamId);
+  Future<List<Roster>> getBySeasonId(String organizationId, String seasonId);
+  Future<Roster?> getById(String organizationId, String id);
+  Future<Roster?> getActiveRoster(
+    String organizationId,
+    String teamId,
+    String seasonId,
+  );
   Future<Roster> create(Roster roster);
   Future<Roster> update(Roster roster);
-  Future<void> delete(String id);
+  Future<void> delete(String organizationId, String id);
 }

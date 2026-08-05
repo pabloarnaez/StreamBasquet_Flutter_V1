@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../audit/data/datasources/memory/memory_audit_datasource.dart';
+import '../../../authorization/application/providers/authorization_providers.dart';
+
 import '../../domain/repositories/organization_repository.dart';
 import '../../domain/repositories/organization_settings_repository.dart';
 import '../../domain/services/cross_tenant_rules.dart';
@@ -10,6 +13,8 @@ import '../../data/mocks/mock_organizations.dart';
 import '../../data/repositories/organization_repository_impl.dart';
 import '../../data/repositories/organization_settings_repository_impl.dart';
 import '../services/tenant_context_service.dart';
+import '../services/organization_provisioning_service.dart';
+import '../services/organization_audit_service.dart';
 
 /// Datasource en memoria de organizaciones, sembrado con mocks multi-tenant.
 final memoryOrganizationDatasourceProvider =
@@ -49,6 +54,25 @@ final crossTenantRulesProvider = Provider<CrossTenantRules>(
 /// Validador de slugs.
 final slugValidatorProvider = Provider<SlugValidator>(
   (ref) => const SlugValidator(),
+);
+
+final memoryOrganizationAuditDatasourceProvider =
+    Provider<MemoryAuditDatasource>((ref) => MemoryAuditDatasource());
+
+final organizationProvisioningServiceProvider =
+    Provider<OrganizationProvisioningService>((ref) {
+      return OrganizationProvisioningService(
+        organizations: ref.watch(memoryOrganizationDatasourceProvider),
+        settings: ref.watch(memoryOrganizationSettingsDatasourceProvider),
+        memberships: ref.watch(memoryMembershipDatasourceProvider),
+        audit: ref.watch(memoryOrganizationAuditDatasourceProvider),
+      );
+    });
+
+final organizationAuditServiceProvider = Provider<OrganizationAuditService>(
+  (ref) => OrganizationAuditService(
+    ref.watch(memoryOrganizationAuditDatasourceProvider),
+  ),
 );
 
 /// Servicio de resolución del contexto multi-tenant.

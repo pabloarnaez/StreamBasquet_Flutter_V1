@@ -5,6 +5,7 @@ import '../../features/authorization/domain/catalog/authorization_matrix.dart';
 import '../../features/authorization/domain/catalog/permission_catalog.dart';
 import '../../features/authorization/domain/catalog/role_catalog.dart';
 import '../../features/organizations/domain/enums/organization_access_status.dart';
+import '../../features/organizations/domain/services/organization_module_access_service.dart';
 import 'app_routes.dart';
 
 /// Rutas accesibles sin autenticación.
@@ -124,7 +125,9 @@ String? resolveAuthRedirect({
     (p) => p == path || path.startsWith('$p/'),
   );
 
-  if (requiresOrganization(path) && !isSuperAdmin && !isOrganizationPath) {
+  if (isOrganizationPath) return null;
+
+  if (requiresOrganization(path) && !isSuperAdmin) {
     if (orgState.accessStatus ==
         OrganizationAccessStatus.organizationArchived) {
       return AppRoutes.organizationArchived;
@@ -138,6 +141,21 @@ String? resolveAuthRedirect({
   }
 
   final permission = requiredPermissionFor(path);
+  final module = const OrganizationModuleAccessService().requiredModuleForPath(
+    path,
+  );
+  if (module != null) {
+    final granted = AuthorizationMatrix.system.permissionsForRoles(
+      orgState.roles.map((r) => r.code),
+    );
+    final allowed = const OrganizationModuleAccessService().canAccess(
+      settings: orgState.activeOrganizationSettings,
+      module: module,
+      requiredPermission: isSuperAdmin ? null : permission,
+      grantedPermissions: granted,
+    );
+    if (!allowed) return AppRoutes.forbidden;
+  }
   if (permission != null && !isSuperAdmin) {
     final granted = AuthorizationMatrix.system.permissionsForRoles(
       orgState.roles.map((r) => r.code),

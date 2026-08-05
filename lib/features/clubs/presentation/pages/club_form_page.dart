@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../authorization/application/providers/authorization_providers.dart';
+
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/appbar/sb_app_bar.dart';
 import '../../../../shared/widgets/empty_state/sb_empty_state.dart';
@@ -33,9 +35,13 @@ class _ClubFormPageState extends ConsumerState<ClubFormPage> {
 
   Future<void> _loadClub() async {
     final repo = ref.read(clubRepositoryProvider);
-    final club = await repo.getById(widget.clubId!);
+    final club = await repo.getById(_tenant(), widget.clubId!);
     if (mounted) setState(() => _loadedClub = club);
   }
+
+  String _tenant() =>
+      ref.read(activeOrganizationIdProvider) ??
+      (throw StateError('Tenant activo requerido.'));
 
   Future<void> _save() async {
     final clubData = _formKey.currentState?.save();
@@ -85,7 +91,11 @@ class _ClubFormPageState extends ConsumerState<ClubFormPage> {
                   Expanded(
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                      child: ClubForm(key: _formKey, initialClub: _loadedClub),
+                      child: ClubForm(
+                        key: _formKey,
+                        initialClub: _loadedClub,
+                        organizationId: _tenant(),
+                      ),
                     ),
                   ),
                   SafeArea(

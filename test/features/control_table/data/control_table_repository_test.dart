@@ -14,7 +14,7 @@ void main() {
 
     expect(await repository.createOrGet(first), first);
     expect(await repository.createOrGet(second), first);
-    expect(await repository.getByMatchId('match'), first);
+    expect(await repository.getByMatchId('org-test', 'match'), first);
   });
 
   test('save publica el estado reactivo', () async {
@@ -23,7 +23,7 @@ void main() {
     );
     final session = await repository.createOrGet(_session('first'));
     final expectation = expectLater(
-      repository.watchByMatchId('match'),
+      repository.watchByMatchId('org-test', 'match'),
       emitsInOrder([
         session,
         predicate<ControlTableSession>((value) => value.score.home == 2),
@@ -49,7 +49,7 @@ void main() {
       repository.save(finished.copyWith(score: const ScoreState(home: 99))),
       throwsA(isA<ControlTableException>()),
     );
-    expect((await repository.getByMatchId('match'))!.score.home, 0);
+    expect((await repository.getByMatchId('org-test', 'match'))!.score.home, 0);
   });
 
   test('repository usa copias defensivas de listas y metadata', () async {
@@ -80,6 +80,7 @@ void main() {
     ];
     final source = _session('alias').copyWith(
       homeTeam: ControlTableTeam(
+        organizationId: 'org-test',
         teamId: 'home',
         rosterId: 'roster-home',
         convocationId: 'call-home',
@@ -90,6 +91,7 @@ void main() {
     );
     final aliasSession = ControlTableSession(
       id: source.id,
+      organizationId: 'org-test',
       matchId: 'alias-match',
       status: source.status,
       homeTeam: source.homeTeam,
@@ -108,7 +110,7 @@ void main() {
     sourceMetadata['source'] = 'mutated';
     sourceEvents.clear();
 
-    final stored = await repository.getByMatchId('alias-match');
+    final stored = await repository.getByMatchId('org-test', 'alias-match');
     expect(stored!.homeTeam.players, hasLength(1));
     expect(stored.events, hasLength(1));
     expect(stored.events.single.metadata['source'], 'original');
@@ -128,11 +130,21 @@ void main() {
       throwsUnsupportedError,
     );
   });
+
+  test('mismo matchId queda aislado por tenant', () async {
+    final repository = ControlTableRepositoryImpl(
+      ControlTableMemoryDataSource(),
+    );
+    await repository.createOrGet(_session('shared'));
+    expect(await repository.getByMatchId('org-other', 'match'), isNull);
+    expect(await repository.watchByMatchId('org-other', 'match').first, isNull);
+  });
 }
 
 ControlTableSession _session(String id) {
   final now = DateTime.utc(2026, 7, 29);
   const home = ControlTableTeam(
+    organizationId: 'org-test',
     teamId: 'home',
     rosterId: 'roster-home',
     convocationId: 'call-home',
@@ -140,6 +152,7 @@ ControlTableSession _session(String id) {
     players: [],
   );
   const away = ControlTableTeam(
+    organizationId: 'org-test',
     teamId: 'away',
     rosterId: 'roster-away',
     convocationId: 'call-away',
@@ -148,6 +161,7 @@ ControlTableSession _session(String id) {
   );
   return ControlTableSession(
     id: id,
+    organizationId: 'org-test',
     matchId: 'match',
     status: ControlTableStatus.ready,
     homeTeam: home,

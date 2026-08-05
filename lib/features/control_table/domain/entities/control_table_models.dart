@@ -52,6 +52,7 @@ class ControlTablePlayer extends Equatable {
 
 class ControlTableTeam extends Equatable {
   const ControlTableTeam({
+    required this.organizationId,
     required this.teamId,
     required this.rosterId,
     required this.convocationId,
@@ -61,6 +62,7 @@ class ControlTableTeam extends Equatable {
     this.timeoutsRemaining = 3,
   });
 
+  final String organizationId;
   final String teamId;
   final String rosterId;
   final String convocationId;
@@ -71,6 +73,7 @@ class ControlTableTeam extends Equatable {
 
   ControlTableTeam copyWith({int? teamFouls, int? timeoutsRemaining}) =>
       ControlTableTeam(
+        organizationId: organizationId,
         teamId: teamId,
         rosterId: rosterId,
         convocationId: convocationId,
@@ -82,6 +85,7 @@ class ControlTableTeam extends Equatable {
 
   @override
   List<Object?> get props => [
+    organizationId,
     teamId,
     rosterId,
     convocationId,
@@ -205,6 +209,7 @@ class MatchEvent extends Equatable {
 class ControlTableSession extends Equatable {
   ControlTableSession({
     required this.id,
+    required this.organizationId,
     required this.matchId,
     required this.status,
     required this.homeTeam,
@@ -217,8 +222,10 @@ class ControlTableSession extends Equatable {
     required this.createdAt,
     required this.updatedAt,
     this.finishedAt,
-    this.organizationId,
-  }) : events = List.unmodifiable(events);
+  }) : assert(organizationId != ''),
+       assert(homeTeam.organizationId == organizationId),
+       assert(awayTeam.organizationId == organizationId),
+       events = List.unmodifiable(events);
 
   final String id;
   final String matchId;
@@ -233,7 +240,7 @@ class ControlTableSession extends Equatable {
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? finishedAt;
-  final String? organizationId;
+  final String organizationId;
 
   bool get isFinished => status == ControlTableStatus.finished;
 
@@ -248,7 +255,6 @@ class ControlTableSession extends Equatable {
     List<MatchEvent>? events,
     DateTime? updatedAt,
     DateTime? finishedAt,
-    String? organizationId,
   }) => ControlTableSession(
     id: id,
     matchId: matchId,
@@ -263,7 +269,7 @@ class ControlTableSession extends Equatable {
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     finishedAt: finishedAt ?? this.finishedAt,
-    organizationId: organizationId ?? this.organizationId,
+    organizationId: organizationId,
   );
 
   @override

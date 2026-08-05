@@ -4,7 +4,7 @@ import '../enums/organization_module.dart';
 
 /// Configuración operativa de una organización (una por tenant).
 class OrganizationSettings extends Equatable {
-  const OrganizationSettings({
+  OrganizationSettings({
     required this.organizationId,
     this.displayName,
     this.shortName,
@@ -14,9 +14,13 @@ class OrganizationSettings extends Equatable {
     this.secondaryColor = '#FF8F00',
     this.timezone = 'America/Argentina/Buenos_Aires',
     this.locale = 'es',
-    this.modules = const {
+    Set<OrganizationModule> modules = const {
       OrganizationModule.clubs,
+      OrganizationModule.teams,
       OrganizationModule.players,
+      OrganizationModule.convocations,
+      OrganizationModule.controlTable,
+      OrganizationModule.liveFeed,
       OrganizationModule.matches,
       OrganizationModule.seasons,
       OrganizationModule.settings,
@@ -29,7 +33,31 @@ class OrganizationSettings extends Equatable {
     this.defaultPeriodCount = 4,
     this.createdAt,
     this.updatedAt,
-  });
+  }) : _modules = Set.unmodifiable(modules) {
+    if (organizationId.trim().isEmpty)
+      throw ArgumentError('organizationId requerido.');
+    final color = RegExp(r'^#[0-9A-Fa-f]{6}$');
+    if (!color.hasMatch(primaryColor) || !color.hasMatch(secondaryColor)) {
+      throw ArgumentError('Color de branding invÃ¡lido.');
+    }
+    if (timezone.trim().isEmpty || !timezone.contains('/')) {
+      throw ArgumentError('Timezone IANA invÃ¡lida.');
+    }
+    if (!RegExp(r'^[a-z]{2}([_-][A-Z]{2})?$').hasMatch(locale)) {
+      throw ArgumentError('Locale invÃ¡lida.');
+    }
+    if (!const {
+          'dd/MM/yyyy',
+          'MM/dd/yyyy',
+          'yyyy-MM-dd',
+        }.contains(dateFormat) ||
+        !const {'HH:mm', 'hh:mm a'}.contains(timeFormat)) {
+      throw ArgumentError('Formato de fecha u hora no permitido.');
+    }
+    if (defaultMatchDurationMinutes <= 0 || defaultPeriodCount <= 0) {
+      throw ArgumentError('Valores deportivos deben ser positivos.');
+    }
+  }
 
   /// Organización a la que pertenece esta configuración.
   final String organizationId;
@@ -47,7 +75,10 @@ class OrganizationSettings extends Equatable {
   final String locale;
 
   /// Módulos habilitados.
-  final Set<OrganizationModule> modules;
+  final Set<OrganizationModule> _modules;
+
+  /// Copia inmutable: el llamador no puede mutar la configuraciÃ³n compartida.
+  Set<OrganizationModule> get modules => _modules;
 
   /// Permite un perfil público de la organización.
   final bool publicProfileEnabled;
@@ -80,6 +111,9 @@ class OrganizationSettings extends Equatable {
           if (OrganizationModule.values.any((m) => m.code == code))
             OrganizationModule.values.firstWhere((m) => m.code == code),
     };
+    if (rawModules is List && modules.length != rawModules.length) {
+      throw FormatException('MÃ³dulo desconocido en OrganizationSettings.');
+    }
     return OrganizationSettings(
       organizationId: json['organizationId']?.toString() ?? '',
       displayName: json['displayName']?.toString(),

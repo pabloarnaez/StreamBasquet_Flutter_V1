@@ -7,6 +7,7 @@ import 'player_status.dart';
 class Player extends Equatable {
   const Player({
     required this.id,
+    required this.organizationId,
     required this.person,
     this.number,
     this.position,
@@ -17,8 +18,8 @@ class Player extends Equatable {
     this.medicalClearance,
     this.status = PlayerStatus.activo,
     this.teamId,
-    this.organizationId,
-  });
+  }) : assert(id != ''),
+       assert(organizationId != '');
 
   final String id;
   final Person person;
@@ -39,7 +40,7 @@ class Player extends Equatable {
   final String? teamId;
 
   /// Organización (tenant) a la que pertenece el jugador.
-  final String? organizationId;
+  final String organizationId;
 
   factory Player.fromJson(Map<String, dynamic> json) {
     return Player(
@@ -68,7 +69,7 @@ class Player extends Equatable {
               : null,
       status: PlayerStatus.fromString(json['status']?.toString()),
       teamId: json['teamId']?.toString(),
-      organizationId: json['organizationId']?.toString(),
+      organizationId: json['organizationId']?.toString() ?? '',
     );
   }
 
@@ -101,7 +102,6 @@ class Player extends Equatable {
     DateTime? medicalClearance,
     PlayerStatus? status,
     String? teamId,
-    String? organizationId,
   }) {
     return Player(
       id: id ?? this.id,
@@ -115,7 +115,7 @@ class Player extends Equatable {
       medicalClearance: medicalClearance ?? this.medicalClearance,
       status: status ?? this.status,
       teamId: teamId ?? this.teamId,
-      organizationId: organizationId ?? this.organizationId,
+      organizationId: organizationId,
     );
   }
 

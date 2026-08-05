@@ -13,6 +13,10 @@ Este documento registra todas las decisiones importantes de arquitectura, produc
 
 ## Formato
 
+### 2026-08-05 â€” aislamiento multi-tenant deny-by-default
+
+Se adopta tenant explÃ­cito en contratos y caches, sin fallback; mÃ³dulo habilitado y permiso efectivo se evalÃºan juntos. Memory usa snapshot/rollback y PostgreSQL usa transacciÃ³n, RLS y FKs compuestas. Audit es append-only para clientes. Se acepta temporalmente sÃ³lo la validaciÃ³n remota.
+
 Cada decisión registra:
 
 | Campo | Descripción |

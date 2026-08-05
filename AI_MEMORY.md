@@ -1,5 +1,14 @@
 # AI_MEMORY.md
 
+## SB-023.1
+
+- Tenant siempre explÃ­cito; ningÃºn repository institucional expone lecturas globales.
+- `organizationId` no cambia por `copyWith`; caches y streams usan claves compuestas.
+- MÃ³dulo y permiso son condiciones acumulativas.
+- Provisioning Memory revierte organization/settings/membership/audit/selecciÃ³n.
+- El bloqueo de Dart era el archivo de sesiÃ³n de telemetrÃ­a del sandbox.
+- Deuda aceptada: validaciÃ³n server-side remota de RLS/FKs.
+
 ## Memoria operativa de Stream Básquet
 
 ### Filosofía

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../authorization/application/providers/authorization_providers.dart';
 import '../../../control_table/application/providers/control_table_providers.dart';
 import '../../../control_table/domain/entities/control_table_models.dart';
 import '../../data/datasources/live_match_memory_data_source.dart';
@@ -48,7 +49,7 @@ class LiveMatchController
   Future<LiveMatchFeed> _initialize() async {
     final session = await ref
         .read(controlTableRepositoryProvider)
-        .getByMatchId(arg);
+        .getByMatchId(_tenant(), arg);
     if (session == null) {
       throw const LiveMatchException(
         'La mesa de control todavía no fue creada.',
@@ -77,7 +78,7 @@ class LiveMatchController
     final ready = Completer<void>();
     _subscription = ref
         .read(controlTableRepositoryProvider)
-        .watchByMatchId(arg)
+        .watchByMatchId(_tenant(), arg)
         .where((session) => session != null)
         .cast<ControlTableSession>()
         .listen(
@@ -95,6 +96,7 @@ class LiveMatchController
               }
               state = AsyncData(
                 LiveMatchFeed(
+                  organizationId: current.organizationId,
                   snapshot: current.snapshot,
                   events: current.events,
                   status: LiveMatchFeedStatus.sequenceGap,
@@ -118,6 +120,10 @@ class LiveMatchController
     await ready.future;
   }
 
+  String _tenant() =>
+      ref.watch(activeOrganizationIdProvider) ??
+      (throw StateError('Tenant activo requerido.'));
+
   Future<void> refresh() async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(initialize);
@@ -128,6 +134,7 @@ class LiveMatchController
     if (current != null) {
       state = AsyncData(
         LiveMatchFeed(
+          organizationId: current.organizationId,
           snapshot: current.snapshot,
           events: current.events,
           status: LiveMatchFeedStatus.reconnecting,
@@ -147,5 +154,10 @@ final liveMatchFeedProvider = StreamProvider.family<LiveMatchFeed?, String>((
   ref,
   matchId,
 ) {
-  return ref.watch(liveMatchRepositoryProvider).watchFeed(matchId);
+  final organizationId =
+      ref.watch(activeOrganizationIdProvider) ??
+      (throw StateError('Tenant activo requerido.'));
+  return ref
+      .watch(liveMatchRepositoryProvider)
+      .watchFeed(organizationId, matchId);
 });

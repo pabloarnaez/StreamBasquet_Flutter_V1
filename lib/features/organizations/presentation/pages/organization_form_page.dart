@@ -9,6 +9,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/appbar/sb_app_bar.dart';
 import '../../../../shared/widgets/scaffold/sb_scaffold.dart';
 import '../../../authorization/application/providers/authorization_providers.dart';
+import '../../../authentication/application/controllers/auth_controller.dart';
 import '../../application/providers/organization_providers.dart';
 import '../../domain/entities/organization.dart';
 import '../../domain/entities/organization_settings.dart';
@@ -88,7 +89,11 @@ class _OrganizationFormPageState extends ConsumerState<OrganizationFormPage> {
       shortName: organization.slug,
       modules: const {
         OrganizationModule.clubs,
+        OrganizationModule.teams,
         OrganizationModule.players,
+        OrganizationModule.convocations,
+        OrganizationModule.controlTable,
+        OrganizationModule.liveFeed,
         OrganizationModule.matches,
         OrganizationModule.seasons,
         OrganizationModule.settings,
@@ -98,7 +103,12 @@ class _OrganizationFormPageState extends ConsumerState<OrganizationFormPage> {
     try {
       await ref
           .read(activeOrganizationControllerProvider.notifier)
-          .createOrganization(organization: organization, settings: settings);
+          .createOrganization(
+            organization: organization,
+            settings: settings,
+            actorId: ref.read(authControllerProvider).user?.id ?? '',
+            idempotencyKey: organization.id,
+          );
       if (mounted) context.go(AppRoutes.inicio);
     } catch (e) {
       setState(() => _saving = false);

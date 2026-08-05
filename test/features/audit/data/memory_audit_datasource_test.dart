@@ -21,7 +21,7 @@ void main() {
         ),
       );
 
-      expect(datasource.getAll().length, 1);
+      expect(datasource.getByOrganization('org-1').length, 1);
     });
 
     test('getByOrganization filtra por organización', () {
@@ -65,9 +65,9 @@ void main() {
         ),
       );
 
-      expect(datasource.getByAction('create').length, 1);
-      expect(datasource.getByAction('delete').length, 1);
-      expect(datasource.getByAction('update').length, 0);
+      expect(datasource.getByAction('org-1', 'create').length, 1);
+      expect(datasource.getByAction('org-1', 'delete').length, 1);
+      expect(datasource.getByAction('org-1', 'update').length, 0);
     });
   });
 }

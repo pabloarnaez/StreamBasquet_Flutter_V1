@@ -22,7 +22,13 @@ class Organization extends Equatable {
     this.createdAt,
     this.updatedAt,
     this.deletedAt,
-  });
+  }) : assert(id != ''),
+       assert(name != ''),
+       assert(timezone != ''),
+       assert(locale != ''),
+       assert(countryCode.length == 2),
+       assert(primaryColor == null || primaryColor.length == 7),
+       assert(secondaryColor == null || secondaryColor.length == 7);
 
   /// Identificador único de la organización.
   final String id;

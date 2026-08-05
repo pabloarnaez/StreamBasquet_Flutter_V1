@@ -47,7 +47,7 @@ void main() {
         ],
       ),
     );
-    final events = await repository.getEventsAfter('match', 2);
+    final events = await repository.getEventsAfter('org-test', 'match', 2);
     expect(events, hasLength(1));
     expect(events.single.sourceSequence, 3);
   });
@@ -68,9 +68,16 @@ void main() {
 
   test('snapshot se obtiene sin consultar roster vivo', () async {
     await repository.rebuildFeed(liveSession());
-    final snapshot = await repository.getSnapshot('match');
+    final snapshot = await repository.getSnapshot('org-test', 'match');
     expect(snapshot!.homeTeam.players.single.playerId, 'player-snapshot');
     expect(snapshot.homeTeam.players.single.jerseyNumber, 7);
+  });
+
+  test('snapshot, eventos y stream quedan aislados por tenant', () async {
+    await repository.rebuildFeed(liveSession());
+    expect(await repository.getSnapshot('org-other', 'match'), isNull);
+    expect(await repository.getEventsAfter('org-other', 'match', 0), isEmpty);
+    expect(await repository.watchFeed('org-other', 'match').first, isNull);
   });
 
   test('finished cierra el feed para nuevos eventos', () async {
@@ -109,14 +116,18 @@ void main() {
         ],
       ),
     );
-    final events = await repository.getEventsAfter('match', 0);
+    final events = await repository.getEventsAfter('org-test', 'match', 0);
     expect(() => events.add(events.first), throwsUnsupportedError);
     expect(
       () => events.first.payload['label'] = 'mutado',
       throwsUnsupportedError,
     );
     expect(
-      (await repository.getEventsAfter('match', 0)).single.payload['label'],
+      (await repository.getEventsAfter(
+        'org-test',
+        'match',
+        0,
+      )).single.payload['label'],
       'original',
     );
   });

@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/router/app_routes.dart';
+import '../../../features/authorization/application/providers/authorization_providers.dart';
+import '../../../features/organizations/domain/services/organization_module_access_service.dart';
 
-class AppShell extends StatelessWidget {
+class AppShell extends ConsumerWidget {
   final StatefulNavigationShell navigationShell;
 
   const AppShell({super.key, required this.navigationShell});
@@ -61,15 +64,27 @@ class AppShell extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(activeOrganizationSettingsProvider);
+    const moduleAccess = OrganizationModuleAccessService();
+    final visible =
+        _destinations.indexed.where((entry) {
+          final module = moduleAccess.requiredModuleForPath(entry.$2.route);
+          return module == null ||
+              moduleAccess.canAccess(settings: settings, module: module);
+        }).toList();
+    final selectedIndex = visible.indexWhere(
+      (entry) => entry.$1 == navigationShell.currentIndex,
+    );
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: NavigationBar(
-        selectedIndex: navigationShell.currentIndex,
+        selectedIndex: selectedIndex < 0 ? 0 : selectedIndex,
         onDestinationSelected: (index) {
+          final branchIndex = visible[index].$1;
           navigationShell.goBranch(
-            index,
-            initialLocation: index == navigationShell.currentIndex,
+            branchIndex,
+            initialLocation: branchIndex == navigationShell.currentIndex,
           );
         },
         indicatorColor: AppColors.primary.withValues(alpha: 0.12),
@@ -78,12 +93,15 @@ class AppShell extends StatelessWidget {
         height: 72,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         destinations:
-            _destinations
+            visible
                 .map(
-                  (d) => NavigationDestination(
-                    icon: Icon(d.icon),
-                    selectedIcon: Icon(d.activeIcon, color: AppColors.primary),
-                    label: d.label,
+                  (entry) => NavigationDestination(
+                    icon: Icon(entry.$2.icon),
+                    selectedIcon: Icon(
+                      entry.$2.activeIcon,
+                      color: AppColors.primary,
+                    ),
+                    label: entry.$2.label,
                   ),
                 )
                 .toList(),

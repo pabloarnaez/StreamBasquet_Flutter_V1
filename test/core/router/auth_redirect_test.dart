@@ -8,6 +8,7 @@ import 'package:stream_basquet/features/authorization/application/controllers/ac
 import 'package:stream_basquet/features/authorization/domain/catalog/role_catalog.dart';
 import 'package:stream_basquet/features/authorization/domain/entities/role.dart';
 import 'package:stream_basquet/features/organizations/domain/entities/organization.dart';
+import 'package:stream_basquet/features/organizations/domain/entities/organization_settings.dart';
 import 'package:stream_basquet/features/organizations/domain/enums/organization_access_status.dart';
 import 'package:stream_basquet/features/organizations/domain/enums/organization_status.dart';
 
@@ -27,6 +28,12 @@ void main() {
     return ActiveOrganizationState(
       memberships: const [],
       activeOrganizationId: 'org-1',
+      activeOrganization: const Organization(
+        id: 'org-1',
+        name: 'OrganizaciÃ³n',
+        slug: 'organizacion',
+      ),
+      activeOrganizationSettings: OrganizationSettings(organizationId: 'org-1'),
       roles: roles,
     );
   }
@@ -171,6 +178,23 @@ void main() {
         AppRoutes.forbidden,
       );
     });
+  });
+
+  test('mÃ³dulo deshabilitado deniega ruta aunque exista permiso', () {
+    final state = orgWithRoles([SystemRoleCode.clubAdmin]).copyWith(
+      activeOrganizationSettings: OrganizationSettings(
+        organizationId: 'org-1',
+        modules: const {},
+      ),
+    );
+    expect(
+      resolveAuthRedirect(
+        authState: authenticated,
+        orgState: state,
+        path: AppRoutes.clubes,
+      ),
+      AppRoutes.forbidden,
+    );
   });
 
   group('requiresOrganization', () {

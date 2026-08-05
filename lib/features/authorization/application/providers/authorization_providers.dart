@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../organizations/data/mocks/mock_tenant_memberships.dart';
+import '../../../organizations/domain/enums/organization_module.dart';
 import '../../data/datasources/memory/memory_membership_datasource.dart';
 import '../../data/datasources/memory/memory_permission_datasource.dart';
 import '../../data/datasources/memory/memory_role_datasource.dart';
@@ -71,6 +72,12 @@ final activeOrganizationProvider = Provider((ref) {
   return ref.watch(activeOrganizationControllerProvider).activeOrganization;
 });
 
+/// Identificador del tenant activo. Es `null` hasta que el contexto fue
+/// resuelto; los repositorios de negocio deben denegar consultas en ese caso.
+final activeOrganizationIdProvider = Provider<String?>((ref) {
+  return ref.watch(activeOrganizationControllerProvider).activeOrganizationId;
+});
+
 /// Configuración de la organización activa.
 final activeOrganizationSettingsProvider = Provider((ref) {
   return ref
@@ -90,3 +97,10 @@ final activeModulesProvider = Provider((ref) {
 final organizationAccessStatusProvider = Provider((ref) {
   return ref.watch(activeOrganizationControllerProvider).accessStatus;
 });
+
+void requireActiveModule(Ref ref, OrganizationModule module) {
+  final settings = ref.watch(activeOrganizationSettingsProvider);
+  if (settings == null || !settings.isModuleEnabled(module)) {
+    throw StateError('MÃ³dulo ${module.code} deshabilitado para el tenant.');
+  }
+}

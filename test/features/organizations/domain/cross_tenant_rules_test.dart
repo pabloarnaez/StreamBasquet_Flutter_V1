@@ -104,8 +104,8 @@ void main() {
 
   group('CrossTenantRules.ensureSettingsTenantStable', () {
     test('rechaza mover settings a otra organización', () {
-      const existing = OrganizationSettings(organizationId: 'org-a');
-      const updated = OrganizationSettings(organizationId: 'org-b');
+      final existing = OrganizationSettings(organizationId: 'org-a');
+      final updated = OrganizationSettings(organizationId: 'org-b');
       expect(
         () => rules.ensureSettingsTenantStable(
           existing: existing,
@@ -116,8 +116,8 @@ void main() {
     });
 
     test('permite actualizar settings del mismo tenant', () {
-      const existing = OrganizationSettings(organizationId: 'org-a');
-      const updated = OrganizationSettings(organizationId: 'org-a');
+      final existing = OrganizationSettings(organizationId: 'org-a');
+      final updated = OrganizationSettings(organizationId: 'org-a');
       expect(
         () => rules.ensureSettingsTenantStable(
           existing: existing,
@@ -155,7 +155,7 @@ void main() {
     });
 
     test('OrganizationSettings round trip JSON preserva módulos', () {
-      const settings = OrganizationSettings(
+      final settings = OrganizationSettings(
         organizationId: 'org-a',
         modules: {OrganizationModule.clubs, OrganizationModule.seasons},
         publicProfileEnabled: true,

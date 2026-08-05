@@ -13,8 +13,11 @@ void main() {
   test('creates, reads by match and updates a convocation', () async {
     final created = await repository.create(_call('repository-test'));
 
-    expect(await repository.getById(created.id), created);
-    expect((await repository.getByMatch('match-repository')).single, created);
+    expect(await repository.getById('org-test', created.id), created);
+    expect(
+      (await repository.getByMatch('org-test', 'match-repository')).single,
+      created,
+    );
 
     final updated = created.copyWith(updatedAt: DateTime.utc(2026, 7, 29));
     expect(await repository.update(updated), updated);
@@ -36,12 +39,16 @@ void main() {
     final second = await repository.create(_call('draft-second'));
 
     expect(second.id, first.id);
-    expect(await repository.getByMatch('match-repository'), hasLength(1));
+    expect(
+      await repository.getByMatch('org-test', 'match-repository'),
+      hasLength(1),
+    );
   });
 }
 
 Convocation _call(String id) => Convocation(
   id: id,
+  organizationId: 'org-test',
   matchId: 'match-repository',
   rosterId: 'roster-repository',
   teamId: 'team-repository',

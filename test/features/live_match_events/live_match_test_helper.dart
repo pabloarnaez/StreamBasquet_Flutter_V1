@@ -6,6 +6,7 @@ ControlTableSession liveSession({
 }) {
   final now = DateTime.utc(2026, 7, 29, 18);
   const home = ControlTableTeam(
+    organizationId: 'org-test',
     teamId: 'home',
     rosterId: 'roster-home',
     convocationId: 'call-home',
@@ -22,6 +23,7 @@ ControlTableSession liveSession({
     timeoutsRemaining: 2,
   );
   const away = ControlTableTeam(
+    organizationId: 'org-test',
     teamId: 'away',
     rosterId: 'roster-away',
     convocationId: 'call-away',
@@ -37,6 +39,7 @@ ControlTableSession liveSession({
       ];
   return ControlTableSession(
     id: 'control-match',
+    organizationId: 'org-test',
     matchId: 'match',
     status: status,
     homeTeam: home,

@@ -11,13 +11,17 @@ class OrganizationMembership extends Equatable {
     required this.id,
     required this.userId,
     required this.organizationId,
-    this.roleIds = const {},
+    Set<String> roleIds = const {},
     this.status = MembershipStatus.active,
     this.invitedAt,
     this.joinedAt,
     this.leftAt,
     DateTime? createdAt,
-  }) : createdAt = createdAt ?? DateTime.now();
+  }) : assert(id != ''),
+       assert(userId != ''),
+       assert(organizationId != ''),
+       roleIds = Set.unmodifiable(roleIds),
+       createdAt = createdAt ?? DateTime.now();
 
   final String id;
   final String userId;
@@ -35,9 +39,6 @@ class OrganizationMembership extends Equatable {
   bool get isActive => status == MembershipStatus.active;
 
   OrganizationMembership copyWith({
-    String? id,
-    String? userId,
-    String? organizationId,
     Set<String>? roleIds,
     MembershipStatus? status,
     DateTime? invitedAt,
@@ -46,9 +47,9 @@ class OrganizationMembership extends Equatable {
     DateTime? createdAt,
   }) {
     return OrganizationMembership(
-      id: id ?? this.id,
-      userId: userId ?? this.userId,
-      organizationId: organizationId ?? this.organizationId,
+      id: id,
+      userId: userId,
+      organizationId: organizationId,
       roleIds: roleIds ?? this.roleIds,
       status: status ?? this.status,
       invitedAt: invitedAt ?? this.invitedAt,

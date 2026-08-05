@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../shared/widgets/appbar/sb_app_bar.dart';
 import '../../../../shared/widgets/scaffold/sb_scaffold.dart';
+import '../../../authorization/application/providers/authorization_providers.dart';
 import '../providers/tournament_providers.dart';
 import '../widgets/season_form.dart';
 
@@ -49,6 +50,9 @@ class SeasonFormPage extends ConsumerWidget {
             ),
           ),
           body: SeasonForm(
+            organizationId:
+                ref.watch(activeOrganizationIdProvider) ??
+                (throw StateError('Tenant activo requerido.')),
             season: existing,
             onSaved: (season) async {
               try {

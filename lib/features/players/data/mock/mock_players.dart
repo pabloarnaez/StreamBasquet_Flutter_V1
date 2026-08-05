@@ -9,6 +9,7 @@ final List<Player> mockPlayers = [
     id: '1',
     person: Person(
       id: 'p1',
+      organizationId: 'org-a',
       firstName: 'Lionel',
       lastName: 'Pérez',
       document: 'DNI 12345678',
@@ -28,6 +29,7 @@ final List<Player> mockPlayers = [
     id: '2',
     person: Person(
       id: 'p2',
+      organizationId: 'org-a',
       firstName: 'Facundo',
       lastName: 'González',
       document: 'DNI 23456789',
@@ -47,6 +49,7 @@ final List<Player> mockPlayers = [
     id: '3',
     person: Person(
       id: 'p3',
+      organizationId: 'org-a',
       firstName: 'Mateo',
       lastName: 'Rodríguez',
       document: 'DNI 34567890',
@@ -66,6 +69,7 @@ final List<Player> mockPlayers = [
     id: '4',
     person: Person(
       id: 'p4',
+      organizationId: 'org-a',
       firstName: 'Santiago',
       lastName: 'Martínez',
       document: 'DNI 45678901',
@@ -85,6 +89,7 @@ final List<Player> mockPlayers = [
     id: '5',
     person: Person(
       id: 'p5',
+      organizationId: 'org-a',
       firstName: 'Tomás',
       lastName: 'Fernández',
       document: 'DNI 56789012',
@@ -104,6 +109,7 @@ final List<Player> mockPlayers = [
     id: '6',
     person: Person(
       id: 'p6',
+      organizationId: 'org-a',
       firstName: 'Juan Cruz',
       lastName: 'Díaz',
       document: 'DNI 67890123',
@@ -123,6 +129,7 @@ final List<Player> mockPlayers = [
     id: '7',
     person: Person(
       id: 'p7',
+      organizationId: 'org-a',
       firstName: 'Ignacio',
       lastName: 'López',
       document: 'DNI 78901234',
@@ -142,6 +149,7 @@ final List<Player> mockPlayers = [
     id: '8',
     person: Person(
       id: 'p8',
+      organizationId: 'org-b',
       firstName: 'Benjamín',
       lastName: 'Torres',
       document: 'DNI 89012345',

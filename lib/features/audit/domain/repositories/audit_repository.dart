@@ -7,5 +7,9 @@ abstract interface class AuditRepository {
     int limit = 100,
     int offset = 0,
   });
-  Future<List<AuditEntry>> getByAction(String action, {int limit = 100});
+  Future<List<AuditEntry>> getByAction(
+    String organizationId,
+    String action, {
+    int limit = 100,
+  });
 }

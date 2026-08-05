@@ -4,13 +4,12 @@ import '../../domain/enums/organization_module.dart';
 import '../../domain/enums/organization_status.dart';
 import '../../domain/enums/subscription_plan.dart';
 
-/// Organizaciones de ejemplo para demos y tests multi-tenant.
 const List<Organization> mockOrganizations = [
   Organization(
     id: 'org-a',
-    name: 'Asociación de Básquet Capital',
+    name: 'AsociaciÃ³n de BÃ¡squet Capital',
     slug: 'asociacion-capital',
-    legalName: 'Asociación de Básquet Capital',
+    legalName: 'AsociaciÃ³n de BÃ¡squet Capital',
     primaryColor: '#1E88E5',
     secondaryColor: '#1565C0',
     timezone: 'America/Argentina/Buenos_Aires',
@@ -34,9 +33,9 @@ const List<Organization> mockOrganizations = [
   ),
   Organization(
     id: 'org-archived',
-    name: 'Club Histórico (Archivado)',
+    name: 'Club HistÃ³rico (Archivado)',
     slug: 'club-historico',
-    legalName: 'Club Histórico',
+    legalName: 'Club HistÃ³rico',
     primaryColor: '#757575',
     secondaryColor: '#616161',
     timezone: 'America/Argentina/Buenos_Aires',
@@ -47,33 +46,35 @@ const List<Organization> mockOrganizations = [
   ),
 ];
 
-/// Settings por defecto para cada organización de ejemplo.
-const List<OrganizationSettings> mockOrganizationSettings = [
+final List<OrganizationSettings> mockOrganizationSettings = [
   OrganizationSettings(
     organizationId: 'org-a',
     displayName: 'Capital',
     shortName: 'ABC',
-    modules: {
+    modules: const {
       OrganizationModule.clubs,
+      OrganizationModule.teams,
       OrganizationModule.players,
+      OrganizationModule.convocations,
+      OrganizationModule.controlTable,
+      OrganizationModule.liveFeed,
       OrganizationModule.matches,
       OrganizationModule.seasons,
       OrganizationModule.settings,
     },
     publicProfileEnabled: true,
-    allowPublicLiveStreaming: false,
-    dateFormat: 'dd/MM/yyyy',
-    timeFormat: 'HH:mm',
-    defaultMatchDurationMinutes: 40,
-    defaultPeriodCount: 4,
   ),
   OrganizationSettings(
     organizationId: 'org-b',
     displayName: 'Litoral',
     shortName: 'LPL',
-    modules: {
+    modules: const {
       OrganizationModule.clubs,
+      OrganizationModule.teams,
       OrganizationModule.players,
+      OrganizationModule.convocations,
+      OrganizationModule.controlTable,
+      OrganizationModule.liveFeed,
       OrganizationModule.matches,
       OrganizationModule.seasons,
       OrganizationModule.liveStreaming,
@@ -81,21 +82,11 @@ const List<OrganizationSettings> mockOrganizationSettings = [
     },
     publicProfileEnabled: true,
     allowPublicLiveStreaming: true,
-    dateFormat: 'dd/MM/yyyy',
-    timeFormat: 'HH:mm',
-    defaultMatchDurationMinutes: 40,
-    defaultPeriodCount: 4,
   ),
   OrganizationSettings(
     organizationId: 'org-archived',
-    displayName: 'Histórico',
+    displayName: 'HistÃ³rico',
     shortName: 'CH',
-    modules: {OrganizationModule.settings},
-    publicProfileEnabled: false,
-    allowPublicLiveStreaming: false,
-    dateFormat: 'dd/MM/yyyy',
-    timeFormat: 'HH:mm',
-    defaultMatchDurationMinutes: 40,
-    defaultPeriodCount: 4,
+    modules: const {OrganizationModule.settings},
   ),
 ];
