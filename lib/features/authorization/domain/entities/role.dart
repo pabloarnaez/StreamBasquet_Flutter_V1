@@ -37,7 +37,6 @@ class Role extends Equatable {
     String? name,
     String? description,
     bool? isSystem,
-    String? organizationId,
     Set<String>? permissionCodes,
   }) {
     return Role(
@@ -46,7 +45,7 @@ class Role extends Equatable {
       name: name ?? this.name,
       description: description ?? this.description,
       isSystem: isSystem ?? this.isSystem,
-      organizationId: organizationId ?? this.organizationId,
+      organizationId: organizationId,
       permissionCodes: permissionCodes ?? this.permissionCodes,
     );
   }

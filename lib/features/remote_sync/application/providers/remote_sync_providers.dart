@@ -59,6 +59,13 @@ class RemoteSyncController
     if (matchId.trim().isEmpty) {
       throw ArgumentError.value(matchId, 'matchId', 'ID inválido');
     }
+    // El tenant es una dependencia incondicional del estado: el proveedor se
+    // reconstruye al cambiar de organización y nunca devuelve un caché de otro
+    // tenant.
+    final organizationId = ref.watch(activeOrganizationIdProvider);
+    if (organizationId == null) {
+      throw StateError('Tenant activo requerido.');
+    }
     final connectivity = ref.watch(connectivityServiceProvider);
     _connectivitySubscription = connectivity.watch().skip(1).listen((
       connection,
@@ -79,12 +86,10 @@ class RemoteSyncController
     ref.onDispose(() => _connectivitySubscription?.cancel());
     final existing = await ref
         .read(remoteSyncRepositoryProvider)
-        .getStatus(_tenant(), matchId);
+        .getStatus(organizationId, matchId);
     return existing ??
         RemoteSyncSession(
-          organizationId:
-              ref.watch(activeOrganizationIdProvider) ??
-              (throw StateError('Tenant activo requerido.')),
+          organizationId: organizationId,
           matchId: matchId,
           status: RemoteSyncStatus.idle,
           localSourceSequence: 0,

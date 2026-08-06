@@ -147,32 +147,46 @@ class ActiveOrganizationController extends Notifier<ActiveOrganizationState> {
     required String idempotencyKey,
   }) async {
     final operationVersion = ++_operationVersion;
+    final previous = state;
     state = ActiveOrganizationState(
       memberships: state.memberships,
       organizations: state.organizations,
       isLoading: true,
       accessStatus: OrganizationAccessStatus.loading,
     );
-    await _provisioningService.provision(
-      organization: organization,
-      organizationSettings: settings,
-      actorId: actorId,
-      idempotencyKey: idempotencyKey,
-      onSelectActive: (result) async {
-        if (operationVersion != _operationVersion) return;
-        final memberships = [...state.memberships, result.membership];
-        state = ActiveOrganizationState(
-          memberships: memberships,
-          activeOrganizationId: organization.id,
-          organizations: [...state.organizations, organization],
-          activeOrganization: organization,
-          activeOrganizationSettings: settings,
-          accessStatus: OrganizationAccessStatus.active,
-          isLoading: false,
-        );
-        await _reloadRoles(operationVersion);
-      },
-    );
+    try {
+      await _provisioningService.provision(
+        organization: organization,
+        organizationSettings: settings,
+        actorId: actorId,
+        idempotencyKey: idempotencyKey,
+        onSelectActive: (result) async {
+          if (operationVersion != _operationVersion) {
+            // Selección obsoleta: el servicio revierte todo el provisioning
+            // para no dejar datos huérfanos sin contexto activo.
+            throw StateError(
+              'Provisioning superado por una operación más reciente.',
+            );
+          }
+          final memberships = [...state.memberships, result.membership];
+          state = ActiveOrganizationState(
+            memberships: memberships,
+            activeOrganizationId: organization.id,
+            organizations: [...state.organizations, organization],
+            activeOrganization: organization,
+            activeOrganizationSettings: settings,
+            accessStatus: OrganizationAccessStatus.active,
+            isLoading: false,
+          );
+          await _reloadRoles(operationVersion);
+        },
+      );
+    } catch (_) {
+      if (operationVersion == _operationVersion) {
+        state = previous.copyWith(isLoading: false);
+      }
+      rethrow;
+    }
     if (operationVersion != _operationVersion) return;
   }
 

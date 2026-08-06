@@ -93,5 +93,32 @@ void main() {
         contains(SystemRoleCode.organizationAdmin),
       );
     });
+
+    test(
+      'createOrganization fallida restaura el contexto previo sin quedar en loading',
+      () async {
+        await controller().loadMemberships(MockTenantUsers.organizationAdmin);
+        const newOrg = Organization(
+          id: 'org-broken',
+          name: 'Club Roto',
+          slug: 'club-roto',
+        );
+        // Settings de otro tenant: la provisión falla antes de persistir y el
+        // controlador debe restaurar el contexto previo.
+        await expectLater(
+          controller().createOrganization(
+            organization: newOrg,
+            settings: OrganizationSettings(organizationId: 'org-otra'),
+            actorId: MockTenantUsers.organizationAdmin,
+            idempotencyKey: 'create-fail-id',
+          ),
+          throwsA(isA<ArgumentError>()),
+        );
+        final state = container.read(activeOrganizationControllerProvider);
+        expect(state.isLoading, isFalse);
+        expect(state.activeOrganizationId, 'org-a');
+        expect(state.hasActiveOrganization, isTrue);
+      },
+    );
   });
 }

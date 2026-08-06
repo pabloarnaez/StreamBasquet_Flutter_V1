@@ -1,18 +1,23 @@
 import 'package:equatable/equatable.dart';
+import '../../../../core/errors/tenant_exception.dart';
 
 /// Entidad de torneo del dominio.
 class Tournament extends Equatable {
   /// Crea una entidad de torneo inmutable.
-  const Tournament({
+  Tournament({
     required this.id,
+    required String organizationId,
     required this.name,
     this.startDate,
     this.endDate,
     this.seasonId,
-  });
+  }) : organizationId = requireOrganizationId(organizationId);
 
   /// Identificador único del torneo.
   final String id;
+
+  /// Organización propietaria (tenant) del torneo.
+  final String organizationId;
 
   /// Nombre del torneo.
   final String name;
@@ -30,6 +35,7 @@ class Tournament extends Equatable {
   factory Tournament.fromJson(Map<String, dynamic> json) {
     return Tournament(
       id: json['id']?.toString() ?? '',
+      organizationId: organizationIdFromJson(json),
       name: json['name']?.toString() ?? '',
       startDate:
           json['startDate'] != null
@@ -47,6 +53,7 @@ class Tournament extends Equatable {
   Map<String, dynamic> toJson() {
     return {
       'id': id,
+      'organizationId': organizationId,
       'name': name,
       'startDate': startDate?.toIso8601String(),
       'endDate': endDate?.toIso8601String(),
@@ -55,5 +62,12 @@ class Tournament extends Equatable {
   }
 
   @override
-  List<Object?> get props => [id, name, startDate, endDate, seasonId];
+  List<Object?> get props => [
+    id,
+    organizationId,
+    name,
+    startDate,
+    endDate,
+    seasonId,
+  ];
 }
