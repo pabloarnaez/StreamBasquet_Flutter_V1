@@ -16,7 +16,9 @@
 
 Reauditoría independiente: **NO-GO para integración**. La suite pasa, pero los cinco criterios estrictos no están cerrados. Ver `docs/reports/SB-023_REAUDIT_REPORT.md`. No se inició SB-024.
 
-Hardening multi-tenant completado localmente: repositories/caches tenant-aware, IDs obligatorios e inmutables, provisioning atÃ³mico, RLS/FKs, mÃ³dulos, branding y auditorÃ­a. No hubo push, merge ni inicio de SB-024. Pendiente externo: desplegar y validar la migraciÃ³n V4 en Supabase remoto.
+**SB-023.2C (2026-08-05):** la migración V5 (`20260805000005_sb023_2c_rls_cross_tenant_hardening.sql`) endurece RLS y FKs cross-tenant: roles de sistema `is_system` inmutables, membresías que validan `role_id` intra-tenant y bloquean `super_admin`/autoescalada, `search_path` restringido en la función de auditoría legacy e índices compuestos `(organization_id, foreign_id)` para todas las FKs. Pendientes: migración de settings key/value a una fila por tenant y validación RLS sobre base real antes de integrar o iniciar SB-024.
+
+Hardening multi-tenant completado localmente: repositories/caches tenant-aware, IDs obligatorios e inmutables, provisioning atómico, RLS/FKs, módulos, branding y auditoría. No hubo push, merge ni inicio de SB-024. Pendiente externo: desplegar y validar la migración V4/V5 en Supabase remoto.
 
 Stream Básquet es una plataforma SaaS para administrar, operar, registrar y publicar partidos de básquet, adaptable a clubes, asociaciones, federaciones, ligas, colegios y torneos privados. Se encuentra en **Fase Alpha** (Q3 2026) con sprints SB-001 a SB-021 completados e integrados en `develop/mvp-v0.2`.
 

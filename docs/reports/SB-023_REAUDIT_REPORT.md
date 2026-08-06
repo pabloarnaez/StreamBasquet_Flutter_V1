@@ -73,3 +73,10 @@ La validación remota de Supabase sigue pendiente, pero ya no puede clasificarse
 ## Decisión
 
 Los bloqueantes 1, 2, 3, 4 y 5 permanecen **ABIERTOS** según el criterio estricto solicitado. Se requiere un commit de corrección separado y una nueva reauditoría completa antes de integrar.
+
+## Actualización SB-023.2C (2026-08-05)
+
+Commit `fix: harden SB-023 tenant RLS and cross-tenant constraints` (pendiente de validación e integración). Cierra parcialmente el bloqueante 4 y completa el bloqueante 5:
+
+- **Bloqueante 4 (RLS) — avance:** `roles` ya no permite insertar/editar/eliminar filas `is_system` (`roles_manage_non_system_*`); `memberships` exige que `role_id` exista en el mismo tenant (`roles` por `(id, organization_id)`) además de bloquear `super_admin` y la autoescalada; `log_organization_created()` se redefine con `search_path = public, pg_temp`. **Sigue abierto:** migración de settings key/value a una fila por tenant y ejecución RLS contra base real (la cobertura sigue siendo textual).
+- **Bloqueante 5 (FKs cross-tenant) — cerrado en migración:** se agregan los índices compuestos `(organization_id, foreign_id)` para todas las relaciones (Matches/Season/Home/Away, Teams/Club/Category, Players/Person, Rosters/Team/Season, Convocations/Match/Team/Roster, etc.), con `organization_id` siempre a la izquierda. La verificación sigue siendo estructural (tests de contrato), no ejecución real.
