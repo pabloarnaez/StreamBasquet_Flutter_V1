@@ -12,6 +12,14 @@
 
 ## 1. Resumen Ejecutivo
 
+### SB-023.1 (2026-08-05)
+
+Reauditoría independiente: **NO-GO para integración**. La suite pasa, pero los cinco criterios estrictos no están cerrados. Ver `docs/reports/SB-023_REAUDIT_REPORT.md`. No se inició SB-024.
+
+**SB-023.2C (2026-08-05):** la migración V5 (`20260805000005_sb023_2c_rls_cross_tenant_hardening.sql`) endurece RLS y FKs cross-tenant: roles de sistema `is_system` inmutables, membresías que validan `role_id` intra-tenant y bloquean `super_admin`/autoescalada, `search_path` restringido en la función de auditoría legacy e índices compuestos `(organization_id, foreign_id)` para todas las FKs. Pendientes: migración de settings key/value a una fila por tenant y validación RLS sobre base real antes de integrar o iniciar SB-024.
+
+Hardening multi-tenant completado localmente: repositories/caches tenant-aware, IDs obligatorios e inmutables, provisioning atómico, RLS/FKs, módulos, branding y auditoría. No hubo push, merge ni inicio de SB-024. Pendiente externo: desplegar y validar la migración V4/V5 en Supabase remoto.
+
 Stream Básquet es una plataforma SaaS para administrar, operar, registrar y publicar partidos de básquet, adaptable a clubes, asociaciones, federaciones, ligas, colegios y torneos privados. Se encuentra en **Fase Alpha** (Q3 2026) con sprints SB-001 a SB-021 completados e integrados en `develop/mvp-v0.2`.
 
 **Estado general:** Dominio completo implementado: clubs, categorías, personas, jugadores, temporadas, planteles, partidos (14 reglas, 6 estados), convocatorias, Mesa de Control, Live Match Events y Remote Sync. Design System incorporado. Persistencia preparada con Supabase (migraciones SQL versionadas, RLS multi-tenant, auditoría centralizada). 179 tests, 0 errores, 0 warnings. El Master Plan MVP v1.0 (`docs/MASTER_PLAN_V1.md`) establece la visión SaaS multi-tenant y el roadmap hacia el piloto.
@@ -350,3 +358,8 @@ Ver `docs/SB-016_REPORT.md` para detalles.
   multi-tenant, datasources Supabase y auditoría centralizada.
 - Roadmap restante: SB-022 a SB-025 (estimación 25–35 días).
 - Objetivo inmediato: SB-022 Autenticación y Autorización.
+# Actualización SB-023 (2026-08-03)
+
+SB-023 incorpora soporte multi-tenant en aplicación con backend Memory, contexto activo, navegación, branding/módulos básicos y migración Supabase preparada. La validación remota de RLS queda pendiente antes de producción. Próximo sprint: SB-024 Dashboard.
+
+La auditoría independiente posterior clasificó SB-023 como **NO-GO**: deben cerrarse repositorios globales, creación atómica, FKs y autorización RLS antes de integrar o iniciar SB-024.

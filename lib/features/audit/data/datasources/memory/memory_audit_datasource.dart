@@ -15,12 +15,24 @@ class MemoryAuditDatasource {
     );
   }
 
-  UnmodifiableListView<AuditEntry> getByAction(String action) {
+  UnmodifiableListView<AuditEntry> getByAction(
+    String organizationId,
+    String action,
+  ) {
     return UnmodifiableListView(
-      _entries.where((e) => e.action == action).toList(),
+      _entries
+          .where(
+            (e) => e.organizationId == organizationId && e.action == action,
+          )
+          .toList(),
     );
   }
 
-  UnmodifiableListView<AuditEntry> getAll() =>
-      UnmodifiableListView(List.unmodifiable(_entries));
+  List<AuditEntry> snapshot() => List.of(_entries);
+
+  void restore(List<AuditEntry> snapshot) {
+    _entries
+      ..clear()
+      ..addAll(snapshot);
+  }
 }

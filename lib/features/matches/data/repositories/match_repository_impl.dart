@@ -9,20 +9,28 @@ class MatchRepositoryImpl implements MatchRepository {
   final MatchMemoryDataSource dataSource;
 
   @override
-  Future<List<Match>> getAll() => dataSource.getAll();
+  Future<List<Match>> getAllByOrganization(String organizationId) =>
+      dataSource.getByOrganization(_required(organizationId));
 
   @override
-  Future<Match?> getById(String id) => dataSource.getById(id);
+  Future<Match?> getById(String organizationId, String id) async {
+    return dataSource.getById(_required(organizationId), _required(id));
+  }
 
   @override
-  Future<Match> create(Match match) => dataSource.create(match);
+  Future<Match> create(String organizationId, Match match) =>
+      dataSource.create(organizationId, match);
 
   @override
-  Future<Match> update(Match match) => dataSource.update(match);
+  Future<Match> update(String organizationId, Match match) async {
+    if (await getById(organizationId, match.id) == null)
+      throw StateError('Partido no encontrado en el tenant.');
+    return dataSource.update(organizationId, match);
+  }
 
   @override
-  Future<void> cancel(String id, String reason) async {
-    final match = await dataSource.getById(id);
+  Future<void> cancel(String organizationId, String id, String reason) async {
+    final match = await getById(organizationId, id);
     if (match == null) throw StateError('Partido no encontrado.');
     final updated = match.copyWith(
       status: MatchStatus.cancelled,
@@ -30,23 +38,37 @@ class MatchRepositoryImpl implements MatchRepository {
       cancellationReason: reason,
       updatedAt: DateTime.now(),
     );
-    await dataSource.update(updated);
+    await dataSource.update(organizationId, updated);
   }
 
   @override
-  Future<void> delete(String id) => dataSource.delete(id);
+  Future<void> delete(String organizationId, String id) async {
+    if (await getById(organizationId, id) == null)
+      throw StateError('Partido no encontrado en el tenant.');
+    await dataSource.delete(organizationId, id);
+  }
 
   @override
-  Future<List<Match>> getBySeason(String seasonId) =>
-      dataSource.getBySeason(seasonId);
+  Future<List<Match>> getBySeason(
+    String organizationId,
+    String seasonId,
+  ) async =>
+      dataSource.getBySeason(_required(organizationId), _required(seasonId));
 
   @override
-  Future<List<Match>> getByTeam(String teamId) => dataSource.getByTeam(teamId);
+  Future<List<Match>> getByTeam(String organizationId, String teamId) async =>
+      dataSource.getByTeam(_required(organizationId), _required(teamId));
 
   @override
-  Future<List<Match>> getUpcoming() => dataSource.getUpcoming();
+  Future<List<Match>> getUpcoming(String organizationId) async =>
+      dataSource.getUpcoming(_required(organizationId));
 
   @override
-  Future<List<Match>> getByStatus(String status) =>
-      dataSource.getByStatus(status);
+  Future<List<Match>> getByStatus(String organizationId, String status) async =>
+      dataSource.getByStatus(_required(organizationId), status);
+}
+
+String _required(String value) {
+  if (value.trim().isEmpty) throw ArgumentError.value(value);
+  return value;
 }

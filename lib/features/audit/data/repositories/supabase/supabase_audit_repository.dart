@@ -10,7 +10,8 @@ class SupabaseAuditRepository implements AuditRepository {
   final SupabaseAuditDatasource _datasource;
 
   @override
-  Future<void> record(AuditEntry entry) => _datasource.insert(entry);
+  Future<void> record(AuditEntry entry) =>
+      _datasource.insert(entry.organizationId, entry);
 
   @override
   Future<List<AuditEntry>> getByOrganization(
@@ -18,12 +19,20 @@ class SupabaseAuditRepository implements AuditRepository {
     int limit = 100,
     int offset = 0,
   }) async {
-    return _datasource.getAll(organizationId: organizationId);
+    return _datasource.getAllByOrganization(organizationId);
   }
 
   @override
-  Future<List<AuditEntry>> getByAction(String action, {int limit = 100}) async {
-    return _datasource.getByAction(action);
+  Future<List<AuditEntry>> getByAction(
+    String organizationId,
+    String action, {
+    int limit = 100,
+  }) async {
+    if (organizationId.trim().isEmpty || action.trim().isEmpty) {
+      throw ArgumentError('Tenant y acciÃ³n requeridos.');
+    }
+    final entries = await _datasource.getByAction(organizationId, action);
+    return entries.take(limit).toList(growable: false);
   }
 }
 

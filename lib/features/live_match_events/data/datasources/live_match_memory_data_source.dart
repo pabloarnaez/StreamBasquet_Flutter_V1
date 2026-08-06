@@ -4,6 +4,7 @@ import '../../../control_table/domain/entities/control_table_models.dart';
 import '../../domain/entities/live_match_models.dart';
 import '../../domain/exceptions/live_match_exception.dart';
 import '../../domain/services/live_match_projector.dart';
+import '../../../../core/errors/tenant_exception.dart';
 
 class LiveMatchMemoryDataSource {
   LiveMatchMemoryDataSource({
@@ -16,36 +17,40 @@ class LiveMatchMemoryDataSource {
   final Map<String, LiveMatchFeed> _feeds = {};
   final Map<String, StreamController<LiveMatchFeed?>> _controllers = {};
 
-  Future<PublicMatchSnapshot?> getSnapshot(String matchId) async {
-    _validateMatchId(matchId);
-    final feed = _feeds[matchId];
+  Future<PublicMatchSnapshot?> getSnapshot(
+    String organizationId,
+    String matchId,
+  ) async {
+    final key = _key(organizationId, matchId);
+    final feed = _feeds[key];
     return feed == null ? null : _copyFeed(feed).snapshot;
   }
 
   Future<List<PublicMatchEvent>> getEventsAfter(
+    String organizationId,
     String matchId,
     int sourceSequence,
   ) async {
-    _validateMatchId(matchId);
+    final key = _key(organizationId, matchId);
     return List.unmodifiable(
-      (_feeds[matchId]?.events ?? const <PublicMatchEvent>[])
+      (_feeds[key]?.events ?? const <PublicMatchEvent>[])
           .where((event) => event.sourceSequence > sourceSequence)
           .map(_copyEvent),
     );
   }
 
-  Stream<LiveMatchFeed?> watchFeed(String matchId) {
-    _validateMatchId(matchId);
+  Stream<LiveMatchFeed?> watchFeed(String organizationId, String matchId) {
+    final key = _key(organizationId, matchId);
     StreamSubscription<LiveMatchFeed?>? subscription;
     late final StreamController<LiveMatchFeed?> output;
     output = StreamController<LiveMatchFeed?>(
       onListen: () {
-        subscription = _controller(matchId).stream.listen(
+        subscription = _controller(key).stream.listen(
           (feed) => output.add(feed == null ? null : _copyFeed(feed)),
           onError: output.addError,
           onDone: output.close,
         );
-        final current = _feeds[matchId];
+        final current = _feeds[key];
         output.add(current == null ? null : _copyFeed(current));
       },
       onCancel: () => subscription?.cancel(),
@@ -53,10 +58,15 @@ class LiveMatchMemoryDataSource {
     return output.stream;
   }
 
-  Future<LiveMatchFeed> rebuildFeed(ControlTableSession session) async {
-    _validateMatchId(session.matchId);
+  Future<LiveMatchFeed> rebuildFeed(
+    String organizationId,
+    ControlTableSession session,
+  ) async {
+    requireOrganizationId(organizationId);
+    if (session.organizationId != organizationId) throw const TenantMismatch();
+    final key = _key(organizationId, session.matchId);
     _validateSourceSequence(session);
-    final current = _feeds[session.matchId];
+    final current = _feeds[key];
     if (current?.status == LiveMatchFeedStatus.finished) {
       if (session.events.last.sequence !=
           current!.snapshot.lastSourceSequence) {
@@ -66,18 +76,23 @@ class LiveMatchMemoryDataSource {
     }
     final events = <PublicMatchEvent>[];
     for (final source in session.events) {
-      final event = projector.project(source, events.length + 1);
+      final event = projector.project(
+        source,
+        events.length + 1,
+        organizationId: session.organizationId,
+      );
       if (event != null) events.add(event);
     }
     final snapshot = projector.snapshot(session, _now());
     final feed = LiveMatchFeed(
+      organizationId: session.organizationId,
       snapshot: snapshot,
       events: events,
       status: snapshot.status,
     );
     final stored = _copyFeed(feed);
-    _feeds[session.matchId] = stored;
-    _controller(session.matchId).add(_copyFeed(stored));
+    _feeds[key] = stored;
+    _controller(key).add(_copyFeed(stored));
     return _copyFeed(stored);
   }
 
@@ -112,11 +127,20 @@ class LiveMatchMemoryDataSource {
     }
   }
 
+  String _key(String organizationId, String matchId) {
+    if (organizationId.trim().isEmpty) {
+      throw const LiveMatchException('ID de organizaciÃ³n invÃ¡lido.');
+    }
+    _validateMatchId(matchId);
+    return '$organizationId::$matchId';
+  }
+
   StreamController<LiveMatchFeed?> _controller(String matchId) => _controllers
       .putIfAbsent(matchId, () => StreamController<LiveMatchFeed?>.broadcast());
 
   PublicMatchEvent _copyEvent(PublicMatchEvent event) => PublicMatchEvent(
     id: event.id,
+    organizationId: event.organizationId,
     matchId: event.matchId,
     sourceEventId: event.sourceEventId,
     sourceSequence: event.sourceSequence,
@@ -153,7 +177,9 @@ class LiveMatchMemoryDataSource {
               .toList(),
     );
     return LiveMatchFeed(
+      organizationId: feed.organizationId,
       snapshot: PublicMatchSnapshot(
+        organizationId: snapshot.organizationId,
         matchId: snapshot.matchId,
         status: snapshot.status,
         homeTeam: copyTeam(snapshot.homeTeam),

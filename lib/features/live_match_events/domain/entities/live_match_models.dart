@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import '../../../../core/errors/tenant_exception.dart';
 
 enum PublicMatchEventStatus { pending, published, corrected, reverted }
 
@@ -30,6 +31,7 @@ enum LiveMatchFeedStatus {
 class PublicMatchEvent extends Equatable {
   PublicMatchEvent({
     required this.id,
+    required String organizationId,
     required this.matchId,
     required this.sourceEventId,
     required this.sourceSequence,
@@ -43,7 +45,8 @@ class PublicMatchEvent extends Equatable {
     this.playerId,
     this.value,
     this.status = PublicMatchEventStatus.published,
-  }) : payload = _freezeMap(payload);
+  }) : organizationId = requireOrganizationId(organizationId),
+       payload = _freezeMap(payload);
 
   final String id;
   final String matchId;
@@ -59,6 +62,7 @@ class PublicMatchEvent extends Equatable {
   final DateTime occurredAt;
   final Map<String, Object?> payload;
   final PublicMatchEventStatus status;
+  final String organizationId;
 
   @override
   List<Object?> get props => [
@@ -76,6 +80,7 @@ class PublicMatchEvent extends Equatable {
     occurredAt,
     payload,
     status,
+    organizationId,
   ];
 }
 
@@ -159,7 +164,8 @@ class PublicScoreboardState extends Equatable {
 }
 
 class PublicMatchSnapshot extends Equatable {
-  const PublicMatchSnapshot({
+  PublicMatchSnapshot({
+    required String organizationId,
     required this.matchId,
     required this.status,
     required this.homeTeam,
@@ -168,7 +174,8 @@ class PublicMatchSnapshot extends Equatable {
     required this.clock,
     required this.lastSourceSequence,
     required this.generatedAt,
-  });
+  }) : organizationId = requireOrganizationId(organizationId);
+  final String organizationId;
   final String matchId;
   final LiveMatchFeedStatus status;
   final PublicTeamState homeTeam;
@@ -179,6 +186,7 @@ class PublicMatchSnapshot extends Equatable {
   final DateTime generatedAt;
   @override
   List<Object> get props => [
+    organizationId,
     matchId,
     status,
     homeTeam,
@@ -192,13 +200,21 @@ class PublicMatchSnapshot extends Equatable {
 
 class LiveMatchFeed extends Equatable {
   LiveMatchFeed({
+    required String organizationId,
     required this.snapshot,
     required List<PublicMatchEvent> events,
     required this.status,
-  }) : events = List.unmodifiable(events);
+  }) : organizationId = requireOrganizationId(organizationId),
+       events = List.unmodifiable(events) {
+    if (snapshot.organizationId != organizationId ||
+        events.any((event) => event.organizationId != organizationId)) {
+      throw const TenantMismatch();
+    }
+  }
+  final String organizationId;
   final PublicMatchSnapshot snapshot;
   final List<PublicMatchEvent> events;
   final LiveMatchFeedStatus status;
   @override
-  List<Object> get props => [snapshot, events, status];
+  List<Object> get props => [organizationId, snapshot, events, status];
 }

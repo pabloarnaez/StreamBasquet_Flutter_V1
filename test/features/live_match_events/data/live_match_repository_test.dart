@@ -15,8 +15,9 @@ void main() {
     );
   });
 
-  test('secuencia pública es compacta y estable al omitir internos', () async {
+  test('secuencia pÃºblica es compacta y estable al omitir internos', () async {
     final feed = await repository.rebuildFeed(
+      'org-test',
       liveSession(
         events: [
           matchEvent(1, MatchEventType.sessionCreated),
@@ -31,14 +32,15 @@ void main() {
   });
 
   test('rebuild es idempotente y deduplica identidad fuente', () async {
-    final first = await repository.rebuildFeed(liveSession());
-    final second = await repository.rebuildFeed(liveSession());
+    final first = await repository.rebuildFeed('org-test', liveSession());
+    final second = await repository.rebuildFeed('org-test', liveSession());
     expect(second.events, first.events);
     expect(second.events.map((e) => e.sourceEventId).toSet(), hasLength(1));
   });
 
   test('getEventsAfter reconcilia por sourceSequence', () async {
     await repository.rebuildFeed(
+      'org-test',
       liveSession(
         events: [
           matchEvent(1, MatchEventType.sessionCreated),
@@ -47,7 +49,7 @@ void main() {
         ],
       ),
     );
-    final events = await repository.getEventsAfter('match', 2);
+    final events = await repository.getEventsAfter('org-test', 'match', 2);
     expect(events, hasLength(1));
     expect(events.single.sourceSequence, 3);
   });
@@ -55,6 +57,7 @@ void main() {
   test('detecta gap en secuencia fuente', () async {
     await expectLater(
       repository.rebuildFeed(
+        'org-test',
         liveSession(
           events: [
             matchEvent(1, MatchEventType.sessionCreated),
@@ -67,10 +70,17 @@ void main() {
   });
 
   test('snapshot se obtiene sin consultar roster vivo', () async {
-    await repository.rebuildFeed(liveSession());
-    final snapshot = await repository.getSnapshot('match');
+    await repository.rebuildFeed('org-test', liveSession());
+    final snapshot = await repository.getSnapshot('org-test', 'match');
     expect(snapshot!.homeTeam.players.single.playerId, 'player-snapshot');
     expect(snapshot.homeTeam.players.single.jerseyNumber, 7);
+  });
+
+  test('snapshot, eventos y stream quedan aislados por tenant', () async {
+    await repository.rebuildFeed('org-test', liveSession());
+    expect(await repository.getSnapshot('org-other', 'match'), isNull);
+    expect(await repository.getEventsAfter('org-other', 'match', 0), isEmpty);
+    expect(await repository.watchFeed('org-other', 'match').first, isNull);
   });
 
   test('finished cierra el feed para nuevos eventos', () async {
@@ -81,9 +91,10 @@ void main() {
         matchEvent(2, MatchEventType.matchFinished),
       ],
     );
-    await repository.rebuildFeed(finished);
+    await repository.rebuildFeed('org-test', finished);
     await expectLater(
       repository.rebuildFeed(
+        'org-test',
         liveSession(
           status: ControlTableStatus.finished,
           events: [
@@ -98,6 +109,7 @@ void main() {
 
   test('devuelve copias defensivas de eventos y payload', () async {
     await repository.rebuildFeed(
+      'org-test',
       liveSession(
         events: [
           matchEvent(1, MatchEventType.sessionCreated),
@@ -109,14 +121,18 @@ void main() {
         ],
       ),
     );
-    final events = await repository.getEventsAfter('match', 0);
+    final events = await repository.getEventsAfter('org-test', 'match', 0);
     expect(() => events.add(events.first), throwsUnsupportedError);
     expect(
       () => events.first.payload['label'] = 'mutado',
       throwsUnsupportedError,
     );
     expect(
-      (await repository.getEventsAfter('match', 0)).single.payload['label'],
+      (await repository.getEventsAfter(
+        'org-test',
+        'match',
+        0,
+      )).single.payload['label'],
       'original',
     );
   });

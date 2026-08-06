@@ -8,22 +8,39 @@ class ConvocationRepositoryImpl implements ConvocationRepository {
   final ConvocationMemoryDataSource dataSource;
 
   @override
-  Future<Convocation> create(Convocation convocation) =>
-      dataSource.create(convocation);
+  Future<Convocation> create(String organizationId, Convocation convocation) =>
+      dataSource.create(organizationId, convocation);
 
   @override
-  Future<List<Convocation>> getAll() => dataSource.getAll();
+  Future<List<Convocation>> getAllByOrganization(String organizationId) =>
+      dataSource.getByOrganization(_required(organizationId));
 
   @override
-  Future<List<Convocation>> getByMatch(String matchId) async =>
-      (await dataSource.getAll())
-          .where((item) => item.matchId == matchId)
-          .toList();
+  Future<List<Convocation>> getByMatch(
+    String organizationId,
+    String matchId,
+  ) async =>
+      (await dataSource.getByOrganization(
+        _required(organizationId),
+      )).where((item) => item.matchId == _required(matchId)).toList();
 
   @override
-  Future<Convocation?> getById(String id) => dataSource.getById(id);
+  Future<Convocation?> getById(String organizationId, String id) async {
+    return dataSource.getById(_required(organizationId), _required(id));
+  }
 
   @override
-  Future<Convocation> update(Convocation convocation) =>
-      dataSource.update(convocation);
+  Future<Convocation> update(
+    String organizationId,
+    Convocation convocation,
+  ) async {
+    if (await getById(organizationId, convocation.id) == null)
+      throw StateError('Convocatoria no encontrada en el tenant.');
+    return dataSource.update(organizationId, convocation);
+  }
+}
+
+String _required(String value) {
+  if (value.trim().isEmpty) throw ArgumentError.value(value);
+  return value;
 }

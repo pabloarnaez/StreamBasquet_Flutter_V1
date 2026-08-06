@@ -1,12 +1,14 @@
-import 'package:equatable/equatable.dart';
+﻿import 'package:equatable/equatable.dart';
+import '../../../../core/errors/tenant_exception.dart';
 import 'dominant_hand.dart';
 import 'person.dart';
 import 'player_position.dart';
 import 'player_status.dart';
 
 class Player extends Equatable {
-  const Player({
+  Player({
     required this.id,
+    required String organizationId,
     required this.person,
     this.number,
     this.position,
@@ -17,7 +19,10 @@ class Player extends Equatable {
     this.medicalClearance,
     this.status = PlayerStatus.activo,
     this.teamId,
-  });
+  }) : organizationId = requireOrganizationId(organizationId) {
+    if (id.trim().isEmpty) throw ArgumentError.value(id, 'id');
+    if (person.organizationId != organizationId) throw const TenantMismatch();
+  }
 
   final String id;
   final Person person;
@@ -36,6 +41,9 @@ class Player extends Equatable {
   /// es ahora [RosterMembership] (lib/features/tournaments/).
   /// Este campo se eliminará cuando toda la UI migre a RosterMembership.
   final String? teamId;
+
+  /// Organización (tenant) a la que pertenece el jugador.
+  final String organizationId;
 
   factory Player.fromJson(Map<String, dynamic> json) {
     return Player(
@@ -64,6 +72,7 @@ class Player extends Equatable {
               : null,
       status: PlayerStatus.fromString(json['status']?.toString()),
       teamId: json['teamId']?.toString(),
+      organizationId: organizationIdFromJson(json),
     );
   }
 
@@ -80,6 +89,7 @@ class Player extends Equatable {
       'medicalClearance': medicalClearance?.toIso8601String(),
       'status': status.name,
       'teamId': teamId,
+      'organizationId': organizationId,
     };
   }
 
@@ -108,6 +118,7 @@ class Player extends Equatable {
       medicalClearance: medicalClearance ?? this.medicalClearance,
       status: status ?? this.status,
       teamId: teamId ?? this.teamId,
+      organizationId: organizationId,
     );
   }
 
@@ -124,5 +135,6 @@ class Player extends Equatable {
     medicalClearance,
     status,
     teamId,
+    organizationId,
   ];
 }

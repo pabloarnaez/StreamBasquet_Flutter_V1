@@ -1,8 +1,10 @@
-import 'package:equatable/equatable.dart';
+﻿import 'package:equatable/equatable.dart';
+import '../../../../core/errors/tenant_exception.dart';
 
 class Person extends Equatable {
-  const Person({
+  Person({
     required this.id,
+    required String organizationId,
     required this.firstName,
     required this.lastName,
     this.birthDate,
@@ -11,7 +13,9 @@ class Person extends Equatable {
     this.gender,
     this.photoUrl,
     this.isActive = true,
-  });
+  }) : organizationId = requireOrganizationId(organizationId) {
+    if (id.trim().isEmpty) throw ArgumentError.value(id, 'id');
+  }
 
   final String id;
   final String firstName;
@@ -22,6 +26,7 @@ class Person extends Equatable {
   final String? gender;
   final String? photoUrl;
   final bool isActive;
+  final String organizationId;
 
   String get fullName => '$firstName $lastName';
 
@@ -39,6 +44,7 @@ class Person extends Equatable {
       gender: json['gender']?.toString(),
       photoUrl: json['photoUrl']?.toString(),
       isActive: json['isActive'] as bool? ?? true,
+      organizationId: organizationIdFromJson(json),
     );
   }
 
@@ -53,6 +59,7 @@ class Person extends Equatable {
       'gender': gender,
       'photoUrl': photoUrl,
       'isActive': isActive,
+      'organizationId': organizationId,
     };
   }
 
@@ -77,6 +84,7 @@ class Person extends Equatable {
       gender: gender ?? this.gender,
       photoUrl: photoUrl ?? this.photoUrl,
       isActive: isActive ?? this.isActive,
+      organizationId: organizationId,
     );
   }
 
@@ -91,5 +99,6 @@ class Person extends Equatable {
     gender,
     photoUrl,
     isActive,
+    organizationId,
   ];
 }

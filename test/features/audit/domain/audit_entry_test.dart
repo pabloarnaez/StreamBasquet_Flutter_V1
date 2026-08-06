@@ -48,17 +48,20 @@ void main() {
     });
 
     test('equatable funciona correctamente', () {
+      final createdAt = DateTime(2026, 8, 3);
       final a = AuditEntry(
         id: '1',
         organizationId: 'org-1',
         action: 'test',
         resourceType: 'test',
+        createdAt: createdAt,
       );
       final b = AuditEntry(
         id: '1',
         organizationId: 'org-1',
         action: 'test',
         resourceType: 'test',
+        createdAt: createdAt,
       );
 
       expect(a, equals(b));

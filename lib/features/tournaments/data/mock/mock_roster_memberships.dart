@@ -12,6 +12,7 @@ final List<RosterMembership> mockRosterMemberships = [
     joinedAt: DateTime(2026, 3, 1),
     status: RosterMembershipStatus.active,
     isActive: true,
+    organizationId: 'org-a',
   ),
   RosterMembership(
     id: 'rm-2',
@@ -22,6 +23,7 @@ final List<RosterMembership> mockRosterMemberships = [
     joinedAt: DateTime(2026, 3, 1),
     status: RosterMembershipStatus.active,
     isActive: true,
+    organizationId: 'org-a',
   ),
   RosterMembership(
     id: 'rm-3',
@@ -32,6 +34,7 @@ final List<RosterMembership> mockRosterMemberships = [
     joinedAt: DateTime(2026, 3, 1),
     status: RosterMembershipStatus.active,
     isActive: true,
+    organizationId: 'org-a',
   ),
   RosterMembership(
     id: 'rm-4',
@@ -42,6 +45,7 @@ final List<RosterMembership> mockRosterMemberships = [
     joinedAt: DateTime(2026, 3, 1),
     status: RosterMembershipStatus.active,
     isActive: true,
+    organizationId: 'org-a',
   ),
   RosterMembership(
     id: 'rm-5',
@@ -52,6 +56,7 @@ final List<RosterMembership> mockRosterMemberships = [
     joinedAt: DateTime(2026, 3, 1),
     status: RosterMembershipStatus.active,
     isActive: true,
+    organizationId: 'org-a',
   ),
   RosterMembership(
     id: 'rm-6',
@@ -63,6 +68,7 @@ final List<RosterMembership> mockRosterMemberships = [
     leftAt: DateTime(2025, 12, 31),
     status: RosterMembershipStatus.released,
     isActive: false,
+    organizationId: 'org-a',
   ),
   RosterMembership(
     id: 'rm-7',
@@ -73,6 +79,7 @@ final List<RosterMembership> mockRosterMemberships = [
     joinedAt: DateTime(2026, 3, 1),
     status: RosterMembershipStatus.active,
     isActive: true,
+    organizationId: 'org-a',
   ),
   RosterMembership(
     id: 'rm-8',
@@ -83,6 +90,7 @@ final List<RosterMembership> mockRosterMemberships = [
     joinedAt: DateTime(2026, 3, 1),
     status: RosterMembershipStatus.active,
     isActive: true,
+    organizationId: 'org-a',
   ),
   RosterMembership(
     id: 'rm-9',
@@ -93,5 +101,6 @@ final List<RosterMembership> mockRosterMemberships = [
     joinedAt: DateTime(2026, 3, 15),
     status: RosterMembershipStatus.active,
     isActive: true,
+    organizationId: 'org-b',
   ),
 ];

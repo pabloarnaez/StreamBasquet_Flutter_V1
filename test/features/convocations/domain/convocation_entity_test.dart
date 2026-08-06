@@ -8,6 +8,7 @@ void main() {
   final confirmedAt = createdAt.add(const Duration(minutes: 2));
   final convocation = Convocation(
     id: 'conv-1',
+    organizationId: 'org-test',
     matchId: 'match-1',
     rosterId: 'roster-1',
     teamId: 'team-1',

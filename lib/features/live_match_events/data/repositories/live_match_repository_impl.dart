@@ -9,19 +9,24 @@ class LiveMatchRepositoryImpl implements LiveMatchRepository {
 
   @override
   Future<List<PublicMatchEvent>> getEventsAfter(
+    String organizationId,
     String matchId,
     int sourceSequence,
-  ) => dataSource.getEventsAfter(matchId, sourceSequence);
+  ) => dataSource.getEventsAfter(organizationId, matchId, sourceSequence);
 
   @override
-  Future<PublicMatchSnapshot?> getSnapshot(String matchId) =>
-      dataSource.getSnapshot(matchId);
+  Future<PublicMatchSnapshot?> getSnapshot(
+    String organizationId,
+    String matchId,
+  ) => dataSource.getSnapshot(organizationId, matchId);
 
   @override
-  Future<LiveMatchFeed> rebuildFeed(ControlTableSession session) =>
-      dataSource.rebuildFeed(session);
+  Future<LiveMatchFeed> rebuildFeed(
+    String organizationId,
+    ControlTableSession session,
+  ) => dataSource.rebuildFeed(organizationId, session);
 
   @override
-  Stream<LiveMatchFeed?> watchFeed(String matchId) =>
-      dataSource.watchFeed(matchId);
+  Stream<LiveMatchFeed?> watchFeed(String organizationId, String matchId) =>
+      dataSource.watchFeed(organizationId, matchId);
 }

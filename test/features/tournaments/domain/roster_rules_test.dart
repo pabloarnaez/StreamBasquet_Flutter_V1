@@ -1,4 +1,4 @@
-import 'package:flutter_test/flutter_test.dart';
+﻿import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_basquet/features/tournaments/data/datasources/roster_membership_memory_data_source.dart';
 import 'package:stream_basquet/features/tournaments/domain/entities/roster.dart';
 import 'package:stream_basquet/features/tournaments/domain/entities/roster_membership.dart';
@@ -18,7 +18,7 @@ void main() {
       expect(() => RosterRules.validateSeason(season), throwsArgumentError);
     });
 
-    test('acepta una temporada con rango de fechas válido', () {
+    test('acepta una temporada con rango de fechas vÃ¡lido', () {
       final season = _season(
         startDate: DateTime(2026, 1, 1),
         endDate: DateTime(2026, 12, 31),
@@ -68,7 +68,7 @@ void main() {
     });
 
     test(
-      'la baja lógica conserva el registro y completa su historial',
+      'la baja lÃ³gica conserva el registro y completa su historial',
       () async {
         final dataSource = RosterMembershipMemoryDataSource();
         final membership = _membership(
@@ -76,11 +76,11 @@ void main() {
           playerId: 'player-logical-delete',
           shirtNumber: 99,
         );
-        await dataSource.create(membership);
+        await dataSource.create('org-test', membership);
 
-        await dataSource.delete(membership.id);
+        await dataSource.delete('org-test', membership.id);
 
-        final stored = await dataSource.getById(membership.id);
+        final stored = await dataSource.getById('org-test', membership.id);
         expect(stored, isNotNull);
         expect(stored!.isActive, isFalse);
         expect(stored.leftAt, isNotNull);
@@ -106,7 +106,7 @@ void main() {
       );
     });
 
-    test('permite membresía sin dorsal (shirtNumber null)', () {
+    test('permite membresÃ­a sin dorsal (shirtNumber null)', () {
       expect(
         () => RosterRules.validateMembershipMutation(
           candidate: _membership(shirtNumber: null),
@@ -132,7 +132,7 @@ void main() {
       );
     });
 
-    test('bloquea modificaciones cuando el plantel está cerrado', () {
+    test('bloquea modificaciones cuando el plantel estÃ¡ cerrado', () {
       final closed = _roster(status: RosterStatus.closed, isActive: false);
 
       expect(
@@ -162,7 +162,7 @@ void main() {
       expect(selected, active);
     });
 
-    test('rechaza más de un roster activo para equipo y temporada', () {
+    test('rechaza mÃ¡s de un roster activo para equipo y temporada', () {
       final existing = _roster(id: 'roster-1');
       final duplicate = _roster(id: 'roster-2');
 
@@ -185,6 +185,7 @@ Season _season({
 }) {
   return Season(
     id: 'season-1',
+    organizationId: 'org-test',
     name: 'Temporada 2026',
     startDate: startDate ?? DateTime(2026, 1, 1),
     endDate: endDate ?? DateTime(2026, 12, 31),
@@ -200,6 +201,7 @@ Roster _roster({
 }) {
   return Roster(
     id: id,
+    organizationId: 'org-test',
     teamId: 'team-1',
     seasonId: 'season-1',
     name: 'Plantel 2026',
@@ -215,6 +217,7 @@ RosterMembership _membership({
 }) {
   return RosterMembership(
     id: id,
+    organizationId: 'org-test',
     rosterId: 'roster-1',
     playerId: playerId,
     shirtNumber: shirtNumber,

@@ -4,6 +4,7 @@ import '../../domain/entities/remote_sync_models.dart';
 import '../../domain/exceptions/remote_sync_exception.dart';
 import '../../domain/repositories/remote_sync_repositories.dart';
 import '../serializers/remote_sync_serializers.dart';
+import '../../../../core/errors/tenant_exception.dart';
 
 class InMemoryRemoteLiveMatchDataSource implements RemoteLiveMatchDataSource {
   InMemoryRemoteLiveMatchDataSource({
@@ -23,6 +24,7 @@ class InMemoryRemoteLiveMatchDataSource implements RemoteLiveMatchDataSource {
   final Map<String, StreamController<RemoteFeedState>> _controllers = {};
   final Set<String> _connected = {};
   final Set<String> _closed = {};
+  final Map<String, String> _domainMatchIds = {};
 
   bool online = true;
   bool failNextRequest = false;
@@ -32,35 +34,43 @@ class InMemoryRemoteLiveMatchDataSource implements RemoteLiveMatchDataSource {
 
   static Future<void> _noLatency() async {}
 
-  void setRemoteCursor(RemoteSyncCursor cursor) {
-    _cursors[cursor.matchId] = cursor;
+  void setRemoteCursor(String organizationId, RemoteSyncCursor cursor) {
+    final key = _key(organizationId, cursor.matchId);
+    _cursors[key] = cursor;
   }
 
   @override
-  Future<void> connect(String matchId) async {
+  Future<void> connect(String organizationId, String matchId) async {
+    requireOrganizationId(organizationId);
     await _beforeRequest(matchId);
-    _connected.add(matchId);
+    _connected.add(_key(organizationId, matchId));
   }
 
   @override
-  Future<void> disconnect(String matchId) async {
-    _connected.remove(matchId);
+  Future<void> disconnect(String organizationId, String matchId) async {
+    requireOrganizationId(organizationId);
+    _connected.remove(_key(organizationId, matchId));
   }
 
   @override
-  Future<SyncAcknowledgement> publishSnapshot(SyncEnvelope envelope) async {
+  Future<SyncAcknowledgement> publishSnapshot(
+    String organizationId,
+    SyncEnvelope envelope,
+  ) async {
+    requireOrganizationId(organizationId);
     await _beforeRequest(envelope.matchId);
-    _ensureConnected(envelope.matchId);
+    final key = _key(organizationId, envelope.matchId);
+    _ensureConnected(key);
     _validateEnvelope(envelope, SyncPayloadType.snapshot);
-    final duplicate = _existingAcknowledgement(envelope);
+    final duplicate = _existingAcknowledgement(key, envelope);
     if (duplicate != null) return duplicate;
-    if (_closed.contains(envelope.matchId)) {
+    if (_closed.contains(key)) {
       throw const RemoteSyncException(
         'El partido remoto está cerrado.',
         SyncFailureType.remoteClosed,
       );
     }
-    final existing = _snapshots[envelope.matchId];
+    final existing = _snapshots[key];
     if (existing != null &&
         existing.idempotencyKey == envelope.idempotencyKey &&
         existing.checksum != envelope.checksum) {
@@ -69,28 +79,31 @@ class InMemoryRemoteLiveMatchDataSource implements RemoteLiveMatchDataSource {
         SyncFailureType.conflict,
       );
     }
-    _snapshots[envelope.matchId] = _copyEnvelope(envelope);
-    final cursor = _cursor(envelope.matchId);
+    _snapshots[key] = _copyEnvelope(envelope);
+    final cursor = _cursor(key);
     final acknowledgement = SyncAcknowledgement(
       idempotencyKey: envelope.idempotencyKey,
       cursor: cursor,
       duplicate: false,
     );
-    _storeAcknowledgement(envelope.matchId, acknowledgement);
-    _emit(envelope.matchId);
+    _storeAcknowledgement(key, acknowledgement);
+    _emit(key);
     await _maybeTimeoutAfterAcceptance();
     return acknowledgement;
   }
 
   @override
   Future<List<SyncAcknowledgement>> publishEvents(
+    String organizationId,
     List<SyncEnvelope> envelopes,
   ) async {
+    requireOrganizationId(organizationId);
     if (envelopes.isEmpty) return const [];
     final matchId = envelopes.first.matchId;
+    final key = _key(organizationId, matchId);
     await _beforeRequest(matchId);
-    _ensureConnected(matchId);
-    if (_closed.contains(matchId)) {
+    _ensureConnected(key);
+    if (_closed.contains(key)) {
       throw const RemoteSyncException(
         'El partido remoto está cerrado.',
         SyncFailureType.remoteClosed,
@@ -114,7 +127,7 @@ class InMemoryRemoteLiveMatchDataSource implements RemoteLiveMatchDataSource {
         );
       }
       previousSequence = sequence;
-      final duplicate = _existingAcknowledgement(envelope);
+      final duplicate = _existingAcknowledgement(key, envelope);
       if (duplicate != null) {
         acknowledgements.add(duplicate);
         continue;
@@ -126,7 +139,7 @@ class InMemoryRemoteLiveMatchDataSource implements RemoteLiveMatchDataSource {
           SyncFailureType.permanent,
         );
       }
-      final sameSequence = (_events[matchId] ?? const []).where(
+      final sameSequence = (_events[key] ?? const []).where(
         (item) => _sourceSequence(item) == sequence,
       );
       if (sameSequence.isNotEmpty) {
@@ -139,15 +152,15 @@ class InMemoryRemoteLiveMatchDataSource implements RemoteLiveMatchDataSource {
           );
         }
       }
-      final cursor = _cursor(matchId);
+      final cursor = _cursor(key);
       if (sequence < cursor.lastAcceptedSourceSequence) {
         throw const RemoteSyncException(
           'Secuencia anterior al cursor remoto.',
           SyncFailureType.sequenceGap,
         );
       }
-      _events.putIfAbsent(matchId, () => []).add(_copyEnvelope(envelope));
-      _events[matchId]!.sort(
+      _events.putIfAbsent(key, () => []).add(_copyEnvelope(envelope));
+      _events[key]!.sort(
         (a, b) => _sourceSequence(a).compareTo(_sourceSequence(b)),
       );
       final updatedCursor = RemoteSyncCursor(
@@ -157,58 +170,75 @@ class InMemoryRemoteLiveMatchDataSource implements RemoteLiveMatchDataSource {
         version: cursor.version + 1,
         updatedAt: _now(),
       );
-      _cursors[matchId] = updatedCursor;
+      _cursors[key] = updatedCursor;
       final acknowledgement = SyncAcknowledgement(
         idempotencyKey: envelope.idempotencyKey,
         cursor: updatedCursor,
         duplicate: false,
       );
-      _storeAcknowledgement(matchId, acknowledgement);
+      _storeAcknowledgement(key, acknowledgement);
       acknowledgements.add(acknowledgement);
-      _emit(matchId);
+      _emit(key);
     }
     await _maybeTimeoutAfterAcceptance();
     return List.unmodifiable(acknowledgements);
   }
 
   @override
-  Future<SyncEnvelope?> fetchSnapshot(String matchId) async {
+  Future<SyncEnvelope?> fetchSnapshot(
+    String organizationId,
+    String matchId,
+  ) async {
+    requireOrganizationId(organizationId);
     await _beforeRequest(matchId);
-    final value = _snapshots[matchId];
+    final value = _snapshots[_key(organizationId, matchId)];
     return value == null ? null : _copyEnvelope(value);
   }
 
   @override
   Future<List<SyncEnvelope>> fetchEventsAfter(
+    String organizationId,
     String matchId,
     int sourceSequence,
   ) async {
+    requireOrganizationId(organizationId);
     await _beforeRequest(matchId);
     return List.unmodifiable(
-      (_events[matchId] ?? const <SyncEnvelope>[])
+      (_events[_key(organizationId, matchId)] ?? const <SyncEnvelope>[])
           .where((event) => _sourceSequence(event) > sourceSequence)
           .map(_copyEnvelope),
     );
   }
 
   @override
-  Future<RemoteSyncCursor> fetchCursor(String matchId) async {
+  Future<RemoteSyncCursor> fetchCursor(
+    String organizationId,
+    String matchId,
+  ) async {
+    requireOrganizationId(organizationId);
     await _beforeRequest(matchId);
-    return _cursor(matchId);
+    return _cursor(_key(organizationId, matchId));
   }
 
   @override
-  Stream<RemoteFeedState> watchRemoteFeed(String matchId) async* {
-    yield _state(matchId);
-    yield* _controller(matchId).stream;
+  Stream<RemoteFeedState> watchRemoteFeed(
+    String organizationId,
+    String matchId,
+  ) async* {
+    requireOrganizationId(organizationId);
+    final key = _key(organizationId, matchId);
+    yield _state(key);
+    yield* _controller(key).stream;
   }
 
   @override
-  Future<void> closeMatch(String matchId) async {
+  Future<void> closeMatch(String organizationId, String matchId) async {
+    requireOrganizationId(organizationId);
     await _beforeRequest(matchId);
-    _ensureConnected(matchId);
-    _closed.add(matchId);
-    _emit(matchId);
+    final key = _key(organizationId, matchId);
+    _ensureConnected(key);
+    _closed.add(key);
+    _emit(key);
   }
 
   Future<void> _beforeRequest(String matchId) async {
@@ -276,14 +306,16 @@ class InMemoryRemoteLiveMatchDataSource implements RemoteLiveMatchDataSource {
     envelopeSerializer.decode(envelopeSerializer.encode(value));
   }
 
-  SyncAcknowledgement? _existingAcknowledgement(SyncEnvelope envelope) {
-    final existing =
-        _acknowledgements[envelope.matchId]?[envelope.idempotencyKey];
+  SyncAcknowledgement? _existingAcknowledgement(
+    String key,
+    SyncEnvelope envelope,
+  ) {
+    final existing = _acknowledgements[key]?[envelope.idempotencyKey];
     if (existing == null) return null;
     final stored =
         envelope.payloadType == SyncPayloadType.snapshot
-            ? _snapshots[envelope.matchId]
-            : (_events[envelope.matchId] ?? const [])
+            ? _snapshots[key]
+            : (_events[key] ?? const [])
                 .where(
                   (event) => event.idempotencyKey == envelope.idempotencyKey,
                 )
@@ -309,7 +341,7 @@ class InMemoryRemoteLiveMatchDataSource implements RemoteLiveMatchDataSource {
   RemoteSyncCursor _cursor(String matchId) => _cursors.putIfAbsent(
     matchId,
     () => RemoteSyncCursor(
-      matchId: matchId,
+      matchId: _domainMatchIds[matchId] ?? matchId,
       lastAcceptedSourceSequence: 0,
       version: 0,
       updatedAt: _now(),
@@ -329,7 +361,7 @@ class InMemoryRemoteLiveMatchDataSource implements RemoteLiveMatchDataSource {
   );
 
   RemoteFeedState _state(String matchId) => RemoteFeedState(
-    matchId: matchId,
+    matchId: _domainMatchIds[matchId] ?? matchId,
     snapshot:
         _snapshots[matchId] == null
             ? null
@@ -348,4 +380,11 @@ class InMemoryRemoteLiveMatchDataSource implements RemoteLiveMatchDataSource {
         matchId,
         () => StreamController<RemoteFeedState>.broadcast(),
       );
+
+  String _key(String organizationId, String matchId) {
+    requireOrganizationId(organizationId);
+    final key = '$organizationId::$matchId';
+    _domainMatchIds[key] = matchId;
+    return key;
+  }
 }

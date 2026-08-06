@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import '../../../../core/errors/tenant_exception.dart';
 
 import '../enums/convocation_status.dart';
 import 'convocation_player.dart';
@@ -6,6 +7,7 @@ import 'convocation_player.dart';
 class Convocation extends Equatable {
   Convocation({
     required this.id,
+    required String organizationId,
     required this.matchId,
     required this.rosterId,
     required this.teamId,
@@ -15,7 +17,8 @@ class Convocation extends Equatable {
     DateTime? updatedAt,
     this.confirmedAt,
     this.lockedAt,
-  }) : createdAt = createdAt ?? DateTime.now(),
+  }) : organizationId = requireOrganizationId(organizationId),
+       createdAt = createdAt ?? DateTime.now(),
        updatedAt = updatedAt ?? DateTime.now();
 
   final String id;
@@ -24,6 +27,7 @@ class Convocation extends Equatable {
   final String teamId;
   final ConvocationStatus status;
   final List<ConvocationPlayer> players;
+  final String organizationId;
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? confirmedAt;
@@ -44,6 +48,7 @@ class Convocation extends Equatable {
             .whereType<Map<String, dynamic>>()
             .map(ConvocationPlayer.fromJson)
             .toList(),
+    organizationId: organizationIdFromJson(json),
     createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),
     updatedAt: DateTime.tryParse(json['updatedAt']?.toString() ?? ''),
     confirmedAt: DateTime.tryParse(json['confirmedAt']?.toString() ?? ''),
@@ -58,6 +63,7 @@ class Convocation extends Equatable {
     'status': status.name,
     'players': players.map((player) => player.toJson()).toList(),
     'captainPlayerId': captainPlayerId,
+    'organizationId': organizationId,
     'createdAt': createdAt.toIso8601String(),
     'updatedAt': updatedAt.toIso8601String(),
     'confirmedAt': confirmedAt?.toIso8601String(),
@@ -77,6 +83,7 @@ class Convocation extends Equatable {
     teamId: teamId,
     status: status ?? this.status,
     players: players ?? this.players,
+    organizationId: organizationId,
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     confirmedAt: confirmedAt ?? this.confirmedAt,
@@ -91,6 +98,7 @@ class Convocation extends Equatable {
     teamId,
     status,
     players,
+    organizationId,
     createdAt,
     updatedAt,
     confirmedAt,

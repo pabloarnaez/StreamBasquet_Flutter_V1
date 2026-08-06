@@ -1220,3 +1220,6 @@ outbox; `RemoteSyncCursor` registra la última secuencia aceptada y
 
 Remote Sync depende de `LiveMatchRepository`, no de `ControlTableSession`,
 `Roster` ni `RosterMembership`.
+# Extensión SB-023
+
+`Organization` es la raíz del tenant. `OrganizationSettings` es única por organización y `OrganizationMembership` relaciona usuario, tenant y roles. Club, Category, Team, Person, Player, Season, Roster, RosterMembership, Match, Convocation, ControlTableSession y AuditEntry pertenecen explícitamente a una organización. Las relaciones institucionales deben compartir `organizationId`.

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../authorization/application/providers/authorization_providers.dart';
+
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/appbar/sb_app_bar.dart';
 import '../../../../shared/widgets/cards/sb_card.dart';
@@ -331,6 +333,9 @@ class RosterDetailPage extends ConsumerWidget {
           (_) => SizedBox(
             height: MediaQuery.of(context).size.height * 0.75,
             child: RosterMemberForm(
+              organizationId:
+                  ref.read(activeOrganizationIdProvider) ??
+                  (throw StateError('Tenant activo requerido.')),
               availablePlayers: availablePlayers,
               existingShirtNumbers: existingShirtNumbers,
               onSaved: (membership) async {

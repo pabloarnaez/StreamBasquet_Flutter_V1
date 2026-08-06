@@ -169,6 +169,7 @@ Convocation _call({
   ConvocationStatus status = ConvocationStatus.draft,
 }) => Convocation(
   id: id,
+  organizationId: 'org-test',
   matchId: 'match-1',
   rosterId: 'roster-1',
   teamId: '1',
@@ -182,6 +183,7 @@ RosterMembership _membership({
   bool isActive = true,
 }) => RosterMembership(
   id: id,
+  organizationId: 'org-test',
   rosterId: 'roster-1',
   playerId: playerId,
   shirtNumber: shirtNumber,

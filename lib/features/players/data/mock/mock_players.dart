@@ -1,14 +1,15 @@
-import '../../domain/entities/dominant_hand.dart';
+﻿import '../../domain/entities/dominant_hand.dart';
 import '../../domain/entities/person.dart';
 import '../../domain/entities/player.dart';
 import '../../domain/entities/player_position.dart';
 import '../../domain/entities/player_status.dart';
 
 final List<Player> mockPlayers = [
-  const Player(
+  Player(
     id: '1',
     person: Person(
       id: 'p1',
+      organizationId: 'org-a',
       firstName: 'Lionel',
       lastName: 'Pérez',
       document: 'DNI 12345678',
@@ -22,11 +23,13 @@ final List<Player> mockPlayers = [
     dominantHand: DominantHand.derecha,
     status: PlayerStatus.activo,
     teamId: '1',
+    organizationId: 'org-a',
   ),
-  const Player(
+  Player(
     id: '2',
     person: Person(
       id: 'p2',
+      organizationId: 'org-a',
       firstName: 'Facundo',
       lastName: 'González',
       document: 'DNI 23456789',
@@ -40,11 +43,13 @@ final List<Player> mockPlayers = [
     dominantHand: DominantHand.derecha,
     status: PlayerStatus.activo,
     teamId: '1',
+    organizationId: 'org-a',
   ),
-  const Player(
+  Player(
     id: '3',
     person: Person(
       id: 'p3',
+      organizationId: 'org-a',
       firstName: 'Mateo',
       lastName: 'Rodríguez',
       document: 'DNI 34567890',
@@ -58,11 +63,13 @@ final List<Player> mockPlayers = [
     dominantHand: DominantHand.izquierda,
     status: PlayerStatus.activo,
     teamId: '1',
+    organizationId: 'org-a',
   ),
-  const Player(
+  Player(
     id: '4',
     person: Person(
       id: 'p4',
+      organizationId: 'org-a',
       firstName: 'Santiago',
       lastName: 'Martínez',
       document: 'DNI 45678901',
@@ -76,11 +83,13 @@ final List<Player> mockPlayers = [
     dominantHand: DominantHand.derecha,
     status: PlayerStatus.activo,
     teamId: '1',
+    organizationId: 'org-a',
   ),
-  const Player(
+  Player(
     id: '5',
     person: Person(
       id: 'p5',
+      organizationId: 'org-a',
       firstName: 'Tomás',
       lastName: 'Fernández',
       document: 'DNI 56789012',
@@ -94,11 +103,13 @@ final List<Player> mockPlayers = [
     dominantHand: DominantHand.derecha,
     status: PlayerStatus.activo,
     teamId: '1',
+    organizationId: 'org-a',
   ),
-  const Player(
+  Player(
     id: '6',
     person: Person(
       id: 'p6',
+      organizationId: 'org-a',
       firstName: 'Juan Cruz',
       lastName: 'Díaz',
       document: 'DNI 67890123',
@@ -112,11 +123,13 @@ final List<Player> mockPlayers = [
     dominantHand: DominantHand.derecha,
     status: PlayerStatus.lesionado,
     teamId: '3',
+    organizationId: 'org-a',
   ),
-  const Player(
+  Player(
     id: '7',
     person: Person(
       id: 'p7',
+      organizationId: 'org-a',
       firstName: 'Ignacio',
       lastName: 'López',
       document: 'DNI 78901234',
@@ -130,11 +143,13 @@ final List<Player> mockPlayers = [
     dominantHand: DominantHand.izquierda,
     status: PlayerStatus.activo,
     teamId: '3',
+    organizationId: 'org-a',
   ),
-  const Player(
+  Player(
     id: '8',
     person: Person(
       id: 'p8',
+      organizationId: 'org-b',
       firstName: 'Benjamín',
       lastName: 'Torres',
       document: 'DNI 89012345',
@@ -148,5 +163,6 @@ final List<Player> mockPlayers = [
     dominantHand: DominantHand.ambidiestro,
     status: PlayerStatus.activo,
     teamId: '4',
+    organizationId: 'org-b',
   ),
 ];

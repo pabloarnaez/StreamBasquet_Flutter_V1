@@ -1,5 +1,14 @@
 # AI_MEMORY.md
 
+## SB-023.1
+
+- Tenant siempre explÃ­cito; ningÃºn repository institucional expone lecturas globales.
+- `organizationId` no cambia por `copyWith`; caches y streams usan claves compuestas.
+- MÃ³dulo y permiso son condiciones acumulativas.
+- Provisioning Memory revierte organization/settings/membership/audit/selecciÃ³n.
+- El bloqueo de Dart era el archivo de sesiÃ³n de telemetrÃ­a del sandbox.
+- Deuda aceptada: validaciÃ³n server-side remota de RLS/FKs.
+
 ## Memoria operativa de Stream Básquet
 
 ### Filosofía
@@ -131,3 +140,9 @@ Pendiente para MVP (según Master Plan V1):
   operaciones offline.
 - Backend, persistencia durable, auth y seguridad quedan detrás de puertos para
   SB-021.
+# Memoria SB-023
+
+- `OrganizationMembership` habilita acceso; nunca confiar en el tenant recibido desde UI.
+- El cambio de tenant debe reemplazar contexto, roles, settings y caché como unidad.
+- La aplicación Memory funciona; RLS/FKs requieren deploy y pruebas remotas.
+- SB-024 es el próximo sprint y debe ser tenant-aware desde cada provider.

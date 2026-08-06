@@ -7,8 +7,13 @@ import '../../domain/entities/category.dart';
 
 class CategoryForm extends StatefulWidget {
   final Category? initialCategory;
+  final String organizationId;
 
-  const CategoryForm({super.key, this.initialCategory});
+  const CategoryForm({
+    super.key,
+    this.initialCategory,
+    required this.organizationId,
+  });
 
   @override
   CategoryFormState createState() => CategoryFormState();
@@ -56,6 +61,7 @@ class CategoryFormState extends State<CategoryForm> {
       id:
           widget.initialCategory?.id ??
           DateTime.now().millisecondsSinceEpoch.toString(),
+      organizationId: widget.organizationId,
       clubId: clubId,
       name: _nameController.text.trim(),
       gender:

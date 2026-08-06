@@ -1,9 +1,9 @@
 import '../entities/convocation.dart';
 
 abstract interface class ConvocationRepository {
-  Future<List<Convocation>> getAll();
-  Future<List<Convocation>> getByMatch(String matchId);
-  Future<Convocation?> getById(String id);
-  Future<Convocation> create(Convocation convocation);
-  Future<Convocation> update(Convocation convocation);
+  Future<List<Convocation>> getAllByOrganization(String organizationId);
+  Future<List<Convocation>> getByMatch(String organizationId, String matchId);
+  Future<Convocation?> getById(String organizationId, String id);
+  Future<Convocation> create(String organizationId, Convocation convocation);
+  Future<Convocation> update(String organizationId, Convocation convocation);
 }

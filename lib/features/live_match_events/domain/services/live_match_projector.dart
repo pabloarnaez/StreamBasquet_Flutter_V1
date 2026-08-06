@@ -4,7 +4,11 @@ import '../entities/live_match_models.dart';
 class LiveMatchProjector {
   const LiveMatchProjector();
 
-  PublicMatchEvent? project(MatchEvent source, int publicSequence) {
+  PublicMatchEvent? project(
+    MatchEvent source,
+    int publicSequence, {
+    required String organizationId,
+  }) {
     final mapping = switch (source.type) {
       MatchEventType.clockStarted ||
       MatchEventType.clockResumed => PublicMatchEventType.clockStarted,
@@ -26,6 +30,7 @@ class LiveMatchProjector {
     if (mapping == null) return null;
     return PublicMatchEvent(
       id: '${source.matchId}-public-$publicSequence',
+      organizationId: organizationId,
       matchId: source.matchId,
       sourceEventId: source.id,
       sourceSequence: source.sequence,
@@ -80,6 +85,7 @@ class LiveMatchProjector {
       PossessionSide.none => null,
     };
     return PublicMatchSnapshot(
+      organizationId: session.organizationId,
       matchId: session.matchId,
       status: status,
       homeTeam: team(session.homeTeam, session.score.home),

@@ -1,10 +1,12 @@
-import 'package:equatable/equatable.dart';
+﻿import 'package:equatable/equatable.dart';
+import '../../../../core/errors/tenant_exception.dart';
 
 import '../enums/roster_status.dart';
 
 class Roster extends Equatable {
   Roster({
     required this.id,
+    required String organizationId,
     required this.teamId,
     required this.seasonId,
     required this.name,
@@ -12,7 +14,8 @@ class Roster extends Equatable {
     this.isActive = true,
     DateTime? createdAt,
     DateTime? updatedAt,
-  }) : createdAt = createdAt ?? DateTime.now(),
+  }) : organizationId = requireOrganizationId(organizationId),
+       createdAt = createdAt ?? DateTime.now(),
        updatedAt = updatedAt ?? DateTime.now();
 
   final String id;
@@ -21,6 +24,7 @@ class Roster extends Equatable {
   final String name;
   final RosterStatus status;
   final bool isActive;
+  final String organizationId;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -37,6 +41,7 @@ class Roster extends Equatable {
       name: json['name']?.toString() ?? '',
       status: RosterStatus.fromString(json['status']?.toString()),
       isActive: json['isActive'] as bool? ?? true,
+      organizationId: organizationIdFromJson(json),
       createdAt:
           DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
           DateTime.now(),
@@ -54,6 +59,7 @@ class Roster extends Equatable {
       'name': name,
       'status': status.name,
       'isActive': isActive,
+      'organizationId': organizationId,
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt.toIso8601String(),
     };
@@ -76,6 +82,7 @@ class Roster extends Equatable {
       name: name ?? this.name,
       status: status ?? this.status,
       isActive: isActive ?? this.isActive,
+      organizationId: organizationId,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -89,6 +96,7 @@ class Roster extends Equatable {
     name,
     status,
     isActive,
+    organizationId,
     createdAt,
     updatedAt,
   ];

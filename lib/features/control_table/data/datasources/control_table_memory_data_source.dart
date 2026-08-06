@@ -2,27 +2,41 @@ import 'dart:async';
 
 import '../../domain/entities/control_table_models.dart';
 import '../../domain/exceptions/control_table_exception.dart';
+import '../../../../core/errors/tenant_exception.dart';
 
 class ControlTableMemoryDataSource {
   final Map<String, ControlTableSession> _sessions = {};
   final Map<String, StreamController<ControlTableSession?>> _controllers = {};
 
-  Future<ControlTableSession?> getByMatchId(String matchId) async {
-    final session = _sessions[matchId];
+  Future<ControlTableSession?> getByMatchId(
+    String organizationId,
+    String matchId,
+  ) async {
+    final session = _sessions[_key(organizationId, matchId)];
     return session == null ? null : _copySession(session);
   }
 
-  Future<ControlTableSession> createOrGet(ControlTableSession session) async {
-    final existing = _sessions[session.matchId];
+  Future<ControlTableSession> createOrGet(
+    String organizationId,
+    ControlTableSession session,
+  ) async {
+    _ensureTenant(organizationId, session);
+    final key = _key(organizationId, session.matchId);
+    final existing = _sessions[key];
     if (existing != null) return _copySession(existing);
     final stored = _copySession(session);
-    _sessions[session.matchId] = stored;
-    _controller(session.matchId).add(_copySession(stored));
+    _sessions[key] = stored;
+    _controller(key).add(_copySession(stored));
     return _copySession(stored);
   }
 
-  Future<ControlTableSession> save(ControlTableSession session) async {
-    final current = _sessions[session.matchId];
+  Future<ControlTableSession> save(
+    String organizationId,
+    ControlTableSession session,
+  ) async {
+    _ensureTenant(organizationId, session);
+    final key = _key(organizationId, session.matchId);
+    final current = _sessions[key];
     if (current == null) {
       throw const ControlTableException('La sesión no existe.');
     }
@@ -30,15 +44,31 @@ class ControlTableMemoryDataSource {
       throw const ControlTableException('La mesa finalizada es inmutable.');
     }
     final stored = _copySession(session);
-    _sessions[session.matchId] = stored;
-    _controller(session.matchId).add(_copySession(stored));
+    _sessions[key] = stored;
+    _controller(key).add(_copySession(stored));
     return _copySession(stored);
   }
 
-  Stream<ControlTableSession?> watchByMatchId(String matchId) async* {
-    final current = _sessions[matchId];
+  Stream<ControlTableSession?> watchByMatchId(
+    String organizationId,
+    String matchId,
+  ) async* {
+    final key = _key(organizationId, matchId);
+    final current = _sessions[key];
     yield current == null ? null : _copySession(current);
-    yield* _controller(matchId).stream;
+    yield* _controller(key).stream;
+  }
+
+  String _key(String organizationId, String matchId) {
+    if (organizationId.trim().isEmpty || matchId.trim().isEmpty) {
+      throw ArgumentError('Tenant y partido requeridos.');
+    }
+    return '$organizationId::$matchId';
+  }
+
+  void _ensureTenant(String organizationId, ControlTableSession session) {
+    requireOrganizationId(organizationId);
+    if (session.organizationId != organizationId) throw const TenantMismatch();
   }
 
   StreamController<ControlTableSession?> _controller(String matchId) =>
@@ -49,6 +79,7 @@ class ControlTableMemoryDataSource {
 
   ControlTableSession _copySession(ControlTableSession source) {
     ControlTableTeam copyTeam(ControlTableTeam team) => ControlTableTeam(
+      organizationId: team.organizationId,
       teamId: team.teamId,
       rosterId: team.rosterId,
       convocationId: team.convocationId,
@@ -56,6 +87,7 @@ class ControlTableMemoryDataSource {
       players: List.unmodifiable(
         team.players.map(
           (player) => ControlTablePlayer(
+            organizationId: player.organizationId,
             playerId: player.playerId,
             personId: player.personId,
             displayNameSnapshot: player.displayNameSnapshot,
@@ -70,6 +102,7 @@ class ControlTableMemoryDataSource {
 
     return ControlTableSession(
       id: source.id,
+      organizationId: source.organizationId,
       matchId: source.matchId,
       status: source.status,
       homeTeam: copyTeam(source.homeTeam),
@@ -91,6 +124,7 @@ class ControlTableMemoryDataSource {
           source.events
               .map(
                 (event) => MatchEvent(
+                  organizationId: event.organizationId,
                   id: event.id,
                   matchId: event.matchId,
                   sequence: event.sequence,

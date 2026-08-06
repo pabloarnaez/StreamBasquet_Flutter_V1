@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../authorization/application/providers/authorization_providers.dart';
+import '../../../organizations/domain/enums/organization_module.dart';
+
 import '../../../clubs/presentation/providers/club_providers.dart';
 import '../../../convocations/domain/entities/convocation.dart';
 import '../../../convocations/domain/enums/convocation_status.dart';
@@ -85,11 +88,12 @@ class ControlTableController
 
   @override
   Future<ControlTableSession> build(String arg) async {
+    requireActiveModule(ref, OrganizationModule.controlTable);
     if (arg.trim().isEmpty) {
       throw const ControlTableException('ID de partido inválido.');
     }
     final repository = ref.watch(controlTableRepositoryProvider);
-    final existing = await repository.getByMatchId(arg);
+    final existing = await repository.getByMatchId(_tenant(), arg);
     if (existing != null) return existing;
     return initialize();
   }
@@ -109,6 +113,7 @@ class ControlTableController
     final players = await ref.read(playerListProvider.future);
     final session = _service.createSession(
       id: 'control-${match.id}',
+      organizationId: _tenant(),
       matchId: match.id,
       homeTeamId: match.homeTeamId,
       awayTeamId: match.awayTeamId,
@@ -122,8 +127,14 @@ class ControlTableController
         personIds: {for (final player in players) player.id: player.person.id},
       ),
     );
-    return ref.read(controlTableRepositoryProvider).createOrGet(session);
+    return ref
+        .read(controlTableRepositoryProvider)
+        .createOrGet(session.organizationId, session);
   }
+
+  String _tenant() =>
+      ref.watch(activeOrganizationIdProvider) ??
+      (throw StateError('Tenant activo requerido.'));
 
   Future<void> startClock() => _mutate(_service.startClock);
   Future<void> pauseClock() => _mutate(_service.pauseClock);
@@ -158,7 +169,7 @@ class ControlTableController
       if (identical(current, updated)) return;
       final saved = await ref
           .read(controlTableRepositoryProvider)
-          .save(updated);
+          .save(updated.organizationId, updated);
       state = AsyncData(saved);
     } catch (error, stackTrace) {
       state = AsyncError(error, stackTrace);
@@ -176,5 +187,9 @@ final controlTableControllerProvider = AsyncNotifierProvider.autoDispose
 
 final controlTableByMatchProvider =
     StreamProvider.family<ControlTableSession?, String>((ref, matchId) {
-      return ref.watch(controlTableRepositoryProvider).watchByMatchId(matchId);
+      final organizationId = ref.watch(activeOrganizationIdProvider);
+      if (organizationId == null) return const Stream.empty();
+      return ref
+          .watch(controlTableRepositoryProvider)
+          .watchByMatchId(organizationId, matchId);
     });

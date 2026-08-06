@@ -1,4 +1,5 @@
 import '../../domain/entities/roster_membership.dart';
+import '../../../../core/errors/tenant_exception.dart';
 import '../mock/mock_roster_memberships.dart';
 
 class RosterMembershipMemoryDataSource {
@@ -8,42 +9,85 @@ class RosterMembershipMemoryDataSource {
     _memberships = List.from(mockRosterMemberships);
   }
 
-  Future<List<RosterMembership>> getAll() async =>
-      List.unmodifiable(_memberships);
-
-  Future<List<RosterMembership>> getByRosterId(String rosterId) async {
-    return _memberships.where((m) => m.rosterId == rosterId).toList();
+  Future<List<RosterMembership>> getByOrganization(
+    String organizationId,
+  ) async {
+    requireOrganizationId(organizationId);
+    return List.unmodifiable(
+      _memberships.where((m) => m.organizationId == organizationId),
+    );
   }
 
-  Future<List<RosterMembership>> getByPlayerId(String playerId) async {
-    return _memberships.where((m) => m.playerId == playerId).toList();
-  }
-
-  Future<List<RosterMembership>> getActiveByRosterId(String rosterId) async {
+  Future<List<RosterMembership>> getByRosterId(
+    String organizationId,
+    String rosterId,
+  ) async {
+    requireOrganizationId(organizationId);
     return _memberships
         .where(
-          (membership) =>
-              membership.rosterId == rosterId && membership.isCurrent,
+          (m) => m.organizationId == organizationId && m.rosterId == rosterId,
         )
         .toList();
   }
 
-  Future<RosterMembership?> getById(String id) async {
+  Future<List<RosterMembership>> getByPlayerId(
+    String organizationId,
+    String playerId,
+  ) async {
+    requireOrganizationId(organizationId);
+    return _memberships
+        .where(
+          (m) => m.organizationId == organizationId && m.playerId == playerId,
+        )
+        .toList();
+  }
+
+  Future<List<RosterMembership>> getActiveByRosterId(
+    String organizationId,
+    String rosterId,
+  ) async {
+    requireOrganizationId(organizationId);
+    return _memberships
+        .where(
+          (membership) =>
+              membership.organizationId == organizationId &&
+              membership.rosterId == rosterId &&
+              membership.isCurrent,
+        )
+        .toList();
+  }
+
+  Future<RosterMembership?> getById(String organizationId, String id) async {
+    requireOrganizationId(organizationId);
     for (final membership in _memberships) {
-      if (membership.id == id) return membership;
+      if (membership.id == id && membership.organizationId == organizationId)
+        return membership;
+    }
+    if (_memberships.any((membership) => membership.id == id)) {
+      throw const CrossTenantAccessDenied();
     }
     return null;
   }
 
-  Future<RosterMembership> create(RosterMembership membership) async {
+  Future<RosterMembership> create(
+    String organizationId,
+    RosterMembership membership,
+  ) async {
+    _ensureTenant(organizationId, membership);
     membership.validate();
     _memberships.add(membership);
     return membership;
   }
 
-  Future<RosterMembership> update(RosterMembership membership) async {
+  Future<RosterMembership> update(
+    String organizationId,
+    RosterMembership membership,
+  ) async {
+    _ensureTenant(organizationId, membership);
     membership.validate();
-    final index = _memberships.indexWhere((m) => m.id == membership.id);
+    final index = _memberships.indexWhere(
+      (m) => m.id == membership.id && m.organizationId == organizationId,
+    );
     if (index == -1) {
       throw StateError('Membresía no encontrada.');
     }
@@ -51,12 +95,21 @@ class RosterMembershipMemoryDataSource {
     return membership;
   }
 
-  Future<void> delete(String id) async {
-    final index = _memberships.indexWhere((membership) => membership.id == id);
+  Future<void> delete(String organizationId, String id) async {
+    requireOrganizationId(organizationId);
+    final index = _memberships.indexWhere(
+      (membership) =>
+          membership.id == id && membership.organizationId == organizationId,
+    );
     if (index == -1) {
       throw StateError('Membresía no encontrada.');
     }
     final membership = _memberships[index];
     _memberships[index] = membership.release();
+  }
+
+  void _ensureTenant(String organizationId, RosterMembership entity) {
+    requireOrganizationId(organizationId);
+    if (entity.organizationId != organizationId) throw const TenantMismatch();
   }
 }

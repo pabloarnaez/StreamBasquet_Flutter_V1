@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../authorization/application/providers/authorization_providers.dart';
+
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/appbar/sb_app_bar.dart';
 import '../../../../shared/widgets/loading/sb_loading.dart';
@@ -39,9 +41,13 @@ class _TeamFormPageState extends ConsumerState<TeamFormPage> {
 
   Future<void> _loadTeam() async {
     final repo = ref.read(teamRepositoryProvider);
-    final team = await repo.getById(widget.teamId!);
+    final team = await repo.getById(_tenant(), widget.teamId!);
     if (mounted) setState(() => _loadedTeam = team);
   }
+
+  String _tenant() =>
+      ref.read(activeOrganizationIdProvider) ??
+      (throw StateError('Tenant activo requerido.'));
 
   Future<void> _save() async {
     final teamData = _formKey.currentState?.save(
@@ -116,7 +122,11 @@ class _TeamFormPageState extends ConsumerState<TeamFormPage> {
                                 ),
                               ),
                             ),
-                          TeamForm(key: _formKey, initialTeam: _loadedTeam),
+                          TeamForm(
+                            key: _formKey,
+                            initialTeam: _loadedTeam,
+                            organizationId: _tenant(),
+                          ),
                         ],
                       ),
                     ),

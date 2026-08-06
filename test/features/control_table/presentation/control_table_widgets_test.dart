@@ -110,13 +110,15 @@ void main() {
 
 ControlTableSession _session() {
   final now = DateTime.utc(2026, 7, 29);
-  const home = ControlTableTeam(
+  final home = ControlTableTeam(
+    organizationId: 'org-test',
     teamId: 'home',
     rosterId: 'roster-home',
     convocationId: 'call-home',
     teamNameSnapshot: 'Local',
     players: [
       ControlTablePlayer(
+        organizationId: 'org-test',
         playerId: 'player-1',
         displayNameSnapshot: 'Ana Uno',
         jerseyNumberSnapshot: 7,
@@ -126,7 +128,8 @@ ControlTableSession _session() {
     teamFouls: 2,
     timeoutsRemaining: 2,
   );
-  const away = ControlTableTeam(
+  final away = ControlTableTeam(
+    organizationId: 'org-test',
     teamId: 'away',
     rosterId: 'roster-away',
     convocationId: 'call-away',
@@ -135,6 +138,7 @@ ControlTableSession _session() {
   );
   return ControlTableSession(
     id: 'control-match',
+    organizationId: 'org-test',
     matchId: 'match',
     status: ControlTableStatus.ready,
     homeTeam: home,

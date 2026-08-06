@@ -12,6 +12,7 @@ final List<Match> mockMatches = [
     status: MatchStatus.scheduled,
     round: 1,
     matchNumber: 1,
+    organizationId: 'org-a',
   ),
   Match(
     id: 'match-2',
@@ -23,6 +24,7 @@ final List<Match> mockMatches = [
     status: MatchStatus.scheduled,
     round: 1,
     matchNumber: 2,
+    organizationId: 'org-a',
   ),
   Match(
     id: 'match-3',
@@ -34,6 +36,7 @@ final List<Match> mockMatches = [
     status: MatchStatus.completed,
     round: 1,
     matchNumber: 3,
+    organizationId: 'org-a',
   ),
   Match(
     id: 'match-4',
@@ -45,6 +48,7 @@ final List<Match> mockMatches = [
     status: MatchStatus.completed,
     round: 1,
     matchNumber: 1,
+    organizationId: 'org-a',
   ),
   Match(
     id: 'match-5',
@@ -56,6 +60,7 @@ final List<Match> mockMatches = [
     status: MatchStatus.scheduled,
     round: 2,
     matchNumber: 4,
+    organizationId: 'org-b',
   ),
   Match(
     id: 'match-6',
@@ -67,6 +72,7 @@ final List<Match> mockMatches = [
     status: MatchStatus.postponed,
     round: 2,
     matchNumber: 5,
+    organizationId: 'org-b',
   ),
   Match(
     id: 'match-7',
@@ -80,6 +86,7 @@ final List<Match> mockMatches = [
     matchNumber: 6,
     cancelledAt: DateTime(2026, 8, 1),
     cancellationReason: 'Problemas de logística',
+    organizationId: 'org-b',
   ),
   Match(
     id: 'match-8',
@@ -89,5 +96,6 @@ final List<Match> mockMatches = [
     scheduledAt: DateTime(2026, 10, 1, 20, 0),
     venue: 'Estadio SMB',
     status: MatchStatus.draft,
+    organizationId: 'org-b',
   ),
 ];

@@ -1,7 +1,7 @@
-import '../../domain/entities/team.dart';
+﻿import '../../domain/entities/team.dart';
 
 final List<Team> mockTeams = [
-  const Team(
+  Team(
     id: '1',
     name: 'SBC Primera',
     clubId: '1',
@@ -9,8 +9,9 @@ final List<Team> mockTeams = [
     shortName: 'SBC 1ra',
     logoUrl: null,
     branch: 'Masculino',
+    organizationId: 'org-a',
   ),
-  const Team(
+  Team(
     id: '2',
     name: 'SBC U21',
     clubId: '1',
@@ -18,8 +19,9 @@ final List<Team> mockTeams = [
     shortName: 'SBC U21',
     logoUrl: null,
     branch: 'Masculino',
+    organizationId: 'org-a',
   ),
-  const Team(
+  Team(
     id: '3',
     name: 'CABA Primera',
     clubId: '2',
@@ -27,8 +29,9 @@ final List<Team> mockTeams = [
     shortName: 'CABA 1ra',
     logoUrl: null,
     branch: 'Masculino',
+    organizationId: 'org-a',
   ),
-  const Team(
+  Team(
     id: '4',
     name: 'ADC Primera',
     clubId: '3',
@@ -36,8 +39,9 @@ final List<Team> mockTeams = [
     shortName: 'ADC 1ra',
     logoUrl: null,
     branch: 'Femenino',
+    organizationId: 'org-b',
   ),
-  const Team(
+  Team(
     id: '5',
     name: 'CSDR Primera',
     clubId: '4',
@@ -45,8 +49,9 @@ final List<Team> mockTeams = [
     shortName: 'CSDR 1ra',
     logoUrl: null,
     branch: 'Masculino',
+    organizationId: 'org-b',
   ),
-  const Team(
+  Team(
     id: '6',
     name: 'SMB Primera',
     clubId: '5',
@@ -54,5 +59,6 @@ final List<Team> mockTeams = [
     shortName: 'SMB 1ra',
     logoUrl: null,
     branch: 'Masculino',
+    organizationId: 'org-b',
   ),
 ];

@@ -1,10 +1,12 @@
-import 'package:equatable/equatable.dart';
+﻿import 'package:equatable/equatable.dart';
+import '../../../../core/errors/tenant_exception.dart';
 
 import '../enums/match_status.dart';
 
 class Match extends Equatable {
   Match({
     required this.id,
+    required String organizationId,
     required this.seasonId,
     required this.homeTeamId,
     required this.awayTeamId,
@@ -18,7 +20,8 @@ class Match extends Equatable {
     DateTime? updatedAt,
     this.cancelledAt,
     this.cancellationReason,
-  }) : createdAt = createdAt ?? DateTime.now(),
+  }) : organizationId = requireOrganizationId(organizationId),
+       createdAt = createdAt ?? DateTime.now(),
        updatedAt = updatedAt ?? DateTime.now();
 
   final String id;
@@ -31,6 +34,7 @@ class Match extends Equatable {
   final int? round;
   final int? matchNumber;
   final String? notes;
+  final String organizationId;
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? cancelledAt;
@@ -73,6 +77,7 @@ class Match extends Equatable {
               ? int.tryParse(json['matchNumber'].toString())
               : null,
       notes: json['notes']?.toString(),
+      organizationId: organizationIdFromJson(json),
       createdAt:
           DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
           DateTime.now(),
@@ -99,6 +104,7 @@ class Match extends Equatable {
       'round': round,
       'matchNumber': matchNumber,
       'notes': notes,
+      'organizationId': organizationId,
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt.toIso8601String(),
       'cancelledAt': cancelledAt?.toIso8601String(),
@@ -133,6 +139,7 @@ class Match extends Equatable {
       round: round ?? this.round,
       matchNumber: matchNumber ?? this.matchNumber,
       notes: notes ?? this.notes,
+      organizationId: organizationId,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       cancelledAt: cancelledAt ?? this.cancelledAt,
@@ -152,6 +159,7 @@ class Match extends Equatable {
     round,
     matchNumber,
     notes,
+    organizationId,
     createdAt,
     updatedAt,
     cancelledAt,

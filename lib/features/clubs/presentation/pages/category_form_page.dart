@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../authorization/application/providers/authorization_providers.dart';
+
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/appbar/sb_app_bar.dart';
 import '../../../../shared/widgets/loading/sb_loading.dart';
@@ -33,9 +35,13 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
 
   Future<void> _loadCategory() async {
     final repo = ref.read(categoryRepositoryProvider);
-    final category = await repo.getById(widget.categoryId!);
+    final category = await repo.getById(_tenant(), widget.categoryId!);
     if (mounted) setState(() => _loadedCategory = category);
   }
+
+  String _tenant() =>
+      ref.read(activeOrganizationIdProvider) ??
+      (throw StateError('Tenant activo requerido.'));
 
   Future<void> _save() async {
     final categoryData = _formKey.currentState?.save(widget.clubId);
@@ -87,6 +93,7 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
                       child: CategoryForm(
                         key: _formKey,
                         initialCategory: _loadedCategory,
+                        organizationId: _tenant(),
                       ),
                     ),
                   ),

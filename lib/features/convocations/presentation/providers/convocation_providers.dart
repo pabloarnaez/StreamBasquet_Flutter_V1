@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../authorization/application/providers/authorization_providers.dart';
+import '../../../organizations/domain/enums/organization_module.dart';
+
 import '../../../matches/presentation/providers/match_providers.dart';
 import '../../../players/domain/entities/player.dart';
 import '../../../players/presentation/providers/player_providers.dart';
@@ -24,7 +27,10 @@ final convocationRepositoryProvider = Provider<ConvocationRepository>((ref) {
 class ConvocationController extends AsyncNotifier<List<Convocation>> {
   @override
   Future<List<Convocation>> build() {
-    return ref.watch(convocationRepositoryProvider).getAll();
+    requireActiveModule(ref, OrganizationModule.convocations);
+    return ref
+        .watch(convocationRepositoryProvider)
+        .getAllByOrganization(_tenant());
   }
 
   Future<Convocation> create({
@@ -40,7 +46,7 @@ class ConvocationController extends AsyncNotifier<List<Convocation>> {
     if (match == null) throw StateError('Partido no encontrado.');
     final repository = ref.read(convocationRepositoryProvider);
     final existing =
-        (await repository.getAll())
+        (await repository.getAllByOrganization(_tenant()))
             .where(
               (item) =>
                   item.matchId == matchId &&
@@ -54,6 +60,7 @@ class ConvocationController extends AsyncNotifier<List<Convocation>> {
     }
     final candidate = Convocation(
       id: 'conv-${DateTime.now().microsecondsSinceEpoch}',
+      organizationId: _tenant(),
       matchId: matchId,
       rosterId: roster.id,
       teamId: roster.teamId,
@@ -61,17 +68,17 @@ class ConvocationController extends AsyncNotifier<List<Convocation>> {
     ConvocationRules.validateCreate(
       candidate: candidate,
       matchStatus: match.status,
-      existing: await repository.getAll(),
+      existing: await repository.getAllByOrganization(_tenant()),
       matchTeamIds: [match.homeTeamId, match.awayTeamId],
     );
-    final created = await repository.create(candidate);
+    final created = await repository.create(_tenant(), candidate);
     ref.invalidateSelf();
     return created;
   }
 
   Future<void> selectPlayers(String id, Iterable<String> membershipIds) async {
     final repository = ref.read(convocationRepositoryProvider);
-    final convocation = await repository.getById(id);
+    final convocation = await repository.getById(_tenant(), id);
     if (convocation == null) throw StateError('Convocatoria no encontrada.');
     final memberships = await ref.read(rosterMembershipListProvider.future);
     final players = ConvocationRules.selectPlayers(
@@ -80,6 +87,7 @@ class ConvocationController extends AsyncNotifier<List<Convocation>> {
       membershipIds: membershipIds,
     );
     await repository.update(
+      _tenant(),
       convocation.copyWith(players: players, updatedAt: DateTime.now()),
     );
     ref.invalidateSelf();
@@ -104,11 +112,15 @@ class ConvocationController extends AsyncNotifier<List<Convocation>> {
     Convocation Function(Convocation) mutation,
   ) async {
     final repository = ref.read(convocationRepositoryProvider);
-    final current = await repository.getById(id);
+    final current = await repository.getById(_tenant(), id);
     if (current == null) throw StateError('Convocatoria no encontrada.');
-    await repository.update(mutation(current));
+    await repository.update(_tenant(), mutation(current));
     ref.invalidateSelf();
   }
+
+  String _tenant() =>
+      ref.watch(activeOrganizationIdProvider) ??
+      (throw StateError('Tenant activo requerido.'));
 }
 
 final convocationListProvider =

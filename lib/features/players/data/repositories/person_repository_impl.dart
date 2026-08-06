@@ -8,17 +8,34 @@ class PersonRepositoryImpl implements PersonRepository {
   final PersonMemoryDataSource dataSource;
 
   @override
-  Future<List<Person>> getAll() => dataSource.getAll();
+  Future<List<Person>> getAllByOrganization(String organizationId) =>
+      dataSource.getByOrganization(_required(organizationId));
 
   @override
-  Future<Person?> getById(String id) => dataSource.getById(id);
+  Future<Person?> getById(String organizationId, String id) async {
+    return dataSource.getById(_required(organizationId), _required(id));
+  }
 
   @override
-  Future<Person> create(Person person) => dataSource.create(person);
+  Future<Person> create(String organizationId, Person person) =>
+      dataSource.create(organizationId, person);
 
   @override
-  Future<Person> update(Person person) => dataSource.update(person);
+  Future<Person> update(String organizationId, Person person) async {
+    if (await getById(organizationId, person.id) == null)
+      throw StateError('Persona no encontrada en el tenant.');
+    return dataSource.update(organizationId, person);
+  }
 
   @override
-  Future<void> delete(String id) => dataSource.delete(id);
+  Future<void> delete(String organizationId, String id) async {
+    if (await getById(organizationId, id) == null)
+      throw StateError('Persona no encontrada en el tenant.');
+    await dataSource.delete(organizationId, id);
+  }
+}
+
+String _required(String value) {
+  if (value.trim().isEmpty) throw ArgumentError.value(value);
+  return value;
 }

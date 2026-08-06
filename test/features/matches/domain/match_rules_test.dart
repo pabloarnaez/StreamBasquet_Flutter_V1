@@ -9,49 +9,52 @@ import 'package:stream_basquet/features/matches/domain/rules/match_rules.dart';
 void main() {
   final baseTime = DateTime(2026, 7, 1, 20, 0);
 
-  group('MatchRules - Creación', () {
-    test('no permite que un equipo juegue contra sí mismo', () {
+  group('MatchRules - CreaciÃ³n', () {
+    test('no permite que un equipo juegue contra sÃ­ mismo', () {
       final match = _match(homeTeamId: 'team-1', awayTeamId: 'team-1');
       expect(() => MatchRules.validateCreate(match), throwsStateError);
     });
 
-    test('no permite datos obligatorios vacíos', () {
+    test('no permite datos obligatorios vacÃ­os', () {
       final match = _match(homeTeamId: '', awayTeamId: '', seasonId: '');
       expect(() => MatchRules.validateCreate(match), throwsStateError);
     });
 
-    test('permite crear un partido válido', () {
+    test('permite crear un partido vÃ¡lido', () {
       final match = _match();
       expect(() => MatchRules.validateCreate(match), returnsNormally);
     });
   });
 
   group('MatchRules - Transiciones de estado', () {
-    test('permite flujo normal draft → scheduled → inProgress → completed', () {
-      expect(
-        MatchRules.isTransitionAllowed(
-          MatchStatus.draft,
-          MatchStatus.scheduled,
-        ),
-        isTrue,
-      );
-      expect(
-        MatchRules.isTransitionAllowed(
-          MatchStatus.scheduled,
-          MatchStatus.inProgress,
-        ),
-        isTrue,
-      );
-      expect(
-        MatchRules.isTransitionAllowed(
-          MatchStatus.inProgress,
-          MatchStatus.completed,
-        ),
-        isTrue,
-      );
-    });
+    test(
+      'permite flujo normal draft â†’ scheduled â†’ inProgress â†’ completed',
+      () {
+        expect(
+          MatchRules.isTransitionAllowed(
+            MatchStatus.draft,
+            MatchStatus.scheduled,
+          ),
+          isTrue,
+        );
+        expect(
+          MatchRules.isTransitionAllowed(
+            MatchStatus.scheduled,
+            MatchStatus.inProgress,
+          ),
+          isTrue,
+        );
+        expect(
+          MatchRules.isTransitionAllowed(
+            MatchStatus.inProgress,
+            MatchStatus.completed,
+          ),
+          isTrue,
+        );
+      },
+    );
 
-    test('no permite transición inválida: completed → draft', () {
+    test('no permite transiciÃ³n invÃ¡lida: completed â†’ draft', () {
       expect(
         MatchRules.isTransitionAllowed(
           MatchStatus.completed,
@@ -61,7 +64,7 @@ void main() {
       );
     });
 
-    test('no permite transición inválida: cancelled → inProgress', () {
+    test('no permite transiciÃ³n invÃ¡lida: cancelled â†’ inProgress', () {
       expect(
         MatchRules.isTransitionAllowed(
           MatchStatus.cancelled,
@@ -71,7 +74,7 @@ void main() {
       );
     });
 
-    test('permite scheduled → postponed → scheduled', () {
+    test('permite scheduled â†’ postponed â†’ scheduled', () {
       expect(
         MatchRules.isTransitionAllowed(
           MatchStatus.scheduled,
@@ -88,7 +91,7 @@ void main() {
       );
     });
 
-    test('permite draft → cancelled y scheduled → cancelled', () {
+    test('permite draft â†’ cancelled y scheduled â†’ cancelled', () {
       expect(
         MatchRules.isTransitionAllowed(
           MatchStatus.draft,
@@ -105,7 +108,7 @@ void main() {
       );
     });
 
-    test('lanza error en transición inválida con mensaje claro', () {
+    test('lanza error en transiciÃ³n invÃ¡lida con mensaje claro', () {
       final match = _match(status: MatchStatus.completed);
       expect(
         () => MatchRules.validateStatusTransition(
@@ -117,17 +120,17 @@ void main() {
     });
   });
 
-  group('MatchRules - Cancelación', () {
+  group('MatchRules - CancelaciÃ³n', () {
     test('cancelar guarda motivo y fecha', () {
       final match = _match(status: MatchStatus.scheduled);
       final cancelled = MatchRules.cancelMatch(
         match: match,
-        reason: 'Problemas de logística',
+        reason: 'Problemas de logÃ­stica',
       );
 
       expect(cancelled.status, MatchStatus.cancelled);
       expect(cancelled.cancelledAt, isNotNull);
-      expect(cancelled.cancellationReason, 'Problemas de logística');
+      expect(cancelled.cancellationReason, 'Problemas de logÃ­stica');
     });
 
     test('no permite cancelar un partido completado', () {
@@ -222,7 +225,7 @@ void main() {
     });
   });
 
-  group('MatchRules - Reprogramación', () {
+  group('MatchRules - ReprogramaciÃ³n', () {
     test('reprogramar actualiza scheduledAt', () {
       final match = _match(status: MatchStatus.scheduled);
       final newDate = DateTime(2026, 8, 10, 18, 0);
@@ -258,32 +261,33 @@ void main() {
     });
   });
 
-  group('MatchRepository - CRUD básico', () {
+  group('MatchRepository - CRUD bÃ¡sico', () {
     test('crea y recupera un partido', () async {
       final repo = _repo();
       final match = _match(id: 'test-1');
-      await repo.create(match);
+      await repo.create('org-test', match);
 
-      final result = await repo.getById('test-1');
+      final result = await repo.getById('org-test', 'test-1');
       expect(result, isNotNull);
       expect(result!.id, 'test-1');
     });
 
     test('getAll retorna todos los partidos', () async {
       final repo = _repo();
-      final all = await repo.getAll();
+      await repo.create('org-test', _match(id: 'listed'));
+      final all = await repo.getAllByOrganization('org-test');
       expect(all.length, greaterThanOrEqualTo(1));
     });
 
     test('getBySeason filtra correctamente', () async {
       final repo = _repo();
-      final bySeason = await repo.getBySeason('season-1');
+      final bySeason = await repo.getBySeason('org-test', 'season-1');
       expect(bySeason.every((m) => m.seasonId == 'season-1'), isTrue);
     });
 
     test('getByTeam filtra por equipo', () async {
       final repo = _repo();
-      final byTeam = await repo.getByTeam('team-1');
+      final byTeam = await repo.getByTeam('org-test', 'team-1');
       expect(
         byTeam.every(
           (m) => m.homeTeamId == 'team-1' || m.awayTeamId == 'team-1',
@@ -305,6 +309,7 @@ Match _match({
 }) {
   return Match(
     id: id,
+    organizationId: 'org-test',
     seasonId: seasonId,
     homeTeamId: homeTeamId,
     awayTeamId: awayTeamId,

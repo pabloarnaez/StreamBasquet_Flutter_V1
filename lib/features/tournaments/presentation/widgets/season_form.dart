@@ -9,8 +9,14 @@ import '../../domain/enums/season_status.dart';
 class SeasonForm extends StatefulWidget {
   final Season? season;
   final void Function(Season season) onSaved;
+  final String organizationId;
 
-  const SeasonForm({super.key, this.season, required this.onSaved});
+  const SeasonForm({
+    super.key,
+    this.season,
+    required this.onSaved,
+    required this.organizationId,
+  });
 
   @override
   State<SeasonForm> createState() => _SeasonFormState();
@@ -79,6 +85,7 @@ class _SeasonFormState extends State<SeasonForm> {
     }
     final season = Season(
       id: widget.season?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
+      organizationId: widget.organizationId,
       name: _nameController.text.trim(),
       startDate: startDate,
       endDate: endDate,

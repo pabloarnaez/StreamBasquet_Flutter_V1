@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_basquet/core/router/app_router.dart';
+import 'package:stream_basquet/features/authorization/application/providers/authorization_providers.dart';
+import 'package:stream_basquet/features/organizations/domain/entities/organization_settings.dart';
+import 'package:stream_basquet/features/organizations/domain/enums/organization_module.dart';
 import 'package:stream_basquet/features/remote_sync/presentation/pages/remote_sync_diagnostics_page.dart';
 import 'package:stream_basquet/features/remote_sync/presentation/widgets/remote_sync_status_panel.dart';
 
@@ -10,8 +13,9 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      const ProviderScope(
-        child: MaterialApp(
+      ProviderScope(
+        overrides: _tenantOverrides,
+        child: const MaterialApp(
           home: Scaffold(body: RemoteSyncStatusPanel(matchId: 'match')),
         ),
       ),
@@ -31,7 +35,10 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       appRouter.go('/internal/remote-sync/match');
       await tester.pumpWidget(
-        ProviderScope(child: MaterialApp.router(routerConfig: appRouter)),
+        ProviderScope(
+          overrides: _tenantOverrides,
+          child: MaterialApp.router(routerConfig: appRouter),
+        ),
       );
       await tester.pumpAndSettle();
       expect(find.byType(RemoteSyncDiagnosticsPage), findsOneWidget);
@@ -56,3 +63,13 @@ void main() {
     expect(find.text('ID de partido inválido'), findsOneWidget);
   });
 }
+
+final _tenantOverrides = <Override>[
+  activeOrganizationIdProvider.overrideWithValue('org-test'),
+  activeOrganizationSettingsProvider.overrideWithValue(
+    OrganizationSettings(
+      organizationId: 'org-test',
+      modules: const {OrganizationModule.liveStreaming},
+    ),
+  ),
+];

@@ -21,6 +21,11 @@ class RemoteSyncDiagnosticsPage extends ConsumerWidget {
     final conflicts = ref.watch(remoteSyncConflictsProvider(matchId));
     final cursor = ref.watch(remoteSyncCursorProvider(matchId));
     final controller = ref.read(remoteSyncControllerProvider(matchId).notifier);
+    final organizationId =
+        ref
+            .watch(remoteSyncControllerProvider(matchId))
+            .valueOrNull
+            ?.organizationId;
     final remote = ref.read(remoteLiveMatchDataSourceProvider);
     final connectivity = ref.read(connectivityServiceProvider);
 
@@ -67,18 +72,22 @@ class RemoteSyncDiagnosticsPage extends ConsumerWidget {
                     ),
                     SbSecondaryButton(
                       label: 'Simular gap',
-                      onPressed: () async {
-                        final now = ref.read(syncClockProvider).now();
-                        remote.setRemoteCursor(
-                          RemoteSyncCursor(
-                            matchId: matchId,
-                            lastAcceptedSourceSequence: 999,
-                            version: 999,
-                            updatedAt: now,
-                          ),
-                        );
-                        await controller.reconcile();
-                      },
+                      onPressed:
+                          organizationId == null
+                              ? null
+                              : () async {
+                                final now = ref.read(syncClockProvider).now();
+                                remote.setRemoteCursor(
+                                  organizationId,
+                                  RemoteSyncCursor(
+                                    matchId: matchId,
+                                    lastAcceptedSourceSequence: 999,
+                                    version: 999,
+                                    updatedAt: now,
+                                  ),
+                                );
+                                await controller.reconcile();
+                              },
                     ),
                     SbTextButton(
                       label: 'Limpiar simulación',

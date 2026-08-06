@@ -1,12 +1,14 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_basquet/features/control_table/application/providers/control_table_providers.dart';
+import 'package:stream_basquet/features/authorization/application/providers/authorization_providers.dart';
 import 'package:stream_basquet/features/control_table/data/datasources/control_table_memory_data_source.dart';
 import 'package:stream_basquet/features/control_table/data/repositories/control_table_repository_impl.dart';
 import 'package:stream_basquet/features/control_table/domain/entities/control_table_models.dart';
 import 'package:stream_basquet/features/control_table/domain/exceptions/control_table_exception.dart';
 import 'package:stream_basquet/features/control_table/domain/services/clock_source.dart';
 import 'package:stream_basquet/features/matches/presentation/providers/match_providers.dart';
+import 'package:stream_basquet/features/organizations/domain/entities/organization_settings.dart';
 
 class _FakeClock implements ClockSource {
   _FakeClock(this.value);
@@ -24,19 +26,23 @@ void main() {
 
   setUp(() async {
     repository = ControlTableRepositoryImpl(ControlTableMemoryDataSource());
-    await repository.createOrGet(_session());
+    await repository.createOrGet('org-test', _session());
     clock = _FakeClock(DateTime.utc(2026, 7, 29, 18));
     container = ProviderContainer(
       overrides: [
         controlTableRepositoryProvider.overrideWithValue(repository),
         clockSourceProvider.overrideWithValue(clock),
+        activeOrganizationIdProvider.overrideWithValue('org-test'),
+        activeOrganizationSettingsProvider.overrideWithValue(
+          OrganizationSettings(organizationId: 'org-test'),
+        ),
       ],
     );
   });
 
   tearDown(() => container.dispose());
 
-  test('initialize recupera sesión existente y queda ready', () async {
+  test('initialize recupera sesiÃ³n existente y queda ready', () async {
     final provider = controlTableControllerProvider('match');
     container.listen(provider, (_, _) {});
     final value = await container.read(provider.future);
@@ -70,7 +76,7 @@ void main() {
     },
   );
 
-  test('doble acción concurrente no duplica eventos', () async {
+  test('doble acciÃ³n concurrente no duplica eventos', () async {
     final provider = controlTableControllerProvider('match');
     container.listen(provider, (_, _) {});
     await container.read(provider.future);
@@ -89,14 +95,17 @@ void main() {
     );
   });
 
-  test('ID vacío produce error controlado sin crear sesión', () async {
+  test('ID vacÃ­o produce error controlado sin crear sesiÃ³n', () async {
     final provider = controlTableControllerProvider('');
     container.listen(provider, (_, _) {});
     await expectLater(
       container.read(provider.future),
       throwsA(isA<ControlTableException>()),
     );
-    expect(await repository.getByMatchId(''), isNull);
+    await expectLater(
+      repository.getByMatchId('org-test', ''),
+      throwsArgumentError,
+    );
   });
 
   test('ID de partido inexistente no crea datos al abrir la URL', () async {
@@ -104,6 +113,10 @@ void main() {
       overrides: [
         controlTableRepositoryProvider.overrideWithValue(repository),
         clockSourceProvider.overrideWithValue(clock),
+        activeOrganizationIdProvider.overrideWithValue('org-test'),
+        activeOrganizationSettingsProvider.overrideWithValue(
+          OrganizationSettings(organizationId: 'org-test'),
+        ),
         matchByIdProvider.overrideWith((ref, matchId) async => null),
       ],
     );
@@ -115,20 +128,22 @@ void main() {
       missingContainer.read(provider.future),
       throwsA(isA<ControlTableException>()),
     );
-    expect(await repository.getByMatchId('missing-match'), isNull);
+    expect(await repository.getByMatchId('org-test', 'missing-match'), isNull);
   });
 }
 
 ControlTableSession _session() {
   final now = DateTime.utc(2026, 7, 29);
-  const home = ControlTableTeam(
+  final home = ControlTableTeam(
+    organizationId: 'org-test',
     teamId: 'home',
     rosterId: 'roster-home',
     convocationId: 'call-home',
     teamNameSnapshot: 'Local',
     players: [],
   );
-  const away = ControlTableTeam(
+  final away = ControlTableTeam(
+    organizationId: 'org-test',
     teamId: 'away',
     rosterId: 'roster-away',
     convocationId: 'call-away',
@@ -137,6 +152,7 @@ ControlTableSession _session() {
   );
   return ControlTableSession(
     id: 'control-match',
+    organizationId: 'org-test',
     matchId: 'match',
     status: ControlTableStatus.ready,
     homeTeam: home,
@@ -147,6 +163,7 @@ ControlTableSession _session() {
     possession: PossessionSide.none,
     events: [
       MatchEvent(
+        organizationId: 'org-test',
         id: 'control-match-event-1',
         matchId: 'match',
         sequence: 1,

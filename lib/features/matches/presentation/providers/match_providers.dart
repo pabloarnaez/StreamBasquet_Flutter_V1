@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../authorization/application/providers/authorization_providers.dart';
+import '../../../organizations/domain/enums/organization_module.dart';
+
 import '../../data/datasources/match_memory_data_source.dart';
 import '../../data/repositories/match_repository_impl.dart';
 import '../../domain/entities/match.dart';
@@ -14,13 +17,14 @@ final matchRepositoryProvider = Provider<MatchRepository>((ref) {
 class MatchListNotifier extends AsyncNotifier<List<Match>> {
   @override
   Future<List<Match>> build() {
-    return ref.watch(matchRepositoryProvider).getAll();
+    requireActiveModule(ref, OrganizationModule.matches);
+    return ref.watch(matchRepositoryProvider).getAllByOrganization(_tenant());
   }
 
   Future<Match> createMatch(Match match) async {
     MatchRules.validateCreate(match);
     final repo = ref.read(matchRepositoryProvider);
-    final existing = await repo.getAll();
+    final existing = await repo.getAllByOrganization(_tenant());
     MatchRules.validateScheduleConflict(
       candidate: match,
       existingMatches: existing,
@@ -29,14 +33,14 @@ class MatchListNotifier extends AsyncNotifier<List<Match>> {
       candidate: match,
       existingMatches: existing,
     );
-    final created = await repo.create(match);
+    final created = await repo.create(_tenant(), match);
     ref.invalidateSelf();
     return created;
   }
 
   Future<void> updateMatch(Match match) async {
     final repo = ref.read(matchRepositoryProvider);
-    final existingAll = await repo.getAll();
+    final existingAll = await repo.getAllByOrganization(_tenant());
     MatchRules.validateScheduleConflict(
       candidate: match,
       existingMatches: existingAll,
@@ -45,29 +49,29 @@ class MatchListNotifier extends AsyncNotifier<List<Match>> {
       candidate: match,
       existingMatches: existingAll,
     );
-    await repo.update(match);
+    await repo.update(_tenant(), match);
     ref.invalidateSelf();
   }
 
   Future<void> transitionStatus(String id, MatchStatus newStatus) async {
     final repo = ref.read(matchRepositoryProvider);
-    final match = await repo.getById(id);
+    final match = await repo.getById(_tenant(), id);
     if (match == null) throw StateError('Partido no encontrado.');
     MatchRules.validateStatusTransition(match: match, newStatus: newStatus);
     final updated = match.copyWith(
       status: newStatus,
       updatedAt: DateTime.now(),
     );
-    await repo.update(updated);
+    await repo.update(_tenant(), updated);
     ref.invalidateSelf();
   }
 
   Future<void> cancelMatch(String id, String reason) async {
     final repo = ref.read(matchRepositoryProvider);
-    final match = await repo.getById(id);
+    final match = await repo.getById(_tenant(), id);
     if (match == null) throw StateError('Partido no encontrado.');
     final cancelled = MatchRules.cancelMatch(match: match, reason: reason);
-    await repo.update(cancelled);
+    await repo.update(_tenant(), cancelled);
     ref.invalidateSelf();
   }
 
@@ -77,21 +81,25 @@ class MatchListNotifier extends AsyncNotifier<List<Match>> {
     String? newVenue,
   }) async {
     final repo = ref.read(matchRepositoryProvider);
-    final match = await repo.getById(id);
+    final match = await repo.getById(_tenant(), id);
     if (match == null) throw StateError('Partido no encontrado.');
     final rescheduled = MatchRules.rescheduleMatch(
       match: match,
       newDateTime: newDateTime,
       newVenue: newVenue,
     );
-    await repo.update(rescheduled);
+    await repo.update(_tenant(), rescheduled);
     ref.invalidateSelf();
   }
 
   Future<void> deleteMatch(String id) async {
-    await ref.read(matchRepositoryProvider).delete(id);
+    await ref.read(matchRepositoryProvider).delete(_tenant(), id);
     ref.invalidateSelf();
   }
+
+  String _tenant() =>
+      ref.watch(activeOrganizationIdProvider) ??
+      (throw StateError('Tenant activo requerido.'));
 }
 
 final matchListProvider = AsyncNotifierProvider<MatchListNotifier, List<Match>>(

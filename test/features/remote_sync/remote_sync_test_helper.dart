@@ -23,7 +23,10 @@ Future<LiveMatchRepositoryImpl> seededLocalFeed({
   final repository = LiveMatchRepositoryImpl(
     LiveMatchMemoryDataSource(now: () => DateTime.utc(2026, 7, 30, 12)),
   );
-  await repository.rebuildFeed(liveSession(status: status, events: events));
+  await repository.rebuildFeed(
+    'org-test',
+    liveSession(status: status, events: events),
+  );
   return repository;
 }
 
@@ -32,6 +35,7 @@ PublicMatchEvent publicEvent(
   PublicMatchEventType type = PublicMatchEventType.scoreChanged,
 }) => PublicMatchEvent(
   id: 'match-public-$sourceSequence',
+  organizationId: 'org-test',
   matchId: 'match',
   sourceEventId: 'source-$sourceSequence',
   sourceSequence: sourceSequence,
@@ -57,6 +61,7 @@ PendingSyncOperation pendingOperation(
   final envelope = eventEnvelope(sourceSequence);
   return PendingSyncOperation(
     id: envelope.envelopeId,
+    organizationId: 'org-test',
     matchId: 'match',
     type: SyncPayloadType.event,
     sourceEventId: 'source-$sourceSequence',

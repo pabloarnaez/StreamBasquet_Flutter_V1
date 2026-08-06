@@ -8,6 +8,7 @@ import '../../../../shared/widgets/form/sb_form_section.dart';
 import '../../../../shared/widgets/inputs/sb_input.dart';
 import '../../../../shared/widgets/scaffold/sb_scaffold.dart';
 import '../../../clubs/presentation/providers/club_providers.dart';
+import '../../../authorization/application/providers/authorization_providers.dart';
 import '../../../tournaments/presentation/providers/tournament_providers.dart';
 import '../../domain/entities/match.dart';
 import '../../domain/enums/match_status.dart';
@@ -138,6 +139,9 @@ class _MatchFormPageState extends ConsumerState<MatchFormPage> {
       id:
           _existingMatch?.id ??
           DateTime.now().millisecondsSinceEpoch.toString(),
+      organizationId:
+          ref.read(activeOrganizationIdProvider) ??
+          (throw StateError('Tenant activo requerido.')),
       seasonId: _seasonId!,
       homeTeamId: _homeTeamId!,
       awayTeamId: _awayTeamId!,

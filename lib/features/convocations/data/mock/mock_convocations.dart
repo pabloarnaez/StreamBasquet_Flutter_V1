@@ -7,6 +7,7 @@ final mockConvocations = [
     matchId: 'match-1',
     rosterId: 'roster-1',
     teamId: '1',
+    organizationId: 'org-a',
     players: const [
       ConvocationPlayer(
         membershipId: 'rm-1',

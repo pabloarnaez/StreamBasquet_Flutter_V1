@@ -5,6 +5,6 @@ class SupabaseConvocationDatasource
     extends SupabaseDatasourceHelper<Convocation> {
   SupabaseConvocationDatasource() : super('convocations');
 
-  Future<List<Convocation>> getByMatch(String matchId) =>
-      query(column: 'match_id', value: matchId);
+  Future<List<Convocation>> getByMatch(String organizationId, String matchId) =>
+      query(organizationId: organizationId, column: 'match_id', value: matchId);
 }

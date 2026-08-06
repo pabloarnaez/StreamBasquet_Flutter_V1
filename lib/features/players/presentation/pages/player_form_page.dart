@@ -7,6 +7,7 @@ import '../../../../shared/widgets/appbar/sb_app_bar.dart';
 import '../../../../shared/widgets/loading/sb_loading.dart';
 import '../../../../shared/widgets/scaffold/sb_scaffold.dart';
 import '../../../clubs/presentation/providers/club_providers.dart';
+import '../../../authorization/application/providers/authorization_providers.dart';
 import '../../domain/entities/player.dart';
 import '../../domain/entities/player_status.dart';
 import '../providers/player_providers.dart';
@@ -34,9 +35,13 @@ class _PlayerFormPageState extends ConsumerState<PlayerFormPage> {
 
   Future<void> _loadPlayer() async {
     final repo = ref.read(playerRepositoryProvider);
-    final player = await repo.getById(widget.playerId!);
+    final player = await repo.getById(_tenant(), widget.playerId!);
     if (mounted) setState(() => _loadedPlayer = player);
   }
+
+  String _tenant() =>
+      ref.read(activeOrganizationIdProvider) ??
+      (throw StateError('Tenant activo requerido.'));
 
   Future<void> _save() async {
     final playerData = _formKey.currentState?.save();
@@ -93,6 +98,7 @@ class _PlayerFormPageState extends ConsumerState<PlayerFormPage> {
                         key: _formKey,
                         initialPlayer: _loadedPlayer,
                         teams: teamOptions,
+                        organizationId: _tenant(),
                       ),
                     ),
                   ),

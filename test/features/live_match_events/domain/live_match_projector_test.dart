@@ -13,6 +13,7 @@ void main() {
         projector.project(
           matchEvent(2, MatchEventType.scoreAdded, teamId: 'home', value: 3),
           1,
+          organizationId: 'org-test',
         )!;
     expect(result.type, PublicMatchEventType.scoreChanged);
     expect(result.sourceEventId, 'source-2');
@@ -25,6 +26,7 @@ void main() {
         projector.project(
           matchEvent(2, MatchEventType.scoreCorrected, value: 4),
           1,
+          organizationId: 'org-test',
         )!;
     expect(result.type, PublicMatchEventType.correction);
     expect(result.status, PublicMatchEventStatus.corrected);
@@ -39,6 +41,7 @@ void main() {
             metadata: {'eventId': 'source-2', 'sequence': 2},
           ),
           2,
+          organizationId: 'org-test',
         )!;
     expect(result.type, PublicMatchEventType.eventReverted);
     expect(result.payload['eventId'], 'source-2');
@@ -47,11 +50,19 @@ void main() {
 
   test('ignora eventos técnicos sin consumir secuencia pública', () {
     expect(
-      projector.project(matchEvent(1, MatchEventType.sessionCreated), 1),
+      projector.project(
+        matchEvent(1, MatchEventType.sessionCreated),
+        1,
+        organizationId: 'org-test',
+      ),
       isNull,
     );
     expect(
-      projector.project(matchEvent(2, MatchEventType.clockReset), 1),
+      projector.project(
+        matchEvent(2, MatchEventType.clockReset),
+        1,
+        organizationId: 'org-test',
+      ),
       isNull,
     );
   });

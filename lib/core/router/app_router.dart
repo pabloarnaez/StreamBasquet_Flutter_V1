@@ -1,7 +1,13 @@
 import 'package:go_router/go_router.dart';
 
-import '../design_system/catalog/design_system_catalog_page.dart';
+import '../../features/authentication/application/controllers/auth_controller.dart';
+import '../../features/authentication/presentation/pages/forgot_password_page.dart';
 import '../../features/authentication/presentation/pages/login_page.dart';
+import '../../features/authentication/presentation/pages/session_expired_page.dart';
+import '../../features/authorization/application/providers/authorization_providers.dart';
+import '../../features/authorization/presentation/pages/forbidden_page.dart';
+import '../../features/authorization/presentation/pages/organization_access_required_page.dart';
+import '../design_system/catalog/design_system_catalog_page.dart';
 import '../../features/clubs/presentation/pages/category_detail_page.dart';
 import '../../features/clubs/presentation/pages/category_form_page.dart';
 import '../../features/clubs/presentation/pages/club_detail_page.dart';
@@ -19,6 +25,11 @@ import '../../features/live_match_events/presentation/pages/live_match_page.dart
 import '../../features/matches/presentation/pages/match_detail_page.dart';
 import '../../features/matches/presentation/pages/match_form_page.dart';
 import '../../features/matches/presentation/pages/match_list_page.dart';
+import '../../features/organizations/presentation/pages/organization_archived_page.dart';
+import '../../features/organizations/presentation/pages/organization_denied_page.dart';
+import '../../features/organizations/presentation/pages/organization_form_page.dart';
+import '../../features/organizations/presentation/pages/organization_settings_page.dart';
+import '../../features/organizations/presentation/pages/organizations_page.dart';
 import '../../features/players/presentation/pages/player_detail_page.dart';
 import '../../features/players/presentation/pages/player_form_page.dart';
 import '../../features/players/presentation/pages/players_page.dart';
@@ -35,9 +46,21 @@ import '../../features/tournaments/presentation/pages/season_form_page.dart';
 import '../../features/tournaments/presentation/pages/season_list_page.dart';
 import '../../shared/widgets/navigation/app_shell.dart';
 import 'app_routes.dart';
+import 'auth_redirect.dart';
+import 'router_container.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: AppRoutes.splash,
+  refreshListenable: routerRefresh,
+  redirect: (context, state) {
+    final authState = routerContainer.read(authControllerProvider);
+    final orgState = routerContainer.read(activeOrganizationControllerProvider);
+    return resolveAuthRedirect(
+      authState: authState,
+      orgState: orgState,
+      path: state.matchedLocation,
+    );
+  },
   routes: [
     GoRoute(
       path: AppRoutes.splash,
@@ -46,6 +69,42 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.login,
       builder: (context, state) => const LoginPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.forgotPassword,
+      builder: (context, state) => const ForgotPasswordPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.sessionExpired,
+      builder: (context, state) => const SessionExpiredPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.forbidden,
+      builder: (context, state) => const ForbiddenPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.organizationAccessRequired,
+      builder: (context, state) => const OrganizationAccessRequiredPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.organizations,
+      builder: (context, state) => const OrganizationsPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.organizationNew,
+      builder: (context, state) => const OrganizationFormPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.organizationSettings,
+      builder: (context, state) => const OrganizationSettingsPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.organizationArchived,
+      builder: (context, state) => const OrganizationArchivedPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.organizationDenied,
+      builder: (context, state) => const OrganizationDeniedPage(),
     ),
     GoRoute(
       path: AppRoutes.dashboard,

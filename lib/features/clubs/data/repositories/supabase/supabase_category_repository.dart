@@ -10,24 +10,33 @@ class SupabaseCategoryRepository implements CategoryRepository {
   final SupabaseCategoryDatasource _datasource;
 
   @override
-  Future<List<Category>> getAll() => _datasource.getAll();
+  Future<List<Category>> getAllByOrganization(String organizationId) =>
+      _datasource.getByOrganization(organizationId);
 
   @override
-  Future<Category?> getById(String id) => _datasource.getById(id);
+  Future<Category?> getById(String organizationId, String id) =>
+      _datasource.getByTenantId(organizationId, id);
 
   @override
-  Future<List<Category>> getByClubId(String clubId) =>
-      _datasource.getByClub(clubId);
+  Future<List<Category>> getByClubId(
+    String organizationId,
+    String clubId,
+  ) async => _datasource.getByClub(organizationId, clubId);
 
   @override
-  Future<Category> create(Category category) => _datasource.insert(category);
+  Future<Category> create(String organizationId, Category category) =>
+      _datasource.insert(organizationId, category);
 
   @override
-  Future<Category> update(Category category) =>
-      _datasource.update(category.id, category);
+  Future<Category> update(String organizationId, Category category) =>
+      _datasource.update(organizationId, category.id, category);
 
   @override
-  Future<void> delete(String id) => _datasource.delete(id);
+  Future<void> delete(String organizationId, String id) async {
+    if (await getById(organizationId, id) == null)
+      throw StateError('Categoría no encontrada en el tenant.');
+    await _datasource.delete(organizationId, id);
+  }
 }
 
 final supabaseCategoryRepositoryProvider = Provider<CategoryRepository>((ref) {

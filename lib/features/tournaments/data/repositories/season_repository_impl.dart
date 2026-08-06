@@ -8,17 +8,34 @@ class SeasonRepositoryImpl implements SeasonRepository {
   final SeasonMemoryDataSource dataSource;
 
   @override
-  Future<List<Season>> getAll() => dataSource.getAll();
+  Future<List<Season>> getAllByOrganization(String organizationId) =>
+      dataSource.getByOrganization(_required(organizationId));
 
   @override
-  Future<Season?> getById(String id) => dataSource.getById(id);
+  Future<Season?> getById(String organizationId, String id) async {
+    return dataSource.getById(_required(organizationId), _required(id));
+  }
 
   @override
-  Future<Season> create(Season season) => dataSource.create(season);
+  Future<Season> create(String organizationId, Season season) =>
+      dataSource.create(organizationId, season);
 
   @override
-  Future<Season> update(Season season) => dataSource.update(season);
+  Future<Season> update(String organizationId, Season season) async {
+    if (await getById(organizationId, season.id) == null)
+      throw StateError('Temporada no encontrada en el tenant.');
+    return dataSource.update(organizationId, season);
+  }
 
   @override
-  Future<void> delete(String id) => dataSource.delete(id);
+  Future<void> delete(String organizationId, String id) async {
+    if (await getById(organizationId, id) == null)
+      throw StateError('Temporada no encontrada en el tenant.');
+    await dataSource.delete(organizationId, id);
+  }
+}
+
+String _required(String value) {
+  if (value.trim().isEmpty) throw ArgumentError.value(value);
+  return value;
 }

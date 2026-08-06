@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_basquet/features/remote_sync/application/providers/remote_sync_providers.dart';
+import 'package:stream_basquet/features/authorization/application/providers/authorization_providers.dart';
+import 'package:stream_basquet/features/organizations/domain/entities/organization_settings.dart';
+import 'package:stream_basquet/features/organizations/domain/enums/organization_module.dart';
 import 'package:stream_basquet/features/remote_sync/data/datasources/in_memory_connectivity_service.dart';
 import 'package:stream_basquet/features/remote_sync/data/datasources/in_memory_remote_live_match_data_source.dart';
 import 'package:stream_basquet/features/remote_sync/data/datasources/sync_outbox_memory_data_source.dart';
@@ -24,6 +27,7 @@ void main() {
     connectivity = InMemoryConnectivityService();
     remote = InMemoryRemoteLiveMatchDataSource(now: clock.now);
     repository = RemoteSyncRepositoryImpl(
+      organizationId: 'org-test',
       localFeed: await seededLocalFeed(),
       remote: remote,
       outbox: SyncOutboxMemoryDataSource(),
@@ -38,6 +42,13 @@ void main() {
         remoteLiveMatchDataSourceProvider.overrideWithValue(remote),
         connectivityServiceProvider.overrideWithValue(connectivity),
         syncClockProvider.overrideWithValue(clock),
+        activeOrganizationIdProvider.overrideWithValue('org-test'),
+        activeOrganizationSettingsProvider.overrideWithValue(
+          OrganizationSettings(
+            organizationId: 'org-test',
+            modules: const {OrganizationModule.liveStreaming},
+          ),
+        ),
       ],
     );
   });
@@ -53,7 +64,13 @@ void main() {
     );
     final initialized = await container.read(provider.notifier).initialize();
     expect(initialized.status, RemoteSyncStatus.idle);
-    expect((await remote.fetchCursor('match')).lastAcceptedSourceSequence, 0);
+    expect(
+      (await remote.fetchCursor(
+        'org-test',
+        'match',
+      )).lastAcceptedSourceSequence,
+      0,
+    );
   });
 
   test('synchronize online actualiza cursor y pendingCount', () async {
@@ -76,10 +93,10 @@ void main() {
       controller.synchronize(),
     ]);
     expect(values[0], values[1]);
-    expect(await remote.fetchEventsAfter('match', 0), hasLength(1));
+    expect(await remote.fetchEventsAfter('org-test', 'match', 0), hasLength(1));
   });
 
-  test('offline y cambio de conectividad disparan recuperación', () async {
+  test('offline y cambio de conectividad disparan recuperaciÃ³n', () async {
     final provider = remoteSyncControllerProvider('match');
     container.listen(provider, (_, _) {});
     await container.read(provider.future);
@@ -110,19 +127,22 @@ void main() {
     expect((await recovered.future).status, RemoteSyncStatus.synchronized);
   });
 
-  test('pause y resume controlan conexión sin mutaciones deportivas', () async {
-    final provider = remoteSyncControllerProvider('match');
-    container.listen(provider, (_, _) {});
-    await container.read(provider.future);
-    final controller = container.read(provider.notifier);
-    await controller.initialize();
-    await controller.pause();
-    expect(container.read(provider).value!.status, RemoteSyncStatus.offline);
-    final resumed = await controller.resume();
-    expect(resumed.status, RemoteSyncStatus.synchronized);
-  });
+  test(
+    'pause y resume controlan conexiÃ³n sin mutaciones deportivas',
+    () async {
+      final provider = remoteSyncControllerProvider('match');
+      container.listen(provider, (_, _) {});
+      await container.read(provider.future);
+      final controller = container.read(provider.notifier);
+      await controller.initialize();
+      await controller.pause();
+      expect(container.read(provider).value!.status, RemoteSyncStatus.offline);
+      final resumed = await controller.resume();
+      expect(resumed.status, RemoteSyncStatus.synchronized);
+    },
+  );
 
-  test('dispose durante stream cancela sin excepción', () async {
+  test('dispose durante stream cancela sin excepciÃ³n', () async {
     final provider = remoteSyncControllerProvider('match');
     final subscription = container.listen(provider, (_, _) {});
     await container.read(provider.future);

@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import '../../../../core/errors/tenant_exception.dart';
 
 enum RemoteSyncStatus {
   idle,
@@ -85,8 +86,9 @@ class SyncEnvelope extends Equatable {
 }
 
 class PendingSyncOperation extends Equatable {
-  const PendingSyncOperation({
+  PendingSyncOperation({
     required this.id,
+    required String organizationId,
     required this.matchId,
     required this.type,
     required this.sourceSequence,
@@ -98,9 +100,10 @@ class PendingSyncOperation extends Equatable {
     this.lastAttemptAt,
     this.nextRetryAt,
     this.lastError,
-  });
+  }) : organizationId = requireOrganizationId(organizationId);
 
   final String id;
+  final String organizationId;
   final String matchId;
   final SyncPayloadType type;
   final String? sourceEventId;
@@ -123,6 +126,7 @@ class PendingSyncOperation extends Equatable {
     bool clearError = false,
   }) => PendingSyncOperation(
     id: id,
+    organizationId: organizationId,
     matchId: matchId,
     type: type,
     sourceEventId: sourceEventId,
@@ -139,6 +143,7 @@ class PendingSyncOperation extends Equatable {
   @override
   List<Object?> get props => [
     id,
+    organizationId,
     matchId,
     type,
     sourceEventId,
@@ -178,13 +183,16 @@ class RemoteSyncCursor extends Equatable {
 
 class SyncConflict extends Equatable {
   SyncConflict({
+    required String organizationId,
     required this.matchId,
     required this.localSequence,
     required this.remoteSequence,
     required this.type,
     required this.detectedAt,
     required Map<String, Object?> details,
-  }) : details = Map.unmodifiable(details);
+  }) : organizationId = requireOrganizationId(organizationId),
+       details = Map.unmodifiable(details);
+  final String organizationId;
   final String matchId;
   final int localSequence;
   final int remoteSequence;
@@ -193,6 +201,7 @@ class SyncConflict extends Equatable {
   final Map<String, Object?> details;
   @override
   List<Object?> get props => [
+    organizationId,
     matchId,
     localSequence,
     remoteSequence,
@@ -203,7 +212,8 @@ class SyncConflict extends Equatable {
 }
 
 class RemoteSyncSession extends Equatable {
-  const RemoteSyncSession({
+  RemoteSyncSession({
+    required String organizationId,
     required this.matchId,
     required this.status,
     required this.localSourceSequence,
@@ -216,7 +226,8 @@ class RemoteSyncSession extends Equatable {
     this.lastAttemptAt,
     this.errorCode,
     this.closedAt,
-  });
+  }) : organizationId = requireOrganizationId(organizationId);
+  final String organizationId;
   final String matchId;
   final RemoteSyncStatus status;
   final int localSourceSequence;
@@ -244,6 +255,7 @@ class RemoteSyncSession extends Equatable {
     DateTime? closedAt,
     bool clearError = false,
   }) => RemoteSyncSession(
+    organizationId: organizationId,
     matchId: matchId,
     status: status ?? this.status,
     localSourceSequence: localSourceSequence ?? this.localSourceSequence,
@@ -260,6 +272,7 @@ class RemoteSyncSession extends Equatable {
 
   @override
   List<Object?> get props => [
+    organizationId,
     matchId,
     status,
     localSourceSequence,
