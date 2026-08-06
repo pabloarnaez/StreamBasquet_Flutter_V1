@@ -1,24 +1,22 @@
 # Stream Básquet — Estado Actual del Proyecto
 
 > Master Plan MVP v1.0 oficial incorporado. El proyecto avanza hacia SaaS
-> multi-tenant con backend, autenticación y web responsive. Sprints SB-016 a
-> SB-021 completados e integrados. Próximo: SB-022 Autenticación y Autorización.
+> multi-tenant con backend, autenticación y web responsive. Sprints SB-001 a
+> SB-023 completados e integrados. Próximo: SB-024 Dashboard.
 
-**Fecha:** 2026-07-31
-**Versión del documento:** 5.0
-**Propósito:** Diagnóstico completo del proyecto. Actualizado con Master Plan MVP v1.0 y SB-021.
+**Fecha:** 2026-08-08
+**Versión del documento:** 5.1
+**Propósito:** Diagnóstico completo del proyecto. Actualizado con SB-022/SB-023 integrados.
 
 ---
 
 ## 1. Resumen Ejecutivo
 
-### SB-023.1 (2026-08-05)
+### SB-023 — Integración (2026-08-08)
 
-Reauditoría independiente: **NO-GO para integración**. La suite pasa, pero los cinco criterios estrictos no están cerrados. Ver `docs/reports/SB-023_REAUDIT_REPORT.md`. No se inició SB-024.
+SB-023 fue audtiado en su totalidad (**GO para integración**, ver `docs/reports/SB-023_FINAL_AUDIT_REPORT.md` e `SB-023_INTEGRATION_REPORT.md`) e integrado en `develop/mvp-v0.2` vía merge `--no-ff`. La auditoría previa NO-GO (2026-08-05) queda superada: se corrigieron el `role_codes` del admin provisionado (V6), el provider de RemoteSync con tenant incondicional, el rollback del controller de provisioning y `organizationId` obligatorio en Competition/Tournament/Role. SB-024 queda habilitado; no ha comenzado.
 
-**SB-023.2C (2026-08-05):** la migración V5 (`20260805000005_sb023_2c_rls_cross_tenant_hardening.sql`) endurece RLS y FKs cross-tenant: roles de sistema `is_system` inmutables, membresías que validan `role_id` intra-tenant y bloquean `super_admin`/autoescalada, `search_path` restringido en la función de auditoría legacy e índices compuestos `(organization_id, foreign_id)` para todas las FKs. Pendientes: migración de settings key/value a una fila por tenant y validación RLS sobre base real antes de integrar o iniciar SB-024.
-
-Hardening multi-tenant completado localmente: repositories/caches tenant-aware, IDs obligatorios e inmutables, provisioning atómico, RLS/FKs, módulos, branding y auditoría. No hubo push, merge ni inicio de SB-024. Pendiente externo: desplegar y validar la migración V4/V5 en Supabase remoto.
+Pendientes aceptados antes de producción: desplegar y validar las migraciones V3–V6 en Supabase remoto, migrar settings key/value a una fila por tenant y ejecutar pruebas RLS server-side. 335 tests, 0 errores, 0 warnings.
 
 Stream Básquet es una plataforma SaaS para administrar, operar, registrar y publicar partidos de básquet, adaptable a clubes, asociaciones, federaciones, ligas, colegios y torneos privados. Se encuentra en **Fase Alpha** (Q3 2026) con sprints SB-001 a SB-021 completados e integrados en `develop/mvp-v0.2`.
 
