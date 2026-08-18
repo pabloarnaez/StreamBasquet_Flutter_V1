@@ -365,3 +365,7 @@ La auditoría independiente posterior clasificó SB-023 como **NO-GO**: deben ce
 # Actualización SB-024 (2026-08-08)
 
 SB-024 Dashboard Institucional implementado en eature/sb-024-institutional-dashboard: snapshot tenant-aware con hoy/próximos, convocatorias pendientes, Mesa de Control, live/sync, alertas, métricas básicas, actividad (audit-gated) y quick actions por rol; controlador Riverpod que previene doble refresh y stale cross-tenant; página responsive mobile/tablet/desktop con DS-001; /dashboard renderiza la página. 32 tests nuevos. 0 errores / 0 warnings. Próximo: auditoría SB-024, integración y SB-025 Web Beta.
+
+# Integración SB-024 (2026-08-08)
+
+SB-024 Dashboard Institucional **integrado** en develop/mvp-v0.2 (merge 6279c72, auditado GO). 367 tests aprobados, 0 errores/0 warnings. Ver docs/reports/SB-024_INTEGRATION_REPORT.md. Próximo: SB-025 Web Beta (backlog previo: coordinar refactor 	enant_context_service ajeno).

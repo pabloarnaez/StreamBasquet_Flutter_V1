@@ -489,4 +489,4 @@ documento se conservan sin renombrar sus entradas.
 
 ## Estado SB-024
 
-SB-024 Dashboard Institucional **completado** en eature/sb-024-institutional-dashboard (base develop/mvp-v0.2, post SB-023). Ver docs/reports/SB-024_REPORT.md y docs/architecture/SB024_DASHBOARD_ARCHITECTURE.md.
+SB-024 Dashboard Institucional **completado e integrado** en develop/mvp-v0.2 (merge 6279c72, auditado GO; base ea102f0 post SB-023). Ver docs/reports/SB-024_INTEGRATION_REPORT.md y docs/architecture/SB024_DASHBOARD_ARCHITECTURE.md.

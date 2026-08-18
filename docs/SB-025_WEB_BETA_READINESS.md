@@ -1,7 +1,8 @@
 # SB-025 — Web Beta Readiness
 
 **Fecha:** 2026-08-08
-**Dependencia:** SB-024 (dashboard) completado.
+**Dependencia:** SB-024 (dashboard) **completado e integrado** en `develop/mvp-v0.2`
+(merge `6279c72`, auditado GO).
 
 ## Objetivo
 
