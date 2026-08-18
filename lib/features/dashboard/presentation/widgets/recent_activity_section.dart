@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_spacing.dart';
 import '../../../dashboard/application/providers/dashboard_providers.dart';
+import '../../../dashboard/domain/entities/dashboard_activity_item.dart';
 import '../../../dashboard/domain/entities/dashboard_section_state.dart';
 import 'dashboard_section.dart';
 
@@ -39,11 +39,15 @@ class RecentActivitySection extends ConsumerWidget {
 class _ActivityRow extends StatelessWidget {
   const _ActivityRow({required this.item});
 
-  final dynamic item;
+  final DashboardActivityItem item;
 
   String get _timeLabel {
-    final format = DateFormat('dd/MM HH:mm');
-    return format.format(item.createdAt.toLocal());
+    final t = item.createdAt.toLocal();
+    final dd = t.day.toString().padLeft(2, '0');
+    final mm = t.month.toString().padLeft(2, '0');
+    final hh = t.hour.toString().padLeft(2, '0');
+    final min = t.minute.toString().padLeft(2, '0');
+    return '$dd/$mm $hh:$min';
   }
 
   @override
