@@ -18,6 +18,7 @@ import '../../features/clubs/presentation/pages/team_form_page.dart';
 import '../../features/convocations/presentation/pages/convocation_editor_page.dart';
 import '../../features/convocations/presentation/pages/convocation_page.dart';
 import '../../features/control_table/presentation/pages/control_table_page.dart';
+import '../../features/dashboard/presentation/pages/institutional_dashboard_page.dart';
 import '../../features/equipos/presentation/pages/equipos_page.dart';
 import '../../features/home/presentation/pages/inicio_page.dart';
 import '../../features/live/presentation/pages/en_vivo_page.dart';
@@ -108,7 +109,7 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: AppRoutes.dashboard,
-      redirect: (context, state) => AppRoutes.inicio,
+      builder: (context, state) => const InstitutionalDashboardPage(),
     ),
     GoRoute(
       path: AppRoutes.designSystem,

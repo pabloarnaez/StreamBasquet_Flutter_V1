@@ -1,4 +1,4 @@
-# Stream Básquet — Estado Actual del Proyecto
+﻿# Stream Básquet — Estado Actual del Proyecto
 
 > Master Plan MVP v1.0 oficial incorporado. El proyecto avanza hacia SaaS
 > multi-tenant con backend, autenticación y web responsive. Sprints SB-001 a
@@ -361,3 +361,7 @@ Ver `docs/SB-016_REPORT.md` para detalles.
 SB-023 incorpora soporte multi-tenant en aplicación con backend Memory, contexto activo, navegación, branding/módulos básicos y migración Supabase preparada. La validación remota de RLS queda pendiente antes de producción. Próximo sprint: SB-024 Dashboard.
 
 La auditoría independiente posterior clasificó SB-023 como **NO-GO**: deben cerrarse repositorios globales, creación atómica, FKs y autorización RLS antes de integrar o iniciar SB-024.
+
+# Actualización SB-024 (2026-08-08)
+
+SB-024 Dashboard Institucional implementado en eature/sb-024-institutional-dashboard: snapshot tenant-aware con hoy/próximos, convocatorias pendientes, Mesa de Control, live/sync, alertas, métricas básicas, actividad (audit-gated) y quick actions por rol; controlador Riverpod que previene doble refresh y stale cross-tenant; página responsive mobile/tablet/desktop con DS-001; /dashboard renderiza la página. 32 tests nuevos. 0 errores / 0 warnings. Próximo: auditoría SB-024, integración y SB-025 Web Beta.
