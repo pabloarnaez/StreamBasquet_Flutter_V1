@@ -132,12 +132,8 @@ void main() {
       final datasource = ClubMemoryDataSource();
       final clubs = await datasource.getByOrganization('org-a');
       expect(clubs, isNotEmpty);
-      expect(
-        clubs.every((club) => club.organizationId == 'org-a'),
-        isTrue,
-      );
-      final foreign =
-          (await datasource.getByOrganization('org-b')).first;
+      expect(clubs.every((club) => club.organizationId == 'org-a'), isTrue);
+      final foreign = (await datasource.getByOrganization('org-b')).first;
       await expectLater(
         datasource.getById('org-a', foreign.id),
         throwsA(isA<CrossTenantAccessDenied>()),
@@ -146,8 +142,7 @@ void main() {
 
     test('update y delete cross-tenant fallan con error tipado', () async {
       final datasource = ClubMemoryDataSource();
-      final foreign =
-          (await datasource.getByOrganization('org-b')).first;
+      final foreign = (await datasource.getByOrganization('org-b')).first;
       await expectLater(
         datasource.update('org-a', foreign),
         throwsA(isA<TenantMismatch>()),

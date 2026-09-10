@@ -490,3 +490,7 @@ documento se conservan sin renombrar sus entradas.
 ## Estado SB-024
 
 SB-024 Dashboard Institucional **completado e integrado** en develop/mvp-v0.2 (merge 6279c72, auditado GO; base ea102f0 post SB-023). Ver docs/reports/SB-024_INTEGRATION_REPORT.md y docs/architecture/SB024_DASHBOARD_ARCHITECTURE.md.
+
+## Estado SB-025.1
+
+SB-025.1 Web Foundation **completado** en feature/sb-025-web-foundation (base f111152, post SB-024 integrado): plataforma web habilitada, configuración web (index.html/manifest/favicon/_redirects), estrategia URL path con refresh y deep links, errorBuilder + AppErrorPage sin stack traces, entornos dev/stg/prod por --dart-define=ENV sin secretos, auditoría de compatibilidad web del camino MVP. 19 tests nuevos; suite 386 tests, 0 errores/0 warnings/0 skipped; build web --release OK. Pendiente de integración. Ver docs/reports/SB-025_1_WEB_FOUNDATION_REPORT.md y docs/architecture/SB025_WEB_ARCHITECTURE.md.

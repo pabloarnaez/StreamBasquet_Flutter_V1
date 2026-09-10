@@ -46,6 +46,7 @@ import '../../features/tournaments/presentation/pages/season_detail_page.dart';
 import '../../features/tournaments/presentation/pages/season_form_page.dart';
 import '../../features/tournaments/presentation/pages/season_list_page.dart';
 import '../../shared/widgets/navigation/app_shell.dart';
+import 'app_error_page.dart';
 import 'app_routes.dart';
 import 'auth_redirect.dart';
 import 'router_container.dart';
@@ -53,6 +54,7 @@ import 'router_container.dart';
 final GoRouter appRouter = GoRouter(
   initialLocation: AppRoutes.splash,
   refreshListenable: routerRefresh,
+  errorBuilder: (context, state) => AppErrorPage(error: state.error),
   redirect: (context, state) {
     final authState = routerContainer.read(authControllerProvider);
     final orgState = routerContainer.read(activeOrganizationControllerProvider);

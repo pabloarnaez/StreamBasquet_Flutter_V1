@@ -369,3 +369,11 @@ SB-024 Dashboard Institucional implementado en eature/sb-024-institutional-dash
 # Integración SB-024 (2026-08-08)
 
 SB-024 Dashboard Institucional **integrado** en develop/mvp-v0.2 (merge 6279c72, auditado GO). 367 tests aprobados, 0 errores/0 warnings. Ver docs/reports/SB-024_INTEGRATION_REPORT.md. Próximo: SB-025 Web Beta (backlog previo: coordinar refactor 	enant_context_service ajeno).
+
+# Actualización SB-025.1 Web Foundation (2026-08-17)
+
+SB-025.1 Web Foundation implementado en feature/sb-025-web-foundation (base f111152): plataforma Flutter Web habilitada (web/ con index.html, manifest, favicon, _redirects SPA-fallback), estrategia URL path con refresh/deep links, errorBuilder + AppErrorPage (404 y errores sin stack traces), entornos dev/stg/prod vía --dart-define=ENV sin secretos, .env.example actualizado, auditoría de compatibilidad web (sin dart:io ni plugins incompatibles en el camino MVP). 19 tests nuevos (config web, error states, deep links, responsive). Suite total 386 tests, 0 errores/0 warnings/0 skipped, build web --release exitoso. Ver docs/reports/SB-025_1_WEB_FOUNDATION_REPORT.md y docs/architecture/SB025_WEB_ARCHITECTURE.md. Pendiente de integración en develop/mvp-v0.2; siguiente: SB-025.2 Backend & Auth (Supabase).
+
+# Auditoría SB-025.1 (2026-08-17)
+
+SB-025.1 Web Foundation **auditado GO**: build release reproducible y completo (main.dart.js ~3,82 MiB, sin secretos en build/web), deep links con SPA fallback y 404 controlado sin stack traces, guards sin bypass web, compatibilidad web total del camino MVP, responsive sin overflow crítico, configuración por entornos sin service role. Suite 386/386 verde (0 errores/0 warnings/0 skipped). Sin hallazgos bloqueantes ni commit de corrección. Ver docs/reports/SB-025_1_WEB_AUDIT_REPORT.md. Próximo: autorización de integración en develop/mvp-v0.2 y luego SB-025.2.
