@@ -2,7 +2,8 @@
 
 **Fecha:** 2026-08-17
 **Dependencia:** SB-025.1 (Web Foundation) **completado** en
-`feature/sb-025-web-foundation` (base `f111152`).
+`feature/sb-025-web-foundation` (base `f111152`) y **auditado GO**
+(`docs/reports/SB-025_1_WEB_AUDIT_REPORT.md`, commit `0445152`).
 
 ## Estado actual (lo que SB-025.1 dejó listo)
 
