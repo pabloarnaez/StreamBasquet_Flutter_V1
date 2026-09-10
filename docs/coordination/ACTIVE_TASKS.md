@@ -37,17 +37,16 @@ Registro obligatorio antes y después de cada tarea.
 | SB-023.2C RLS & Cross-Tenant FKs | opencode | `feature/sb-023-multi-tenant` | `E:\StreamBasquet_Flutter_V1` | `e0e744c` | migración incremental `20260805000005_sb023_2c_rls_cross_tenant_hardening.sql`, tests de contrato RLS/FKs, docs SB-023.2C | migración V5, tests de contrato, documentación maestra | completed | `3638912` | 322 tests; analyze 0 errores/0 warnings |
 | SB-023 Final Audit + Integración | opencode | `feature/sb-023-multi-tenant` | `E:\StreamBasquet_Flutter_V1` | `3638912` | reauditoría integral 5 puntos, correcciones (V6 role_codes, RemoteSyncController tenant, createOrganization rollback, Competition/Tournament orgId, Role.copyWith), 13 tests, `docs/reports/SB-023_FINAL_AUDIT_REPORT.md` y `SB-023_INTEGRATION_REPORT.md` | migración V6, providers, controllers, entidades compartidas, documentación maestra | completed | merge `79e6129` | 335 tests; analyze 0 errores/0 warnings; GO integración |
 | SB-024 Dashboard Institucional | opencode | `feature/sb-024-institutional-dashboard` | `E:\StreamBasquet_Flutter_V1` | `develop/mvp-v0.2` (`79e6129`) | `lib/features/dashboard/**`, `test/features/dashboard/**`, wiring `/dashboard` en `app_router.dart`, docs SB-024 | `app_router.dart`, documentación maestra | completed | merge `6279c72` | 367 tests; analyze 0 errores/0 warnings; GO integración |
-| SB-025.1 Web Foundation | opencode | `feature/sb-025-web-foundation` | `C:\Users\pablo\AppData\Local\Temp\opencode\sb025-web-foundation` | `develop/mvp-v0.2` (`f111152`) | `web/**`, `AppErrorPage` + `errorBuilder` en `app_router.dart`, `.env.example`, tests web config/error/deep-links, docs SB-025.1 | `app_router.dart`, `app_routes.dart`, documentación maestra | completed | en rama (sin merge) | 386 tests; analyze 0 errores/0 warnings; build web --release OK; auditoría SB-025.1 GO (`docs/reports/SB-025_1_WEB_AUDIT_REPORT.md`); integración pendiente de autorización |
+| SB-025.1 Web Foundation | opencode | `feature/sb-025-web-foundation` | `C:\Users\pablo\AppData\Local\Temp\opencode\sb025-web-foundation` | `develop/mvp-v0.2` (`f111152`) | `web/**`, `AppErrorPage` + `errorBuilder` en `app_router.dart`, `.env.example`, tests web config/error/deep-links, docs SB-025.1 | `app_router.dart`, `app_routes.dart`, documentación maestra | completed | merge `61fecff` | 386 tests; analyze 0 errores/0 warnings; build web --release OK; auditoría GO; integración OK |
 
 ## Integración vigente
 
 - Checkout: `E:\StreamBasquet_Flutter_V1`
 - Rama: `develop/mvp-v0.2`
-- Último sprint integrado: **SB-024** (merge `6279c72`, auditado GO)
-- SB-025.1 Web Foundation: **completado en rama**, integración pendiente de autorización (sin merge)
+- Último sprint integrado: **SB-025.1** (merge `61fecff`, auditado GO)
 - Master Plan V1 integrado: `410201d`
 - Integrador activo: ninguno
-- Fecha: 2026-08-08
+- Fecha: 2026-08-17
 
 ## Plantilla
 

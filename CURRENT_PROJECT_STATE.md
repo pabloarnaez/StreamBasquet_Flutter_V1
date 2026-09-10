@@ -377,3 +377,7 @@ SB-025.1 Web Foundation implementado en feature/sb-025-web-foundation (base f111
 # Auditoría SB-025.1 (2026-08-17)
 
 SB-025.1 Web Foundation **auditado GO**: build release reproducible y completo (main.dart.js ~3,82 MiB, sin secretos en build/web), deep links con SPA fallback y 404 controlado sin stack traces, guards sin bypass web, compatibilidad web total del camino MVP, responsive sin overflow crítico, configuración por entornos sin service role. Suite 386/386 verde (0 errores/0 warnings/0 skipped). Sin hallazgos bloqueantes ni commit de corrección. Ver docs/reports/SB-025_1_WEB_AUDIT_REPORT.md. Próximo: autorización de integración en develop/mvp-v0.2 y luego SB-025.2.
+
+# Integración SB-025.1 (2026-08-17)
+
+SB-025.1 Web Foundation **integrado** en develop/mvp-v0.2 (merge 61fecff, `--no-ff`, sin conflictos; commits 0445152 + 71c2372). Baseline 367/367 pre-merge; post-merge suite 386/386, analyze 0 errores/0 warnings, build web --release OK, diff --check limpio. Backup local `backup/develop-mvp-v0.2-pre-sb0251` (f111152). Aplica `main` no modificado y sin push. Ver docs/reports/SB-025_1_INTEGRATION_REPORT.md. Próximo: SB-025.2 Backend & Auth (Supabase).

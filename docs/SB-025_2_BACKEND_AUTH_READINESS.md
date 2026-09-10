@@ -1,9 +1,9 @@
 # SB-025.2 — Backend & Auth Readiness
 
 **Fecha:** 2026-08-17
-**Dependencia:** SB-025.1 (Web Foundation) **completado** en
-`feature/sb-025-web-foundation` (base `f111152`) y **auditado GO**
-(`docs/reports/SB-025_1_WEB_AUDIT_REPORT.md`, commit `0445152`).
+**Dependencia:** SB-025.1 (Web Foundation) **completado, auditado GO e integrado**
+en `develop/mvp-v0.2` (merge `61fecff`; ver `docs/reports/SB-025_1_WEB_AUDIT_REPORT.md`
+y `docs/reports/SB-025_1_INTEGRATION_REPORT.md`).
 
 ## Estado actual (lo que SB-025.1 dejó listo)
 
