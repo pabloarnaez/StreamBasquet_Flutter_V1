@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/supabase/supabase_client.dart';
+import '../../../../core/supabase/supabase_remote_store.dart';
 import '../../../organizations/data/mocks/mock_tenant_memberships.dart';
 import '../../../organizations/domain/enums/organization_module.dart';
 import '../../data/datasources/memory/memory_membership_datasource.dart';
@@ -8,6 +10,7 @@ import '../../data/datasources/memory/memory_role_datasource.dart';
 import '../../data/repositories/membership_repository_impl.dart';
 import '../../data/repositories/permission_repository_impl.dart';
 import '../../data/repositories/role_repository_impl.dart';
+import '../../data/repositories/supabase_membership_repository.dart';
 import '../../domain/catalog/authorization_matrix.dart';
 import '../../domain/catalog/role_catalog.dart';
 import '../../domain/repositories/membership_repository.dart';
@@ -29,10 +32,14 @@ final memoryPermissionDatasourceProvider = Provider<MemoryPermissionDatasource>(
   (ref) => MemoryPermissionDatasource(),
 );
 
-final membershipRepositoryProvider = Provider<MembershipRepository>(
-  (ref) =>
-      MembershipRepositoryImpl(ref.watch(memoryMembershipDatasourceProvider)),
-);
+final membershipRepositoryProvider = Provider<MembershipRepository>((ref) {
+  if (SupabaseClientProvider.isAvailable) {
+    return SupabaseMembershipRepository(SupabaseRemoteStore.instance);
+  }
+  return MembershipRepositoryImpl(
+    ref.watch(memoryMembershipDatasourceProvider),
+  );
+});
 
 final roleRepositoryProvider = Provider<RoleRepository>(
   (ref) => RoleRepositoryImpl(ref.watch(memoryRoleDatasourceProvider)),

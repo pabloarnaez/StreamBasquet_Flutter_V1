@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/supabase/supabase_client.dart';
 import '../../data/core/auth_clock.dart';
 import '../../data/datasources/auth_data_source.dart';
 import '../../data/datasources/memory/memory_auth_datasource.dart';
 import '../../data/datasources/supabase/remote_auth_client.dart';
+import '../../data/datasources/supabase/supabase_auth_client.dart';
 import '../../data/datasources/supabase/supabase_auth_datasource.dart';
 import '../../data/repositories/auth_repository_impl.dart';
 import '../../domain/repositories/auth_repository.dart';
@@ -16,12 +18,15 @@ final memoryAuthDatasourceProvider = Provider<MemoryAuthDatasource>((ref) {
   return MemoryAuthDatasource(now: ref.watch(authClockProvider));
 });
 
-/// Cliente remoto de autenticación (Supabase). Se inyecta cuando esté
-/// disponible; en entornos sin configuración remota permanece sin uso.
+/// Datasource remoto de autenticación (Supabase).
+///
+/// Se inyecta solo cuando el cliente Supabase está operativo; en entornos sin
+/// configuración remota la app degrada a memoria.
 final remoteAuthClientProvider = Provider<RemoteAuthClient>((ref) {
-  throw UnimplementedError(
-    'remoteAuthClientProvider debe ser sobrescrito con la integración de Supabase',
-  );
+  if (!SupabaseClientProvider.isAvailable) {
+    throw StateError('Supabase no está disponible.');
+  }
+  return SupabaseAuthClient(SupabaseClientProvider.client);
 });
 
 /// Datasource remoto de autenticación.
@@ -32,8 +37,15 @@ final supabaseAuthDatasourceProvider = Provider<SupabaseAuthDatasource>((ref) {
   );
 });
 
-/// Datasource activo de autenticación. Por defecto usa memoria.
+/// Datasource activo de autenticación.
+///
+/// Prefiere Supabase cuando el backend está disponible y cae a memoria en
+/// desarrollo/tests. En producción sin configuración la app deriva a la
+/// página de error de configuración antes de autenticar.
 final authDataSourceProvider = Provider<AuthDataSource>((ref) {
+  if (SupabaseClientProvider.isAvailable) {
+    return ref.watch(supabaseAuthDatasourceProvider);
+  }
   return ref.watch(memoryAuthDatasourceProvider);
 });
 

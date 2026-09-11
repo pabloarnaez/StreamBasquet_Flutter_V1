@@ -494,3 +494,7 @@ SB-024 Dashboard Institucional **completado e integrado** en develop/mvp-v0.2 (m
 ## Estado SB-025.1
 
 SB-025.1 Web Foundation **completado e integrado** en develop/mvp-v0.2 (merge `61fecff`, auditado GO; base `f111152` post SB-024). Ver docs/reports/SB-025_1_INTEGRATION_REPORT.md, docs/architecture/SB025_WEB_ARCHITECTURE.md y docs/reports/SB-025_1_WEB_AUDIT_REPORT.md.
+
+## Estado SB-025.2A
+
+SB-025.2A Supabase + Auth + Tenant Context **finalizado en rama** `feature/sb-025-2a-supabase-auth` (base `b561941`, post SB-025.1). Activa `supabase_flutter ^2.17.2` (DL-059) con el SDK confinado, auth real, `SupabaseRemoteStore` para organizaciones/settings/membresías, bootstrap con `AppBackendStatus` (`healthy`/`degraded`/`error` → `ConfigurationErrorPage`), logout que limpia el tenant y migración incremental V7 del settings canónico. **412 tests, analyze 0 errores/0 warnings, build web --release OK.** En auditoría; siguiente sprint: SB-025.2B (persistencia funcional de negocio). Ver docs/reports/SB-025_2A_SUPABASE_AUTH_REPORT.md y docs/architecture/SB025_SUPABASE_AUTH_ARCHITECTURE.md.

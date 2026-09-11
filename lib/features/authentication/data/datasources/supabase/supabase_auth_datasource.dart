@@ -131,7 +131,15 @@ class SupabaseAuthDatasource implements AuthDataSource {
       createdAt: _now(),
     );
     _currentSession = session;
-    _currentUser ??= AuthUser(id: remote.userId, email: '', createdAt: _now());
+    _currentUser ??= AuthUser(
+      id: remote.user.id,
+      email: remote.user.email,
+      displayName: remote.user.displayName,
+      avatarUrl: remote.user.avatarUrl,
+      isEmailVerified: remote.user.isEmailVerified,
+      isActive: remote.user.isActive,
+      createdAt: remote.user.createdAt,
+    );
     _authStateController ??= StreamController<AuthSession?>.broadcast();
     _authStateController?.add(session);
     return session;

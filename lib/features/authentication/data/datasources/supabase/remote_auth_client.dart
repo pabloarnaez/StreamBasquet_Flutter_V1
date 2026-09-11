@@ -7,19 +7,43 @@ library;
 
 import 'dart:async';
 
+/// Datos básicos del usuario remoto asociados a una sesión.
+class RemoteAuthUserInfo {
+  const RemoteAuthUserInfo({
+    required this.id,
+    required this.email,
+    this.displayName,
+    this.avatarUrl,
+    this.isEmailVerified = false,
+    this.isActive = true,
+    required this.createdAt,
+  });
+
+  final String id;
+  final String email;
+  final String? displayName;
+  final String? avatarUrl;
+  final bool isEmailVerified;
+  final bool isActive;
+  final DateTime createdAt;
+}
+
 /// Sesión remota devuelta por el gateway.
 class RemoteAuthSession {
   const RemoteAuthSession({
     required this.accessToken,
     required this.refreshToken,
-    required this.userId,
     required this.expiresAt,
+    required this.user,
   });
 
   final String accessToken;
   final String refreshToken;
-  final String userId;
   final DateTime expiresAt;
+  final RemoteAuthUserInfo user;
+
+  String get userId => user.id;
+  String get email => user.email;
 }
 
 /// Actualización de usuario enviada al gateway remoto.

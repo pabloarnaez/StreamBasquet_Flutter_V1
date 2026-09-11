@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 
 import '../../features/authentication/application/controllers/auth_controller.dart';
+import '../../features/authentication/presentation/pages/configuration_error_page.dart';
 import '../../features/authentication/presentation/pages/forgot_password_page.dart';
 import '../../features/authentication/presentation/pages/login_page.dart';
 import '../../features/authentication/presentation/pages/session_expired_page.dart';
@@ -46,6 +47,7 @@ import '../../features/tournaments/presentation/pages/season_detail_page.dart';
 import '../../features/tournaments/presentation/pages/season_form_page.dart';
 import '../../features/tournaments/presentation/pages/season_list_page.dart';
 import '../../shared/widgets/navigation/app_shell.dart';
+import '../../core/supabase/supabase_client.dart';
 import 'app_error_page.dart';
 import 'app_routes.dart';
 import 'auth_redirect.dart';
@@ -58,10 +60,12 @@ final GoRouter appRouter = GoRouter(
   redirect: (context, state) {
     final authState = routerContainer.read(authControllerProvider);
     final orgState = routerContainer.read(activeOrganizationControllerProvider);
+    final backendStatus = routerContainer.read(appBackendStatusProvider);
     return resolveAuthRedirect(
       authState: authState,
       orgState: orgState,
       path: state.matchedLocation,
+      backendAvailable: backendStatus != AppBackendStatus.error,
     );
   },
   routes: [
@@ -88,6 +92,10 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.organizationAccessRequired,
       builder: (context, state) => const OrganizationAccessRequiredPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.configurationError,
+      builder: (context, state) => const ConfigurationErrorPage(),
     ),
     GoRoute(
       path: AppRoutes.organizations,

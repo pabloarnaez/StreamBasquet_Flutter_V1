@@ -923,3 +923,16 @@ Cada decisión registra:
 # DL-056 — Aislamiento multi-tenant deny-by-default
 
 Se adopta `OrganizationMembership` como autorización del tenant activo, `organizationId` explícito en recursos institucionales, validación central cross-tenant y RLS/FKs compuestas como barrera final. No existe fallback silencioso a otro tenant. La validación en Supabase remoto queda como gate operativo previo a producción.
+
+---
+
+### DL-063: Activación de la integración Supabase (SB-025.2A)
+
+| Campo | Valor |
+|---|---|
+| **Fecha** | 2026-09-11 |
+| **Contexto** | DL-059 (SB-021) excluyó `supabase_flutter` y anticipó un sprint posterior de integración cuando la conexión productiva lo exija. SB-025.2A es ese sprint: la app necesita auth y tenant context reales. |
+| **Decisión** | Agregar `supabase_flutter ^2.17.2` confinando el SDK a `lib/core/supabase/**` y a los clientes remotos específicos. `SupabaseClientProvider.initialize()` (PKCE, idempotente, sin fallos en ausencia de config), `SupabaseRemoteStore` como implementación de `OrganizationRemoteGateway`/`MembershipRemoteGateway`, repos Supabase elegidos por providers cuando el cliente está disponible, y estado explícito `AppBackendStatus.error` en producción sin configuración (guard del router a `ConfigurationErrorPage`). Los datasources Memory siguen siendo el backend por defecto en desarrollo/tests (`degraded`). |
+| **Consecuencias** | (+) Auth y tenant context reales sin romper la matriz de SB-021/023. (+) Preservación de la degradación controlada a memoria en dev/tests. (+) Mappers y error-mapper puros y testeables. (-) Escrituras de membresías quedan `UnsupportedError` hasta SB-025.2B. (-) Se suma la migración V7 del settings canónico. |
+| **Estado** | ✅ Aceptada |
+| **Sprint** | SB-025.2A |

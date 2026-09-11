@@ -19,6 +19,7 @@ class AppRoutes {
   static const String forbidden = '/forbidden';
   static const String organizationAccessRequired =
       '/organization-access-required';
+  static const String configurationError = '/configuration-error';
 
   // ── Organizaciones (multi-tenant) ──
   static const String organizations = '/organizations';

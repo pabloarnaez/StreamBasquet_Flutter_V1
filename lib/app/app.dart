@@ -7,6 +7,7 @@ import '../core/providers/core_providers.dart';
 import '../core/router/app_router.dart';
 import '../core/router/router_container.dart';
 import '../features/authentication/application/controllers/auth_controller.dart';
+import '../features/authentication/domain/enums/auth_status.dart';
 import '../features/authorization/application/providers/authorization_providers.dart';
 import '../features/organizations/presentation/providers/organization_branding_provider.dart';
 
@@ -27,6 +28,13 @@ class StreamBasquetApp extends ConsumerWidget {
     final branding = ref.watch(organizationBrandingProvider);
 
     ref.listen(authControllerProvider, (previous, next) {
+      if (next.status == AuthStatus.unauthenticated ||
+          next.status == AuthStatus.error) {
+        final notifier = ref.read(
+          activeOrganizationControllerProvider.notifier,
+        );
+        notifier.clear();
+      }
       routerRefresh.refresh();
     });
     ref.listen(activeOrganizationControllerProvider, (previous, next) {

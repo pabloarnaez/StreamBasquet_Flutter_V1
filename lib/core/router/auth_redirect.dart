@@ -94,15 +94,25 @@ String? requiredPermissionFor(String path) {
 ///
 /// Función pura y testeable: recibe el estado de auth y el contexto de
 /// organización activa y devuelve la ruta destino o `null` si no redirige.
+/// Cuando [backendAvailable] es `false` (configuración remota ausente o
+/// fallida en un entorno que la exige) solo la página de error de
+/// configuración es accesible.
 String? resolveAuthRedirect({
   required AuthState authState,
   required ActiveOrganizationState orgState,
   required String path,
+  bool backendAvailable = true,
 }) {
+  final isConfigError = path == AppRoutes.configurationError;
+
+  if (!backendAvailable && !isConfigError) {
+    return AppRoutes.configurationError;
+  }
+
   final status = authState.status;
   final isPublic = publicPaths.any((p) => p == path || path.startsWith('$p/'));
 
-  if (isPublic) return null;
+  if (isPublic || isConfigError) return null;
 
   switch (status) {
     case AuthStatus.unknown:

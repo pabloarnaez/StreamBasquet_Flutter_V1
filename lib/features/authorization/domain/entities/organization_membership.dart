@@ -37,6 +37,31 @@ class OrganizationMembership extends Equatable {
 
   bool get isActive => status == MembershipStatus.active;
 
+  factory OrganizationMembership.fromJson(Map<String, dynamic> json) {
+    final rawRoles = json['roleIds'];
+    final statusName = json['status']?.toString() ?? 'active';
+    return OrganizationMembership(
+      id: json['id']?.toString() ?? '',
+      userId: json['userId']?.toString() ?? '',
+      organizationId: json['organizationId']?.toString() ?? '',
+      roleIds: {
+        if (rawRoles is List)
+          for (final role in rawRoles) role.toString(),
+      },
+      status: MembershipStatus.values.firstWhere(
+        (status) => status.name == statusName,
+        orElse: () => MembershipStatus.active,
+      ),
+      invitedAt: _tryParseDate(json['invitedAt']),
+      joinedAt: _tryParseDate(json['joinedAt']),
+      leftAt: _tryParseDate(json['leftAt']),
+      createdAt: _tryParseDate(json['createdAt']),
+    );
+  }
+
+  static DateTime? _tryParseDate(Object? value) =>
+      DateTime.tryParse(value?.toString() ?? '');
+
   OrganizationMembership copyWith({
     Set<String>? roleIds,
     MembershipStatus? status,

@@ -2,15 +2,29 @@
 
 > Master Plan MVP v1.0 oficial incorporado. El proyecto avanza hacia SaaS
 > multi-tenant con backend, autenticación y web responsive. Sprints SB-001 a
-> SB-023 completados e integrados. Próximo: SB-024 Dashboard.
+> SB-025.1 completados e integrados. SB-025.2A (Supabase + Auth + Tenant Context)
+> finalizado y en auditoría.
 
-**Fecha:** 2026-08-08
-**Versión del documento:** 5.1
-**Propósito:** Diagnóstico completo del proyecto. Actualizado con SB-022/SB-023 integrados.
+**Fecha:** 2026-09-11
+**Versión del documento:** 5.2
+**Propósito:** Diagnóstico completo del proyecto. Actualizado con SB-025.2A.
 
 ---
 
 ## 1. Resumen Ejecutivo
+
+### SB-025.2A — Supabase + Auth + Tenant Context (2026-09-11)
+
+SB-025.2A activa la conectividad real con Supabase (sprint anticipado por DL-059):
+`supabase_flutter ^2.17.2` confinado a `lib/core/supabase/**`, auth real (login,
+restore, refresh, logout, reset, update profile) vía `SupabaseAuthClient`,
+`SupabaseRemoteStore` para organizaciones/settings/membresías y repos Supabase
+elegidos por providers. El bootstrap distingue `healthy`/`degraded`/`error`:
+en producción sin configuración la app deriva a `ConfigurationErrorPage`
+(guard del router), nunca degrada a memoria. El logout limpia el tenant activo.
+Migración incremental V7 canoniza la fila única de `organization_settings`.
+**412 tests, 0 errores, 0 warnings, build web --release OK.** Pendiente SB-025.2B
+(persistencia funcional de negocio).
 
 ### SB-023 — Integración (2026-08-08)
 
