@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../core/router/app_routes.dart';
 import '../../../authentication/application/controllers/auth_controller.dart';
+import '../../../authentication/domain/enums/auth_failure_type.dart';
+import '../../../authentication/domain/enums/auth_status.dart';
+import '../../../authorization/application/providers/authorization_providers.dart';
 import '../../../../shared/widgets/loading/sb_loading.dart';
 import '../../../../shared/widgets/logo/sb_logo.dart';
 
@@ -29,6 +34,28 @@ class _SplashPageState extends ConsumerState<SplashPage> {
     if (_restoreStarted) return;
     _restoreStarted = true;
     await ref.read(authControllerProvider.notifier).restoreSession();
+    if (!mounted) return;
+    final authState = ref.read(authControllerProvider);
+    final user = authState.user;
+    if (authState.status == AuthStatus.authenticated && user != null) {
+      try {
+        await ref
+            .read(activeOrganizationControllerProvider.notifier)
+            .loadMemberships(user.id);
+      } catch (_) {
+        // El guard del router redirige si el contexto no pudo resolverse.
+      }
+      if (!mounted) return;
+      context.go(AppRoutes.inicio);
+      return;
+    }
+    if (authState.status == AuthStatus.error &&
+        authState.failureType == AuthFailureType.sessionExpired) {
+      if (!mounted) return;
+      context.go(AppRoutes.sessionExpired);
+      return;
+    }
+    context.go(AppRoutes.login);
   }
 
   @override

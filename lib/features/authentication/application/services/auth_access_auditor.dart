@@ -91,16 +91,25 @@ class AuthAccessAuditor {
     String? resourceId,
     Map<String, dynamic> details = const {},
   }) {
-    final entry = AuditEntry(
-      id: 'audit-$action-${DateTime.now().microsecondsSinceEpoch}',
-      organizationId: organizationId,
-      userId: userId,
-      action: action,
-      resourceType: resourceType,
-      resourceId: resourceId,
-      details: details,
-    );
-    return _auditRepository.record(entry);
+    // La auditoría no puede romper el flujo de autenticación: los eventos
+    // previos a la resolución del tenant no tienen organización asignable.
+    if (organizationId.trim().isEmpty || userId.trim().isEmpty) {
+      return Future.value();
+    }
+    try {
+      final entry = AuditEntry(
+        id: 'audit-$action-${DateTime.now().microsecondsSinceEpoch}',
+        organizationId: organizationId,
+        userId: userId,
+        action: action,
+        resourceType: resourceType,
+        resourceId: resourceId,
+        details: details,
+      );
+      return _auditRepository.record(entry);
+    } catch (_) {
+      return Future.value();
+    }
   }
 }
 

@@ -131,7 +131,7 @@ class SupabaseAuthDatasource implements AuthDataSource {
       createdAt: _now(),
     );
     _currentSession = session;
-    _currentUser ??= AuthUser(
+    _currentUser = AuthUser(
       id: remote.user.id,
       email: remote.user.email,
       displayName: remote.user.displayName,

@@ -28,8 +28,13 @@ class StreamBasquetApp extends ConsumerWidget {
     final branding = ref.watch(organizationBrandingProvider);
 
     ref.listen(authControllerProvider, (previous, next) {
+      final previousUserId = previous?.user?.id;
+      final userId = next.user?.id;
+      final userChanged =
+          previousUserId != null && userId != null && previousUserId != userId;
       if (next.status == AuthStatus.unauthenticated ||
-          next.status == AuthStatus.error) {
+          next.status == AuthStatus.error ||
+          userChanged) {
         final notifier = ref.read(
           activeOrganizationControllerProvider.notifier,
         );

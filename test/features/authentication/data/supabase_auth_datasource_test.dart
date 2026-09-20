@@ -84,6 +84,29 @@ class ThrowingRemoteAuthClient extends FakeRemoteAuthClient {
   }
 }
 
+/// Cliente que devuelve una identidad distinta por email (cambio de usuario).
+class MultiUserRemoteAuthClient extends FakeRemoteAuthClient {
+  @override
+  Future<RemoteAuthSession> signInWithPassword({
+    required String email,
+    required String password,
+  }) async {
+    final userId = 'user-${email.split('@').first}';
+    return RemoteAuthSession(
+      accessToken: 'access-token-$userId',
+      refreshToken: 'refresh-token',
+      expiresAt: DateTime(2026, 3, 1, 12),
+      user: RemoteAuthUserInfo(
+        id: userId,
+        email: email,
+        isEmailVerified: true,
+        isActive: true,
+        createdAt: DateTime(2026, 1, 1),
+      ),
+    );
+  }
+}
+
 void main() {
   group('SupabaseAuthDatasource con cliente remoto realista', () {
     test('signIn construye AuthUser completo desde la sesión remota', () async {
@@ -177,6 +200,22 @@ void main() {
           ),
         ),
       );
+    });
+
+    test('signIn de otro usuario reemplaza la identidad previa', () async {
+      final datasource = SupabaseAuthDatasource(
+        client: MultiUserRemoteAuthClient(),
+        now: () => DateTime(2026, 2, 1, 12),
+      );
+
+      await datasource.signIn(email: 'ada@example.com', password: 'secret');
+      await datasource.signIn(email: 'grace@example.com', password: 'secret');
+
+      final session = await datasource.currentSession();
+      final user = await datasource.currentUser();
+      expect(session?.userId, 'user-grace');
+      expect(user?.id, 'user-grace');
+      expect(user?.email, 'grace@example.com');
     });
   });
 }
